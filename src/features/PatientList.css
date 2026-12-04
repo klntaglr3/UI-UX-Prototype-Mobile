@@ -212,57 +212,36 @@
   background: var(--cyan-600);
   color: var(--white);
 }
-
-.pl-view {
-  display: flex;
+.pl-screen .pl-switch {
+  position: relative;
   flex: none;
-  gap: 2px;
-  padding: 2px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 1px solid var(--gray-200);
   border-radius: 8px;
-  background: var(--gray-100);
-}
-
-.pl-screen .pl-view button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--gray-500);
-}
-
-.pl-screen .pl-view button[aria-pressed='true'] {
+  background: var(--white);
   color: var(--cyan-600);
+  box-shadow: var(--shadow-soft);
 }
 
-.pl-view {
-  position: relative;
-}
-
-.pl-view::before {
-  content: '';
+.pl-switch__icon {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  background: var(--cyan-50);
-  box-shadow: 0 0 0 1px var(--cyan-200), var(--shadow-soft);
-  transition: transform .35s var(--ease);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity .25s ease, transform .35s var(--ease);
 }
 
-.pl-view[data-view='compact']::before {
-  transform: translateX(32px);
+.pl-switch__grid,
+.pl-switch[data-view='compact'] .pl-switch__list {
+  opacity: 0;
+  transform: rotate(-90deg) scale(.6);
 }
 
-.pl-view button {
-  position: relative;
+.pl-switch[data-view='compact'] .pl-switch__grid {
+  opacity: 1;
+  transform: none;
 }
 
 /* ---------- List (sizes match Patient Details) ---------- */

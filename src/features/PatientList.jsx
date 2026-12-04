@@ -177,10 +177,17 @@ export default function PatientList() {
                   </button>
                 ))}
               </div>
-              <div className="pl-view" role="group" aria-label="View" data-view={view}>
-                <button aria-label="Card view" aria-pressed={view === 'cards'} onClick={() => setView('cards')}><Widget6Icon size={20} aria-hidden="true" /></button>
-                <button aria-label="Compact view" aria-pressed={view === 'compact'} onClick={() => setView('compact')}><HugeiconsIcon icon={LayoutListIcon} size={20} aria-hidden="true" /></button>
-              </div>
+<button
+  type="button"
+  className="pl-switch"
+  data-view={view}
+  aria-label={view === 'cards' ? 'Switch to list view' : 'Switch to card view'}
+  title={view === 'cards' ? 'List view' : 'Card view'}
+  onClick={() => setView((v) => (v === 'cards' ? 'compact' : 'cards'))}
+>
+  <span className="pl-switch__icon pl-switch__list"><HugeiconsIcon icon={LayoutListIcon} size={20} aria-hidden="true" /></span>
+  <span className="pl-switch__icon pl-switch__grid"><Widget6Icon size={20} aria-hidden="true" /></span>
+</button>
             </div>
           )}
         </div>
