@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'Patient Information',
         short_name: 'Patient Info',
         description: 'Patient information mobile app prototype',
-        start_url: '/patients',
+        start_url: '/v1',
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
