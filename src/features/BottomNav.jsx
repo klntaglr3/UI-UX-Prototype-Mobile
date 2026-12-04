@@ -20,7 +20,7 @@ export default function BottomNav({ onPress, active = 'Patients' }) {
       <button key={label} type="button" className={`bn__item${on ? ' is-active' : ''}`}
         aria-label={label} aria-current={on ? 'page' : undefined} onClick={() => onPress(label)}>
         {SolarIcon
-          ? <SolarIcon size={28} aria-hidden="true" />
+          ? <SolarIcon size={25} aria-hidden="true" />
           : <i className={`fi fi-${on ? 'sr' : 'rr'}-${ICONS[label]}`} aria-hidden="true" />}
       </button>
     )
