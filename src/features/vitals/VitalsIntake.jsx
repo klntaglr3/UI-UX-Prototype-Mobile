@@ -1,12 +1,68 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { usePpg } from './ppg'
+import SOLAR from '../solarIcons'
+import { TemperatureIcon } from '@solar-icons/react/linear/temperature'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { HandHelpingIcon } from '@hugeicons/core-free-icons'
+import { History2Icon } from '@solar-icons/react/linear/history-2'
 import './vitals.css'
 
 const HandScene = lazy(() => import('./HandScene'))
+const GentleIcon = (props) => <HugeiconsIcon icon={HandHelpingIcon} {...props} />
 
-const TIPS = ['Do not remove or lift the finger', 'Do not move the phone', 'Avoid applying pressure and stay relaxed']
-const STEPS = ['Detecting finger', 'Calibrating light & signal', 'Reading pulse', 'Analyzing results']
-const stepAt = (state, p) => (state === 'scanning' ? (p < 15 ? 1 : p < 85 ? 2 : 3) : 0)
+const TIPS = [
+  [TemperatureIcon, 'Make sure the hand is warm'],
+  [GentleIcon, 'Rest the hand gently'],
+  [History2Icon, 'Wait until it reaches 100%'],
+]
+const DONTS = ['Do not press too hard', 'Do not talk or move']
+
+/* label, key, icon, unit, min, max */
+const VITALS = [
+  ['Heartbeat', 'hr', 'heartPulseBold', 'beats per minute', 30, 250],
+  ['Breathing', 'resp', 'windBold', 'breaths per minute', 5, 60],
+]
+
+function ManualEntry({ onSave, onCancel }) {
+  const [v, setV] = useState({ hr: '', resp: '' })
+  const [tried, setTried] = useState(false)
+  const bad = (key, min, max) => !v[key] || +v[key] < min || +v[key] > max
+
+  const submit = (e) => {
+    e.preventDefault()
+    setTried(true)
+    if (VITALS.some(([, key, , , min, max]) => bad(key, min, max))) return
+    onSave({ hr: +v.hr, resp: +v.resp, source: 'manual' })
+  }
+
+  return (
+    <form className="vi-page" noValidate onSubmit={submit}>
+      <div className="rp-body vi-body">
+        <div className="vi-manual">
+          <h2>Type the Results</h2>
+          <p>Count or measure, then type the numbers below.</p>
+          {VITALS.map(([label, key, , unit, min, max]) => (
+            <div key={key}>
+              <label className="ap-label" htmlFor={`vi-${key}`}>{label} ({unit})</label>
+              <input id={`vi-${key}`} className={`ap-input${tried && bad(key, min, max) ? ' is-invalid' : ''}`}
+                inputMode="numeric" maxLength={3} autoComplete="off" value={v[key]}
+                placeholder={key === 'hr' ? 'Example: 72' : 'Example: 16'}
+                onChange={(e) => setV((s) => ({ ...s, [key]: e.target.value.replace(/\D/g, '') }))} />
+              {tried && bad(key, min, max) && <div className="ap-msg ap-msg__err" role="alert">Enter a number from {min} to {max}.</div>}
+            </div>
+          ))}
+        </div>
+      </div>
+      <footer className="ap-actions">
+        <button type="submit" className="ap-btn ap-btn--primary">Save</button>
+        <button type="button" className="ap-btn ap-btn--ghost" onClick={onCancel}>Use Camera Instead</button>
+      </footer>
+    </form>
+  )
+}
+const Solar = ({ name }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
+)
 
 /* Live waveform: nagkakalat muna habang calibrating, tapos luminis */
 function Wave({ state, progress }) {
@@ -38,6 +94,8 @@ function Wave({ state, progress }) {
       ctx.beginPath()
       buf.forEach((val, i) => { const x = (i / (buf.length - 1)) * W, y = H * 0.78 - val * H * 0.62; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) })
       ctx.stroke(); ctx.shadowBlur = 0
+      const ly = H * 0.78 - buf[buf.length - 1] * H * 0.62
+      ctx.fillStyle = '#0891B2'; ctx.beginPath(); ctx.arc(W - 3, ly, 3.5, 0, 7); ctx.fill()
       raf = requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
@@ -60,12 +118,14 @@ function CountUp({ to }) {
   }, [to])
   return <>{n}</>
 }
-
 export default function VitalsIntake({ onDone }) {
   const ppg = usePpg()
   const { state, progress, result } = ppg
+  const [manual, setManual] = useState(false)
   const busy = state === 'requesting' || state === 'waiting' || state === 'scanning'
-  const step = stepAt(state, progress)
+  const typeInstead = () => { ppg.reset(); setManual(true) }
+
+  if (manual) return <ManualEntry onSave={onDone} onCancel={() => setManual(false)} />
 
   /* ===== RESULT PAGE ===== */
   if (state === 'done') {
@@ -74,74 +134,79 @@ export default function VitalsIntake({ onDone }) {
         <div className="rp-body vi-body">
           <div className="vi-card vi-result">
             <span className="vi-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-            <h2>Scanning Complete!</h2>
-            <p>Vitals have been recorded. You may now proceed with the assessment.</p>
+            <h2>All Done!</h2>
+            <p className="vi-msg">The results are saved. You can now continue.</p>
             <dl className="vi-stats">
-              <div><dt>Heart Rate</dt><dd><b><CountUp to={result.hr} /></b> BPM</dd></div>
-              <div><dt>Respiration Rate</dt><dd><b><CountUp to={result.resp} /></b> BrPM</dd></div>
+              {VITALS.map(([label, key, icon, unit]) => (
+                <div key={key}>
+                  <dt><Solar name={icon} />{label}</dt>
+                  <dd><b><CountUp to={result[key]} /></b> {unit}</dd>
+                </div>
+              ))}
             </dl>
           </div>
-          <p className="vi-note">Sample data (prototype). Not a real measurement.</p>
         </div>
         <footer className="ap-actions">
-          <button type="button" className="ap-btn ap-btn--primary" onClick={() => onDone(result)}>Proceed</button>
-          <button type="button" className="ap-btn ap-btn--ghost" onClick={ppg.start}>Retake Scan</button>
+          <button type="button" className="ap-btn ap-btn--primary" onClick={() => onDone(result)}>Continue</button>
+          <button type="button" className="ap-btn ap-btn--ghost" onClick={ppg.start}>Try Again</button>
+          <button type="button" className="vi-link" onClick={typeInstead}>Results look wrong? Type them in</button>
         </footer>
       </div>
     )
   }
 
   /* ===== SCAN PAGE ===== */
-  const title = !busy ? 'Measure Vitals' : state === 'scanning' ? (progress < 15 ? 'Calibrating…' : 'Scanning…') : 'Place Your Finger'
+  const scanning = state === 'scanning'
   const text = !busy
-    ? 'Cover the camera and flash on the back of the phone with the patient’s fingertip.'
-    : state === 'scanning' ? 'Keep the finger over the camera and flash. Stay still.' : 'Cover the camera and flash completely with the fingertip.'
-  const label = state === 'requesting' ? 'Preparing…' : state === 'waiting' ? 'Detecting finger…' : `Scanning… ${progress}%`
-
+    ? 'Place the patient’s finger over the camera and flash on the back of the phone. Press Start.'
+    : !scanning ? 'Looking for the finger…'
+    : 'Checking now. Keep the finger there and stay still.'
   return (
     <>
       <div className="rp-body vi-body" key="scan">
-        <div className="vi-card">
-          <Suspense fallback={<div className="vi-hand" />}><HandScene pressed={busy} /></Suspense>
-          <h2>{title}</h2>
-          <p>{text}</p>
+        <div className="vi-card vi-measure">
+          <h2>Measure Vitals</h2>
+          <div className="vi-stage">
+            <Suspense fallback={<div className="vi-hand" />}><HandScene pressed={busy} /></Suspense>
+            {scanning && (
+              <span className="vi-found" role="img" aria-label="Finger found">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </span>
+            )}
+          </div>
+          <p aria-live="polite">{text}</p>
         </div>
 
-        {busy ? (
-          <div className="vi-panel" key="panel">
-            <div className="vi-panel__top">
-              <div className="vi-ring" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-                <svg viewBox="0 0 64 64"><circle className="t" cx="32" cy="32" r="27" /><circle className="b" cx="32" cy="32" r="27" style={{ strokeDashoffset: 170 - (170 * progress) / 100 }} /></svg>
-                <b>{progress}%</b>
-              </div>
-              <div className="vi-live"><Wave state={state} progress={progress} /></div>
-            </div>
-            <ol className="vi-steps">
-              {STEPS.map((s, i) => (
-                <li key={s} className={i < step ? 'is-done' : i === step ? 'is-active' : ''}>
-                  <span className="vi-steps__ic">
-                    {i < step ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : i === step ? <i /> : null}
-                  </span>{s}
-                </li>
-              ))}
-            </ol>
+        {!busy && (
+          <div className="vi-guide">
+            <ul>{TIPS.map(([TipIcon, tip]) => <li key={tip}><TipIcon size={20} aria-hidden="true" />{tip}</li>)}</ul>
           </div>
-        ) : (
-          <ul className="vi-tips">
-            {TIPS.map((t, i) => <li key={t} style={{ '--i': i }}><span aria-hidden="true">✓</span>{t}</li>)}
-          </ul>
+        )}
+
+        {busy && (
+          <div className="vi-guide">
+            <ul className="vi-guide__dont" aria-label="Warnings">
+              {DONTS.map((d) => <li key={d}><Solar name="closeCircleBold" />{d}</li>)}
+            </ul>
+          </div>
+        )}
+
+        {busy && (
+          <div className="vi-meter">
+            <Wave state={state} progress={progress} />
+            <div className="vi-bar" role="progressbar" aria-label="Progress" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+              <i style={{ width: `${progress}%` }} />
+            </div>
+            <b>{progress}%</b>
+          </div>
         )}
       </div>
 
       <footer className="ap-actions">
-        {busy ? (
-          <>
-            <button type="button" className="ap-btn ap-btn--primary" disabled aria-busy="true"><i className="ap-spin" />{label}</button>
-            <button type="button" className="ap-btn ap-btn--ghost" onClick={ppg.reset}>Cancel</button>
-          </>
-        ) : (
-          <button type="button" className="ap-btn ap-btn--primary" onClick={ppg.start}>Start Scan</button>
-        )}
+        {busy
+          ? <button type="button" className="ap-btn ap-btn--ghost" onClick={ppg.reset}>Stop</button>
+          : <button type="button" className="ap-btn ap-btn--primary" onClick={ppg.start}>Start</button>}
+        <button type="button" className="vi-link" onClick={typeInstead}>Not working? Type the results</button>
       </footer>
     </>
   )

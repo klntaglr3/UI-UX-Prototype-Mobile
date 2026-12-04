@@ -78,8 +78,8 @@ export default function ReferToProvider() {
       onCancel: () => closeDlg(),
     },
     success: {
-      title: 'Vitals Recorded!',
-      text: <>Vitals were saved and the referral to <b>{provider?.name}</b> has been sent.</>,
+      title: 'Referral Sent',
+      text: <>Sent to <b>{provider?.name}</b>.</>,
       ok: 'Got It!',
       onOk: () => closeDlg(leave),
     },

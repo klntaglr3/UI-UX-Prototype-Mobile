@@ -22,8 +22,8 @@ const radial = (stops) => {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
 
-const LENS = { x: -0.5, y: 1.8 }           // world position ng main lens
-const TARGET = { x: -0.5, y: 1.8 }         // kung saan dapat ang tip ng daliri
+const LENS = { x: -0.35, y: 1.65 }         // gitna ng camera module
+const TARGET = { x: -0.35, y: 1.65 }       // kung saan dapat ang pad ng daliri
 const FAR = new THREE.Vector3(0.7, -4.2, 0.3)
 const HOVER = 0.55
 const HAND_IMG = new URL('../../assets/hand-point.svg', import.meta.url).href
@@ -57,15 +57,15 @@ export default function HandScene({ pressed }) {
     const pmrem = new THREE.PMREMGenerator(renderer)
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
     scene.environment = env
-    scene.environmentIntensity = 0.85
+    scene.environmentIntensity = 0.45
 
     const gradTex = () => {
       const c = document.createElement('canvas'); c.width = 256; c.height = 512
       const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 256, 512)
-      gr.addColorStop(0, '#8EEBF8'); gr.addColorStop(0.45, '#E8FCFF'); gr.addColorStop(1, '#FFFFFF')
+      gr.addColorStop(0, '#5CCFE6'); gr.addColorStop(0.55, '#96E3F1'); gr.addColorStop(1, '#C5F0F8')
       g.fillStyle = gr; g.fillRect(0, 0, 256, 512)
       const hl = g.createRadialGradient(60, 60, 0, 60, 60, 260)
-      hl.addColorStop(0, 'rgba(255,255,255,.35)'); hl.addColorStop(1, 'rgba(255,255,255,0)')
+      hl.addColorStop(0, 'rgba(255,255,255,.18)'); hl.addColorStop(1, 'rgba(255,255,255,0)')
       g.fillStyle = hl; g.fillRect(0, 0, 256, 512)
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t
     }
@@ -80,39 +80,34 @@ export default function HandScene({ pressed }) {
     // Frame (metal)
     const frameGeo = new THREE.ExtrudeGeometry(rounded(1.8, 3.7, 0.32), { depth: 0.12, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 6, curveSegments: 20 })
     frameGeo.translate(0, 0, -0.06)
-    phone.add(new THREE.Mesh(frameGeo, new THREE.MeshStandardMaterial({ color: 0xdfe8ee, roughness: 0.28, metalness: 0.9 })))
+    phone.add(new THREE.Mesh(frameGeo, new THREE.MeshStandardMaterial({ color: 0x22a9c6, roughness: 0.4, metalness: 0.35 })))
 
     // Back glass (gradient)
     const glass = new THREE.Mesh(
       fitUV(new THREE.ShapeGeometry(rounded(1.74, 3.64, 0.29), 24), 1.74, 3.64),
-      new THREE.MeshPhysicalMaterial({ map: gradTex(), roughness: 0.18, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08 })
+      new THREE.MeshBasicMaterial({ map: gradTex() })
     )
     glass.position.z = 0.102; phone.add(glass)
+    // Camera bump (simple: 2 lens + flash)
+    const bump = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(rounded(0.92, 0.92, 0.26), { depth: 0.05, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 4, curveSegments: 16 }),
+      new THREE.MeshStandardMaterial({ color: 0x4cc3da, roughness: 0.5, metalness: 0.2 })
+    )
+    bump.position.set(-0.35, 1.3, 0.102); phone.add(bump)
 
-    // Camera bump
-    const bumpGeo = new THREE.ExtrudeGeometry(rounded(0.98, 0.98, 0.27), { depth: 0.06, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 4, curveSegments: 16 })
-    const bump = new THREE.Mesh(bumpGeo, new THREE.MeshPhysicalMaterial({ color: 0xe6fafd, roughness: 0.22, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.1 }))
-    bump.position.set(-0.31, 1.24, 0.102); phone.add(bump)
-
-    const silver = new THREE.MeshStandardMaterial({ color: 0xc9d3dc, roughness: 0.22, metalness: 1 })
-    const black = new THREE.MeshPhysicalMaterial({ color: 0x05070c, roughness: 0.04, metalness: 0.3, clearcoat: 1 })
-    const iris = new THREE.MeshStandardMaterial({ color: 0x182a52, roughness: 0.15, metalness: 0.8 })
-    const spec = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false })
+    const silver = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 1 })
+    const black = new THREE.MeshStandardMaterial({ color: 0x0a0f1a, roughness: 0.15, metalness: 0.4 })
     const lens = (x, y, r) => {
-      const g = new THREE.Group(); g.position.set(x, y, 0.185)
-      const rm = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.04, r + 0.04, 0.05, 40), silver); rm.rotation.x = Math.PI / 2
-      const gm = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.06, 40), black); gm.rotation.x = Math.PI / 2; gm.position.z = 0.012
-      const im = new THREE.Mesh(new THREE.CircleGeometry(r * 0.55, 32), iris); im.position.z = 0.043
-      const sp = new THREE.Mesh(new THREE.CircleGeometry(r * 0.16, 16), spec); sp.position.set(-r * 0.3, r * 0.3, 0.046)
-      g.add(rm, gm, im, sp); phone.add(g)
+      const g = new THREE.Group(); g.position.set(x, y, 0.17)
+      const rm = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.035, r + 0.035, 0.04, 40), silver); rm.rotation.x = Math.PI / 2
+      const gm = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 40), black); gm.rotation.x = Math.PI / 2; gm.position.z = 0.01
+      g.add(rm, gm); phone.add(g)
     }
-    lens(-0.5, 1.45, 0.18); lens(-0.5, 1.03, 0.18); lens(-0.1, 1.24, 0.18)
+    lens(-0.58, 1.5, 0.17); lens(-0.58, 1.1, 0.17)
 
     const flashMat = new THREE.MeshStandardMaterial({ color: 0xfff1c9, emissive: 0xffe2a0, emissiveIntensity: 0.4 })
-    const flash = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 24), flashMat)
-    flash.rotation.x = Math.PI / 2; flash.position.set(-0.1, 1.58, 0.19); phone.add(flash)
-    const lidar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 24), black)
-    lidar.rotation.x = Math.PI / 2; lidar.position.set(-0.1, 0.9, 0.19); phone.add(lidar)
+    const flash = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 24), flashMat)
+    flash.rotation.x = Math.PI / 2; flash.position.set(-0.12, 1.5, 0.17); phone.add(flash)
 
     // Side buttons
     const btn = (x, y, h) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.07), silver); b.position.set(x, y, 0); phone.add(b) }
@@ -141,9 +136,24 @@ export default function HandScene({ pressed }) {
     hand.add(plane)
     new THREE.TextureLoader().load(HAND_IMG, (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4
-      const h = HAND_H, w = h * (tex.image.width / tex.image.height)
+      const img = tex.image, iw = img.width, ih = img.height
+      let tx = TIP_UV.x, ty = TIP_UV.y
+      try {
+        const c = document.createElement('canvas'); c.width = iw; c.height = ih
+        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0)
+        const d = g.getImageData(0, 0, iw, ih).data
+        let top = -1
+        for (let y = 0; y < ih && top < 0; y++) for (let x = 0; x < iw; x++) if (d[(y * iw + x) * 4 + 3] > 128) { top = y; break }
+        if (top >= 0) {
+          let sum = 0, n = 0
+          const band = Math.min(ih - 1, top + Math.round(ih * 0.02))
+          for (let y = top; y <= band; y++) for (let x = 0; x < iw; x++) if (d[(y * iw + x) * 4 + 3] > 128) { sum += x; n++ }
+          if (n) { tx = sum / n / iw; ty = (top + ih * 0.022) / ih } // pad, hindi eksaktong dulo
+        }
+      } catch { /* gamitin ang TIP_UV */ }
+      const h = HAND_H, w = h * (iw / ih)
       plane.scale.set(w, h, 1)
-      plane.position.set(-(TIP_UV.x - 0.5) * w, -(0.5 - TIP_UV.y) * h, 0)
+      plane.position.set(-(tx - 0.5) * w, -(0.5 - ty) * h, 0)
       handMat.map = tex; handMat.opacity = 1; handMat.needsUpdate = true
     })
 

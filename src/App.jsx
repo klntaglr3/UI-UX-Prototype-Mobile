@@ -3,6 +3,7 @@ import PatientDetailsPage from './pages/PatientDetailsPage'
 import PatientListPage from './pages/PatientListPage'
 import AddPatientPage from './pages/AddPatientPage'
 import ReferToProvider from './features/ReferToProvider'
+import './responsive.css'
 
 export default function App() {
   return (

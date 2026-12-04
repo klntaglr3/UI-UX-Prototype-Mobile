@@ -1,0 +1,52 @@
+/* ===== Phones (portrait at landscape) ===== */
+@media (max-width: 599px), (pointer: coarse) and (max-height: 599px) {
+  #root .pl-screen {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    zoom: 1.1; /* dito baguhin ang laki: 1.05 = konti, 1.15 = mas malaki */
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  }
+}
+
+/* Maliliit na phone: huwag nang palakihin */
+@media (max-width: 359px) {
+  #root .pl-screen { zoom: 1; }
+}
+
+/* ===== Landscape ===== */
+@media (orientation: landscape) and (max-height: 599px) {
+  #root .pl-screen .pl-topbar,
+  #root .pl-screen .pd-topbar { padding-block: 6px; }
+
+  /* Listahan: dalawang column */
+  #root .pl-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-items: start; }
+
+  /* Forms at details: huwag masyadong banat */
+  #root .ap-scroll > *,
+  #root .pd-content > *,
+  #root .rp-body > * { width: 100%; max-width: 640px; margin-inline: auto; }
+  #root .pd-content > .pd-recordbar { max-width: 672px; }
+
+  /* Buttons magkatabi para tipid sa taas */
+  #root .ap-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-block: 8px; }
+  #root .pl-screen .ap-actions > button { flex: 1; width: auto; max-width: 320px; }
+
+  /* Vitals: visual sa kaliwa, tips sa kanan */
+  #root .vi-body:has(.vi-measure) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: start; }
+  #root .vi-body:has(.vi-measure) > * { max-width: none; }
+  #root .vi-body > .vi-measure { grid-column: 1; grid-row: 1 / span 2; }
+  #root .vi-body:has(.vi-measure) > .vi-guide,
+  #root .vi-body:has(.vi-measure) > .vi-meter { grid-column: 2; }
+  #root .vi-stage .vi-hand { height: 180px; }
+
+  /* Sheets at dialogs: kasya sa mababang screen */
+  #root .ap-sheet { max-height: 100%; overflow-y: auto; max-width: 480px; margin-inline: auto; }
+  #root .ap-dlg__art { display: none; }
+  #root .pd-sheet { max-height: 100%; }
+}
