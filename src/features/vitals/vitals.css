@@ -61,3 +61,19 @@
 .vi-found { position: absolute; top: 12px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--emerald-500); color: var(--white); box-shadow: 0 6px 14px -4px rgb(16 185 129 / .6); animation: pl-pop .35s var(--ease) both; }
 .vi-found svg { width: 15px; height: 15px; }
 .vi-manual .ap-input::placeholder { color: var(--gray-400); font-size: 16px; }
+.vi-measure .vi-meter { width: 100%; padding: 12px 0; }
+.vi-meter strong { color: var(--gray-700); font-size: 16px; font-weight: 600; }
+/* Result */
+.vi-card.vi-result { gap: 0; padding: 32px 16px 16px; background: var(--white); }
+.vi-result .vi-ok { width: 80px; height: 80px; box-shadow: 0 14px 28px -8px rgb(16 185 129 / .55); animation: pl-pop .5s var(--ease) both; }
+.vi-result .vi-ok svg { width: 40px; height: 40px; }
+.vi-result .vi-ok path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: ap-check-draw .45s var(--ease) .25s forwards; }
+.vi-card.vi-result h2 { margin: 24px 0 0; color: var(--emerald-600); font-size: 22px; }
+.vi-card.vi-result p.vi-msg { max-width: 280px; margin: 8px 0 0; color: var(--gray-600); font-size: 14px; font-weight: 400; line-height: 1.5; }
+.vi-result .vi-stats { display: grid; gap: 10px; margin-top: 24px; border: 0; }
+.vi-result .vi-stats > div { min-height: 68px; padding: 14px 16px; border: 1px solid var(--gray-200); border-radius: 8px; background: var(--gray-50); box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 20px -8px rgb(15 23 42 / .16); }
+.vi-result .vi-stats dt { gap: 12px; font-size: 16px; }
+.vi-result .vi-stats dt svg { width: 24px; height: 24px; color: var(--cyan-600); }
+.vi-result .vi-stats dd { display: flex; align-items: baseline; gap: 4px; font-size: 14px; }
+.vi-result .vi-stats dd b { font-size: 28px; }
+.pl-screen .ap-actions .vi-link { min-height: 36px; font-size: 14px; text-decoration: none; }

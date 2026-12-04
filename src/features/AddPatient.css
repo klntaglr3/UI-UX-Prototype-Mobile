@@ -151,8 +151,8 @@
 
 /* ---------- Cards (same look as patient profile container) ---------- */
 .ap-card {
-    margin: 16px 16px 0;
-    padding: 16px;
+    margin: 20px 16px 0;
+    padding: 20px 16px 24px;
     border: 1px solid var(--gray-200);
     border-radius: 8px;
     background: var(--gray-50);
@@ -165,8 +165,8 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 16px;
-    padding-bottom: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
     border-bottom: 1px solid var(--gray-200);
 }
 
@@ -199,7 +199,7 @@
 
 .ap-fields {
     display: grid;
-    gap: 16px;
+    gap: 24px;
 }
 
 .ap-row {
@@ -221,7 +221,7 @@
     display: flex;
     align-items: baseline;
     gap: 6px;
-    margin-bottom: 6px;
+    margin-bottom: 10px;
     padding: 0;
     color: var(--gray-700);
     font-size: 13px;

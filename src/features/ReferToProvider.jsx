@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SOLAR from './solarIcons'
+import { StethoscopeIcon } from '@solar-icons/react/linear/stethoscope'
 import { CheckMark, Dialog } from './AddPatient'
 import VitalsIntake from './vitals/VitalsIntake'
+import AssessmentForm from './AssessmentForm'
 import './AddPatient.css'
 import './ReferToProvider.css'
 
@@ -25,18 +27,18 @@ const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').match
 const Icon = ({ name, size = 18, className }) => (
   <svg className={className} aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
 )
+const TITLES = { vitals: 'Vitals Intake', select: 'Refer to Provider', assess: 'Assessment' }
 
 export default function ReferToProvider() {
   const navigate = useNavigate()
   const timers = useRef([])
-  const [step, setStep] = useState('select') // 'select' | 'vitals'
+  const [step, setStep] = useState('vitals') // 'vitals' | 'select' | 'assess'
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState(null)
+  const [form, setForm] = useState({})
   const [dlg, setDlg] = useState(null) // null | 'confirm' | 'success'
   const [dlgOut, setDlgOut] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const [scan, setScan] = useState('idle') // 'idle' | 'scanning'
-  const [progress, setProgress] = useState(0)
 
   const provider = PROVIDERS.find((p) => p.id === picked)
   const results = useMemo(() => {
@@ -46,22 +48,14 @@ export default function ReferToProvider() {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
-  useEffect(() => {
-    if (scan !== 'scanning') return
-    const t = setInterval(() => setProgress((p) => Math.min(100, p + 4)), 140)
-    return () => clearInterval(t)
-  }, [scan])
-  useEffect(() => {
-    if (scan === 'scanning' && progress >= 100) { setScan('idle'); setDlg('success') }
-  }, [progress, scan])
-
   const leave = () => {
     setLeaving(true)
     timers.current.push(setTimeout(() => navigate('/patients', { replace: true }), reduce() ? 0 : 340))
   }
   const back = () => {
-    if (leaving || dlg || scan === 'scanning') return
-    if (step === 'vitals') { setStep('select'); setProgress(0); return }
+    if (leaving || dlg) return
+    if (step === 'assess') return setStep('select')
+    if (step === 'select') return setStep('vitals')
     leave()
   }
   const closeDlg = (after) => {
@@ -71,15 +65,15 @@ export default function ReferToProvider() {
 
   const DLG = {
     confirm: {
-      title: 'Confirm Referral',
-      text: <>This patient&apos;s vitals and assessment records will be forwarded to <b>{provider?.name}</b>. Proceed to Vitals?</>,
-      ok: 'Proceed', cancel: 'Cancel',
-      onOk: () => closeDlg(() => { setStep('vitals'); setProgress(0) }),
+      title: 'Send Referral?',
+      text: <>The patient&apos;s vitals and assessment will be sent to <b>{provider?.name}</b>.</>,
+      ok: 'Yes, Send', cancel: 'Cancel',
+      onOk: () => closeDlg(() => setDlg('success')),
       onCancel: () => closeDlg(),
     },
     success: {
-      title: 'Referral Sent',
-      text: <>Sent to <b>{provider?.name}</b>.</>,
+      title: 'Referral Sent!',
+      text: <>The records were sent to <b>{provider?.name}</b>.</>,
       ok: 'Got It!',
       onOk: () => closeDlg(leave),
     },
@@ -91,11 +85,13 @@ export default function ReferToProvider() {
       <section className="ap-screen" role="dialog" aria-modal="true" aria-labelledby="rp-title">
         <header className="pl-topbar">
           <button type="button" className="pl-round" aria-label="Back" onClick={back}><Icon name="back" size={18} className="pl-chev" /></button>
-          <h1 id="rp-title">{step === 'select' ? 'Refer to Provider' : 'Vitals Intake'}</h1>
+          <h1 id="rp-title">{TITLES[step]}</h1>
           <span className="pl-topbar__spacer" />
         </header>
 
-        {step === 'select' ? (
+        {step === 'vitals' && <VitalsIntake onDone={() => setStep('select')} />}
+
+        {step === 'select' && (
           <>
             <div className="rp-body" key="select">
               <div className="rp-head">
@@ -104,7 +100,7 @@ export default function ReferToProvider() {
               </div>
               <label className="pl-search rp-search">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-                <input type="search" value={query} placeholder="Search by name or specialty..." aria-label="Search providers" onChange={(e) => setQuery(e.target.value)} />
+                <input type="search" value={query} placeholder="Search by name or address..." aria-label="Search providers" onChange={(e) => setQuery(e.target.value)} />
               </label>
               <ul className="rp-list" role="radiogroup" aria-label="Providers">
                 {results.map((p, i) => {
@@ -112,7 +108,7 @@ export default function ReferToProvider() {
                   return (
                     <li key={p.id} style={{ '--i': i }}>
                       <button type="button" role="radio" aria-checked={on} className={`rp-row${on ? ' is-on' : ''}`} onClick={() => setPicked(p.id)}>
-                        <span className="rp-row__avatar"><Icon name="user" size={22} /></span>
+                        <span className="rp-row__avatar"><StethoscopeIcon size={22} aria-hidden="true" /></span>
                         <span className="rp-row__txt"><strong>{p.name}</strong><small>{p.address}</small></span>
                         {on && <CheckMark />}
                       </button>
@@ -123,13 +119,14 @@ export default function ReferToProvider() {
               </ul>
             </div>
             <footer className="ap-actions">
-              <button type="button" className="ap-btn ap-btn--primary rp-cta" disabled={!picked} onClick={() => setDlg('confirm')}>Continue</button>
+              <button type="button" className="ap-btn ap-btn--primary rp-cta" disabled={!picked} onClick={() => setStep('assess')}>Continue</button>
             </footer>
           </>
-        ) : (
-          <>
-            <VitalsIntake key="vitals" onDone={() => setDlg('success')} />
-          </>
+        )}
+
+        {step === 'assess' && (
+          <AssessmentForm values={form} onChange={(k, v) => setForm((f) => ({ ...f, [k]: v }))}
+            onBack={back} onProceed={() => setDlg('confirm')} />
         )}
 
         {dlg && <Dialog key={dlg} kind={dlg} out={dlgOut} {...DLG[dlg]} />}

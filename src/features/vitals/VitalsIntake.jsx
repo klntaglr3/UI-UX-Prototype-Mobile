@@ -19,8 +19,8 @@ const DONTS = ['Do not press too hard', 'Do not talk or move']
 
 /* label, key, icon, unit, min, max */
 const VITALS = [
-  ['Heartbeat', 'hr', 'heartPulseBold', 'beats per minute', 30, 250],
-  ['Breathing', 'resp', 'windBold', 'breaths per minute', 5, 60],
+  ['Heart Rate', 'hr', 'heartPulseBold', 'BPM', 30, 250],
+  ['Respiration Rate', 'resp', 'windBold', 'BrPM', 5, 60],
 ]
 
 function ManualEntry({ onSave, onCancel }) {
@@ -134,8 +134,8 @@ export default function VitalsIntake({ onDone }) {
         <div className="rp-body vi-body">
           <div className="vi-card vi-result">
             <span className="vi-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-            <h2>All Done!</h2>
-            <p className="vi-msg">The results are saved. You can now continue.</p>
+            <h2>Scanning Complete!</h2>
+            <p className="vi-msg">Vitals have been recorded successfully. You may now proceed with the assessment.</p>
             <dl className="vi-stats">
               {VITALS.map(([label, key, icon, unit]) => (
                 <div key={key}>
@@ -149,7 +149,7 @@ export default function VitalsIntake({ onDone }) {
         <footer className="ap-actions">
           <button type="button" className="ap-btn ap-btn--primary" onClick={() => onDone(result)}>Continue</button>
           <button type="button" className="ap-btn ap-btn--ghost" onClick={ppg.start}>Try Again</button>
-          <button type="button" className="vi-link" onClick={typeInstead}>Results look wrong? Type them in</button>
+          <button type="button" className="vi-link" onClick={typeInstead}>Wrong results? Type them in</button>
         </footer>
       </div>
     )
@@ -160,20 +160,26 @@ export default function VitalsIntake({ onDone }) {
   const text = !busy
     ? 'Place the patient’s finger over the camera and flash on the back of the phone. Press Start.'
     : !scanning ? 'Looking for the finger…'
-    : 'Checking now. Keep the finger there and stay still.'
+    : 'Keep the finger there and stay still.'
   return (
     <>
       <div className="rp-body vi-body" key="scan">
         <div className="vi-card vi-measure">
-          <h2>Measure Vitals</h2>
-          <div className="vi-stage">
-            <Suspense fallback={<div className="vi-hand" />}><HandScene pressed={busy} /></Suspense>
-            {scanning && (
-              <span className="vi-found" role="img" aria-label="Finger found">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-              </span>
-            )}
-          </div>
+          {!scanning && <h2>Measure Vitals</h2>}
+          {scanning ? (
+            <div className="vi-meter">
+              <strong>{progress < 15 ? 'Calibrating…' : 'Checking…'}</strong>
+              <Wave state={state} progress={progress} />
+              <div className="vi-bar" role="progressbar" aria-label="Progress" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+                <i style={{ width: `${progress}%` }} />
+              </div>
+              <b>{progress}%</b>
+            </div>
+          ) : (
+            <div className="vi-stage">
+              <Suspense fallback={<div className="vi-hand" />}><HandScene pressed={busy} /></Suspense>
+            </div>
+          )}
           <p aria-live="polite">{text}</p>
         </div>
 
@@ -188,16 +194,6 @@ export default function VitalsIntake({ onDone }) {
             <ul className="vi-guide__dont" aria-label="Warnings">
               {DONTS.map((d) => <li key={d}><Solar name="closeCircleBold" />{d}</li>)}
             </ul>
-          </div>
-        )}
-
-        {busy && (
-          <div className="vi-meter">
-            <Wave state={state} progress={progress} />
-            <div className="vi-bar" role="progressbar" aria-label="Progress" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-              <i style={{ width: `${progress}%` }} />
-            </div>
-            <b>{progress}%</b>
           </div>
         )}
       </div>

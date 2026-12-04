@@ -1,5 +1,5 @@
 .rp-body { flex: 1; overflow-y: auto; padding: 20px 16px; scrollbar-width: none; background: var(--white); animation: pl-fade .35s ease both; }
-.rp-head { text-align: center; margin-bottom: 16px; }
+.rp-head { text-align: left; margin-bottom: 16px; }
 .rp-head h2 { margin: 0; color: var(--cyan-700); font-family: var(--font-num); font-size: 20px; font-weight: 700; }
 .rp-head p { margin: 4px 0 0; color: var(--gray-600); font-size: 13px; }
 
@@ -35,3 +35,9 @@
 
 .ap-actions { position: relative; }
 .rp-bar { position: absolute; top: 0; left: 0; height: 3px; width: var(--p); background: var(--cyan-500); transition: width .14s linear; }
+/* Assessment */
+textarea.ap-input { padding: 12px 14px; font-family: inherit; line-height: 1.5; resize: none; }
+.ap-sheet.as-sheet { grid-template-rows: auto auto minmax(0, 1fr); grid-auto-rows: auto; }
+.as-other { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.pl-screen .as-other .ap-btn { width: auto; }
+.as-count { margin-top: 6px; color: var(--gray-500); font-size: 12px; text-align: right; }

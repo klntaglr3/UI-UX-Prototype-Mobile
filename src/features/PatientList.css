@@ -167,27 +167,32 @@
 
 .pl-chips {
   display: flex;
-  gap: 8px;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .pl-screen .pl-chip {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 18px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--gray-200);
   border-radius: 999px;
   background: var(--white);
   color: var(--gray-700);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   box-shadow: var(--shadow-soft);
 }
 
 .pl-chip span {
-  min-width: 20px;
-  padding: 2px 6px;
+  min-width: 18px;
+  padding: 2px 5px;
   border-radius: 999px;
   background: var(--gray-100);
   color: var(--gray-600);
@@ -212,7 +217,7 @@
   display: flex;
   flex: none;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   border: 1px solid var(--gray-200);
   border-radius: 8px;
   background: var(--gray-100);
@@ -222,8 +227,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -232,9 +237,32 @@
 }
 
 .pl-screen .pl-view button[aria-pressed='true'] {
-  background: var(--cyan-50);
   color: var(--cyan-600);
+}
+
+.pl-view {
+  position: relative;
+}
+
+.pl-view::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--cyan-50);
   box-shadow: 0 0 0 1px var(--cyan-200), var(--shadow-soft);
+  transition: transform .35s var(--ease);
+}
+
+.pl-view[data-view='compact']::before {
+  transform: translateX(32px);
+}
+
+.pl-view button {
+  position: relative;
 }
 
 /* ---------- List (sizes match Patient Details) ---------- */
@@ -246,15 +274,15 @@
 
 .pl-list>li {
   margin-top: 12px;
-  animation: pl-rise .55s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 55ms);
+  animation: pl-stagger .4s ease-out both;
+  animation-delay: calc(var(--i, 0) * 50ms);
 }
 
 .pl-screen .pl-row {
   display: block;
   width: 100%;
   padding: 16px;
-  border: 1px solid var(--gray-200);
+  border: 1px solid #ECEEF1;
   border-radius: 8px;
   background: linear-gradient(180deg, var(--cyan-50) 0%, var(--white) 100%);
   box-shadow: var(--shadow-soft);
@@ -262,7 +290,7 @@
 }
 
 .pl-screen .pl-row:hover {
-  border-color: var(--gray-300);
+  border-color: var(--gray-200);
 }
 
 .pl-row__top {
@@ -405,11 +433,12 @@
   align-items: center;
   gap: 4px;
   height: 24px;
-  padding: 0 8px;
+  padding: 0 7px;
   border: 1px solid;
-  border-radius: 5px;
+  border-radius: 6px;
   font-family: var(--font-num);
-  font-size: 13px;
+  font-size: 12px;
+  white-space: nowrap;
   font-weight: 600;
   line-height: 1;
 }
@@ -1023,7 +1052,12 @@
     transform: rotate(360deg);
   }
 }
-
+@keyframes pl-stagger {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
 /* ===== Bottom nav: final overrides (wins over any older .pl-nav__* rules) ===== */
 .pl-screen .pl-nav .pl-nav__halo {
   display: none;
@@ -1072,3 +1106,15 @@
 }
 
 .pl-screen .pl-topbar .pl-round { color: var(--cyan-600); }
+/* User avatar */
+.pl-avatar--user { background: linear-gradient(180deg, var(--white), var(--cyan-50)); color: var(--cyan-700); border: 1px solid var(--gray-200); font-size: 26px; }
+.pl-screen .pl-list--compact .pl-avatar--user { font-size: 24px; }
+.pl-avatar--user .fi::before { display: block; }
+
+/* List view */
+.pl-screen .pl-list--compact { margin-top: 12px; border: 1px solid #ECEEF1; border-radius: 8px; background: var(--white); box-shadow: 0 1px 2px rgb(15 23 42 / .05); overflow: hidden; }
+.pl-screen .pl-list--compact > li { margin: 0; }
+.pl-screen .pl-list--compact > li + li { border-top: 1px solid #ECEEF1; }
+.pl-screen .pl-list--compact .pl-row { padding: 16px 14px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(180deg, var(--white), #F2FDFF); }
+.pl-screen .pl-list--compact .pl-avatar { width: 52px; height: 52px; }
+.pl-row__meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }

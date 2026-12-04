@@ -276,8 +276,6 @@ export default function AddPatient() {
               </div>
             )}
 
-            <p className="ap-legend">Fields marked <b aria-hidden="true">*</b> are required.</p>
-
             {/* ===== Personal ===== */}
             <Card s={SECTIONS[0]} i={0} reg={reg}>
               <Field name="referral" label="Referral source">
