@@ -1,0 +1,12 @@
+.orb-load { position: relative; display: block; flex: none; }
+.orb-load img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.orb-load__gray { filter: grayscale(1); opacity: .35; }
+.orb-load__color { clip-path: inset(100% 0 0 0); transition: clip-path .25s ease; }
+.orb-load.is-hold .orb-load__color { clip-path: inset(0 0 0 0); transition: clip-path .9s linear; }
+.orb-load.is-loading .orb-load__color { animation: orb-fill 1.2s ease-in-out infinite; }
+
+@keyframes orb-fill {
+  0% { clip-path: inset(100% 0 0 0); opacity: 1; }
+  70%, 85% { clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}

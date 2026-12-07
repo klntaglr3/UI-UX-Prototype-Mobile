@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SOLAR from '../components/solarIcons'
+import { BellIcon } from '@solar-icons/react/linear/bell'
+import { RefreshIcon } from '@solar-icons/react/bold/refresh'
 import BottomNav from '../components/BottomNav'
 import { versionPath } from '../../../../versionPath'
 import '@flaticon/flaticon-uicons/css/solid/rounded.css'
@@ -10,7 +12,7 @@ import './Home.css'
 const asset = (m) => Object.values(m)[0]
 const A = {
   avatar: asset(import.meta.glob('../../../../assets/doc.svg', { eager: true, query: '?url', import: 'default' })), // user (pansamantala)
-  logo: asset(import.meta.glob('../../../../assets/doc.svg', { eager: true, query: '?url', import: 'default' })),   // facility (pansamantala)
+  logo: asset(import.meta.glob('../../../../assets/facility.svg', { eager: true, query: '?url', import: 'default' })),
   folder: asset(import.meta.glob('../../../../assets/folder.svg', { eager: true, query: '?url', import: 'default' })),
   heart: asset(import.meta.glob('../../../../assets/surveys.svg', { eager: true, query: '?url', import: 'default' })),
   house: asset(import.meta.glob('../../../../assets/household.svg', { eager: true, query: '?url', import: 'default' })),
@@ -25,18 +27,7 @@ const TILES = [
   { key: 'chw', label: 'Community Health Worker', img: A.chw, fallback: <i className="fi fi-sr-people-roof" /> },
 ]
 
-const BellIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z" /><path d="M10 19a2 2 0 0 0 4 0" />
-  </svg>
-)
-const SyncIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20 11a8 8 0 0 0-14-4.5L4 9" /><path d="M4 4v5h5" /><path d="M4 13a8 8 0 0 0 14 4.5L20 15" /><path d="M20 20v-5h-5" />
-  </svg>
-)
-
-export default function Home() {
+export default function Home({ overlay }) {
   const navigate = useNavigate()
   const timer = useRef(null)
   const [toast, setToast] = useState(null)
@@ -61,6 +52,7 @@ export default function Home() {
   const onNav = (label) => {
     if (label === 'Home') return
     if (label === 'Patients') return navigate(versionPath('/patients'))
+    if (label === 'Home') return
     say(`${label}: not connected yet`)
   }
 
@@ -81,8 +73,8 @@ export default function Home() {
             <h1 className="hm-hello"><span>Welcome back,</span><b>{USER.name}!</b></h1>
             <div className="hm-actions">
               {A.logo && <span className="hm-logo"><img src={A.logo} alt="" /></span>}
-              <button type="button" className="hm-icon" aria-label="Notifications" onClick={() => say('No new notifications')}><BellIcon /></button>
-              <button type="button" className={`hm-icon${syncing ? ' is-spin' : ''}`} aria-label="Sync" onClick={sync}><SyncIcon /></button>
+              <button type="button" className="hm-icon" aria-label="Notifications" onClick={() => say('No new notifications')}><BellIcon size={26} aria-hidden="true" /></button>
+              <button type="button" className={`hm-icon${syncing ? ' is-spin' : ''}`} aria-label="Sync" onClick={sync}><RefreshIcon size={26} aria-hidden="true" /></button>
             </div>
           </div>
         </header>
@@ -120,6 +112,7 @@ export default function Home() {
 
       <BottomNav active="Home" onPress={onNav} />
       {toast && <div className="pl-toast" role="status" key={toast.id}>{toast.message}</div>}
+      {overlay}
     </div>
   )
 }

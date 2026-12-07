@@ -267,8 +267,8 @@
 
 .chw-v1 .pl-screen .bn__item {
   width: 100%;
-  max-width: 48px;
-  height: 48px;
+  max-width: 52px;
+  height: 52px;
 }
 
 .chw-v1 .pl-screen .bn__item .fi {
@@ -276,7 +276,7 @@
 }
 
 .chw-v1 .pl-screen .bn__item svg {
-  width: clamp(22px, 6.4vw, 25px);
+  width: clamp(25px, 7.2vw, 28px);
   height: auto;
 }
 
@@ -298,4 +298,62 @@
   .chw-v1 .pl-screen {
     max-width: none;
   }
+}
+
+/* ===== Nav polish: pantay na icons, soft border, active line + animation ===== */
+
+/* Soft border (sumusunod sa notch dahil filter, hindi border) */
+.chw-v1 .pl-screen .bn__bg {
+  filter: drop-shadow(0 -1px 0 var(--slate-200)) drop-shadow(0 -4px 10px rgb(15 23 42 / .06));
+}
+
+/* Lahat ng icons: iisang box (24px), parehong stroke weight */
+.chw-v1 .pl-screen .bn__item .fi,
+.chw-v1 .pl-screen .bn__item svg {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: 28px;
+  line-height: 1;
+}
+.chw-v1 .pl-screen .bn__item .fi::before { display: block; width: 24px; height: 24px; line-height: 24px; }
+
+/* Active indicator line */
+.chw-v1 .pl-screen .bn__item { position: relative; }
+.chw-v1 .pl-screen .bn__item::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 20px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 3px;
+  background: var(--cyan-600);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform .35s var(--ease), opacity .25s ease;
+}
+.chw-v1 .pl-screen .bn__item.is-active::after { transform: scaleX(1); opacity: 1; }
+
+/* Select animation: pop + settle */
+.chw-v1 .bn__item.is-active .fi { transform: none; }
+.chw-v1 .pl-screen .bn__item.is-active .fi,
+.chw-v1 .pl-screen .bn__item.is-active svg {
+  animation: bn-select .45s var(--ease) both;
+}
+@keyframes bn-select {
+  0%   { transform: translateY(4px) scale(.8); }
+  55%  { transform: translateY(-3px) scale(1.12); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v1 .pl-screen .bn__item.is-active .fi,
+  .chw-v1 .pl-screen .bn__item.is-active svg { animation: none; }
+}
+/* Light gray nav background */
+.chw-v1 .pl-screen .bn__bg i {
+  background: var(--slate-100);
 }

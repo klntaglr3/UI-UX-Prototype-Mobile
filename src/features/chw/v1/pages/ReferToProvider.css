@@ -1,5 +1,5 @@
 /* ===== Refer to Provider: lahat ay galing sa tokens ng Patient List ===== */
-.chw-v1 .rp-body { flex: 1; overflow-y: auto; padding: 20px var(--pad-x) 24px; scrollbar-width: none; background: var(--white); animation: pl-fade .35s ease both; }
+.chw-v1 .rp-body { flex: 1; overflow-y: auto; padding: 18px var(--pad-x) 20px; scrollbar-width: none; background: var(--white); animation: pl-fade .35s ease both; }
 
 .chw-v1 .pl-screen .rp-search { box-sizing: border-box; width: auto; height: var(--ctl-h); margin: 0; color: var(--gray-500); }
 .chw-v1 .pl-screen button.rp-filter-button { color: var(--cyan-600); }
@@ -9,18 +9,18 @@
 
 /* Provider cards match the compact V2 selection rows. */
 .chw-v1 .pl-screen .pl-list.rp-pick-list:not(.pl-list--compact) .pl-row.rp-pick {
-  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
   border: 1px solid var(--gray-200); border-radius: 8px; background: var(--gray-50);
   box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 20px -8px rgb(15 23 42 / .16);
 }
 .chw-v1 .pl-screen .pl-list.rp-pick-list:not(.pl-list--compact) .pl-row.rp-pick.is-on {
   border-color: var(--cyan-500); background: var(--cyan-50); box-shadow: inset 0 0 0 1px var(--cyan-500);
 }
-.chw-v1 .rp-pick .pl-row__top { flex: 1; min-width: 0; gap: 14px; }
+.chw-v1 .rp-pick .pl-row__top { flex: 1; min-width: 0; gap: 12px; }
 .chw-v1 .pl-screen .rp-pick-list .pl-row.rp-pick .pl-avatar { width: 44px; height: 44px; }
 .chw-v1 .rp-pick .pl-row__id { gap: 2px; }
 .chw-v1 .pl-screen .rp-pick.is-on .pl-avatar--user { border-color: var(--cyan-200); background: var(--cyan-100); color: var(--cyan-700); }
-.chw-v1 .pl-screen .rp-pick-list .pl-row.rp-pick .pl-row__id strong { display: block; overflow: visible; overflow-wrap: anywhere; color: var(--gray-900); font-size: 15px; -webkit-line-clamp: unset; }
+.chw-v1 .pl-screen .rp-pick-list .pl-row.rp-pick .pl-row__id strong { display: block; overflow: visible; overflow-wrap: anywhere; color: var(--gray-900); font-size: 14px; -webkit-line-clamp: unset; }
 .chw-v1 .rp-pick .pl-row__sub { color: var(--gray-600); font-size: 12.5px; line-height: 1.35; }
 .chw-v1 .rp-pick .ap-checkmark { flex: none; }
 
