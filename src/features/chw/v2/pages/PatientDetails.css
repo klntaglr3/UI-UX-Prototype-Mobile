@@ -91,8 +91,8 @@
 
 /* ---------- Top bar ---------- */
 .pd-topbar { position: relative; z-index: 6; display: flex; flex: none; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--gray-200); background: var(--white); }
-.pd-topbar__title { position: relative; flex: 1; height: 24px; color: var(--gray-700); font-size: 16px; font-weight: 700; text-align: center; }
-.pd-topbar__title span { position: absolute; inset: 0; overflow: hidden; line-height: 24px; text-overflow: ellipsis; white-space: nowrap; transition: opacity .3s ease, transform .3s ease; }
+.pd-topbar__title { position: relative; flex: 1; height: 26px; color: var(--gray-700); font-size: 18px; font-weight: 700; text-align: center; }
+.pd-topbar__title span { position: absolute; inset: 0; overflow: hidden; line-height: 26px; text-overflow: ellipsis; white-space: nowrap; transition: opacity .3s ease, transform .3s ease; }
 .pd-topbar__title span:last-child, .pd-topbar__title.is-compact span:first-child { opacity: 0; transform: translateY(8px); }
 .pd-topbar__title.is-compact span:last-child { opacity: 1; transform: none; }
 .pd-round { display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--gray-200); border-radius: 50%; background: var(--white); box-shadow: var(--shadow-soft); }

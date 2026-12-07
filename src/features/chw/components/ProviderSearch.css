@@ -1,0 +1,61 @@
+.rp-search-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rp-search-tools .rp-search {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--gray-500);
+}
+
+.rp-filter-button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--cyan-600);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .06);
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.pl-screen .rp-filter-button:hover,
+.pl-screen .rp-filter-button.is-active {
+  border-color: var(--cyan-200);
+  background: var(--cyan-50);
+  color: var(--cyan-700);
+}
+
+.pl-screen .rp-filter-button { color: var(--cyan-600); }
+
+.pl-screen .rp-filter-button:hover,
+.pl-screen .rp-filter-button.is-active { color: var(--cyan-700); }
+
+.rp-filter-button.is-active::after {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--white);
+  border-radius: 50%;
+  background: var(--cyan-600);
+  content: '';
+}
+
+.rp-filter-button:focus-visible {
+  outline: 2px solid var(--cyan-500);
+  outline-offset: 2px;
+}

@@ -1,23 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { versionPath } from '../../versionPath'
-import SOLAR from './solarIcons'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { versionPath } from '../../../../versionPath'
+import SOLAR from '../components/solarIcons'
 import { StethoscopeIcon } from '@solar-icons/react/linear/stethoscope'
-import { Dialog } from './AddPatient'
-import VitalsIntake from './vitals/VitalsIntake'
-import AssessmentForm from './AssessmentForm'
+import { CheckMark, Dialog } from './AddPatient'
+import { mockProviders } from '../../mockData/providers'
+import ProviderSearch from '../../components/ProviderSearch'
+import VitalsIntake from '../components/vitals/VitalsIntake'
+import AssessmentForm from '../components/AssessmentForm'
 import './AddPatient.css'
 import './ReferToProvider.css'
 
-// Ilagay ang doctor photo sa src/assets/doc.svg
-const docIcon = Object.values(import.meta.glob('../../assets/doc.svg', { eager: true, query: '?url', import: 'default' }))[0]
-
-// Mock data galing sa reference flow. Palitan ng totoong listahan.
-const PROVIDERS = [
-  { id: 'p1', name: 'Dr. Life On', address: 'Buhangin, Davao City, DAS 8000' },
-  { id: 'p2', name: 'Dr. Charisse Gonzalez', address: '156 Sample St, Mabini, DOR 8807' },
-  { id: 'p3', name: 'Dr. Rowena Santos', address: '123 Sample St, Malalag, DAS 8010' },
-]
+const docIcon = Object.values(import.meta.glob('../../../../assets/doc.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 const TIPS = [
   'Cover the camera lens and flash completely.',
@@ -35,20 +29,35 @@ const TITLES = { vitals: 'Vitals Intake', select: 'Refer to Provider', assess: '
 
 export default function ReferToProvider() {
   const navigate = useNavigate()
+  const route = useLocation()
+  const patient = route.state?.patient
   const timers = useRef([])
   const [step, setStep] = useState('vitals') // 'vitals' | 'select' | 'assess'
   const [query, setQuery] = useState('')
+  const [location, setLocation] = useState('')
   const [picked, setPicked] = useState(null)
   const [form, setForm] = useState({})
   const [dlg, setDlg] = useState(null) // null | 'confirm' | 'success'
   const [dlgOut, setDlgOut] = useState(false)
+  const [sending, setSending] = useState(false)
   const [leaving, setLeaving] = useState(false)
 
-  const provider = PROVIDERS.find((p) => p.id === picked)
+  const provider = mockProviders.find((p) => p.id === picked)
+  const locations = [...new Set(mockProviders.map((p) => p.location))].sort()
+  const patientForDetails = patient && form.allergies
+    ? { ...patient, allergies: form.allergies.filter((item) => item !== 'None') }
+    : patient
+  const changeLocation = (value) => {
+    setLocation(value)
+    if (value && provider?.location !== value) setPicked(null)
+  }
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return PROVIDERS.filter((p) => !q || p.name.toLowerCase().includes(q) || p.address.toLowerCase().includes(q))
-  }, [query])
+    return mockProviders.filter((p) =>
+      (!q || p.name.toLowerCase().includes(q) || p.address.toLowerCase().includes(q)) &&
+      (!location || p.location === location)
+    )
+  }, [query, location])
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
@@ -66,20 +75,34 @@ export default function ReferToProvider() {
     setDlgOut(true)
     timers.current.push(setTimeout(() => { setDlg(null); setDlgOut(false); after?.() }, reduce() ? 0 : 220))
   }
+  const sendReferral = () => {
+    if (sending) return
+    setSending(true)
+    timers.current.push(setTimeout(() => {
+      setSending(false)
+      closeDlg(() => setDlg('success'))
+    }, 700))
+  }
+  const goToSuccessDestination = (path, includePatient = false) => closeDlg(() => {
+    setLeaving(true)
+    timers.current.push(setTimeout(() => {
+      const options = { replace: true }
+      if (includePatient && patientForDetails) options.state = { patient: patientForDetails }
+      navigate(versionPath(path), options)
+    }, reduce() ? 0 : 340))
+  })
 
   const DLG = {
     confirm: {
       title: 'Send Referral?',
       text: <>The patient&apos;s vitals and assessment will be sent to <b>{provider?.name}</b>.</>,
       ok: 'Yes, Send', cancel: 'Cancel',
-      onOk: () => closeDlg(() => setDlg('success')),
-      onCancel: () => closeDlg(),
     },
     success: {
       title: 'Referral Sent!',
       text: <>The records were sent to <b>{provider?.name}</b>.</>,
-      ok: 'Got It!',
-      onOk: () => closeDlg(leave),
+      ok: 'Go to Patient Details',
+      cancel: 'Add Another Patient',
     },
   }
 
@@ -98,34 +121,29 @@ export default function ReferToProvider() {
         {step === 'select' && (
           <>
             <div className="rp-body" key="select">
-              <div className="rp-head">
-                <h2>Select a Provider</h2>
-                <p>Choose who to send the patient&apos;s assessment and records.</p>
-              </div>
-<label className="pl-search rp-search">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-                <input type="search" value={query} placeholder="Search provider or address..." aria-label="Search providers" onChange={(e) => setQuery(e.target.value)} />
-              </label>
+              <ProviderSearch query={query} onQueryChange={setQuery} location={location} onLocationChange={changeLocation} locations={locations} />
               <ul className="pl-list rp-pick-list" role="radiogroup" aria-label="Providers">
                 {results.map((p, i) => {
                   const on = picked === p.id
+                  const image = p.id === 'p1' ? docIcon : null
                   return (
                     <li key={p.id} style={{ '--i': i }}>
                       <button type="button" role="radio" aria-checked={on} className={`pl-row rp-pick${on ? ' is-on' : ''}`} onClick={() => setPicked(p.id)}>
                         <span className="pl-row__top">
-                          {p.id === 'p1' && docIcon
-                            ? <img className="pl-avatar" src={docIcon} alt="" />
-                            : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><StethoscopeIcon size={30} /></span>}
+                          {image
+                            ? <img className="pl-avatar" src={image} alt="" />
+                            : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><StethoscopeIcon size={22} /></span>}
                           <span className="pl-row__id">
                             <strong>{p.name}</strong>
                             <span className="pl-row__sub">{p.address}</span>
                           </span>
                         </span>
+                        {on && <CheckMark />}
                       </button>
                     </li>
                   )
                 })}
-                {!results.length && <li className="pl-empty">No providers match your search.</li>}
+                {!results.length && <li className="pl-empty">No providers match your search or filters.</li>}
               </ul>
             </div>
             <footer className="ap-actions">
@@ -139,7 +157,19 @@ export default function ReferToProvider() {
             onBack={back} onProceed={() => setDlg('confirm')} />
         )}
 
-        {dlg && <Dialog key={dlg} kind={dlg} out={dlgOut} {...DLG[dlg]} />}
+        {dlg && (
+          <Dialog
+            key={dlg}
+            kind={dlg}
+            out={dlgOut}
+            busy={dlg === 'confirm' && sending}
+            busyLabel="Sending…"
+            closeOnScrim={dlg === 'confirm' && !sending}
+            onOk={dlg === 'confirm' ? sendReferral : () => goToSuccessDestination('/patients/details', true)}
+            onCancel={dlg === 'confirm' ? () => !sending && closeDlg() : () => goToSuccessDestination('/patients/new')}
+            {...DLG[dlg]}
+          />
+        )}
       </section>
     </div>
   )

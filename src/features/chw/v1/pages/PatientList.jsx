@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
-import photo from '../../assets/patient-photo.jpg'
+import photo from '../../../../assets/patient-photo.jpg'
 import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
-import SOLAR from './solarIcons'
-import BottomNav from './BottomNav'
-import { versionPath } from '../../versionPath'
+import SOLAR from '../components/solarIcons'
+import BottomNav from '../components/BottomNav'
+import { versionPath } from '../../../../versionPath'
 import '@flaticon/flaticon-uicons/css/regular/straight.css'
 import './PatientList.css'
 
 // Ilagay ang PhilHealth icon sa src/assets/ph.svg (pareho sa Patient Details)
-const phIcon = Object.values(import.meta.glob('../../assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const phIcon = Object.values(import.meta.glob('../../../../assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 /* ==================== DATA ==================== */
 // Si Dizon lang ang may totoong detail screen. Mock data ang iba (galing sa Figma).
 const PATIENTS = [
-  { mrn: 'MR-00128', name: 'Dizon, Ryza Mae', sex: 'Female', age: 43, status: 'Active', photo, detail: true, more: 0,
+  { mrn: 'MR-00128', name: 'Dangca, Gehlee', sex: 'Female', age: 43, status: 'Active', photo, detail: true, more: 0,
     tags: [{ label: 'Philhealth', color: 'lime' }, { label: 'Admitted', color: 'emerald' }, { label: 'Dengue', color: 'yellow' }, { label: 'Braces', color: 'purple' }, { label: "Jam's Patient", color: 'red' }] },
   { mrn: 'MR-00443', name: 'Santos, Maria', sex: 'Female', age: 21, status: 'Active', more: 0, tags: [{ label: 'Philhealth', color: 'lime' }] },
   { mrn: 'MR-00532', name: 'Villanueva-Dela Cruz y Fernandez, Maria Anastasia', sex: 'Female', age: 63, status: 'Active', more: 4, tags: [{ label: 'Senior', color: 'slate' }] },
@@ -137,9 +137,11 @@ export default function PatientList() {
 
   const addPatient = (p) => {
     const next = Math.max(0, ...patients.map((x) => Number(x.mrn.replace(/\D/g, '')) || 0)) + 1
-    setPatients((list) => [{ ...p, mrn: `MR-${String(next).padStart(5, '0')}` }, ...list])
+    const saved = { ...p, mrn: `MR-${String(next).padStart(5, '0')}`, detail: true }
+    setPatients((list) => [saved, ...list])
     setQuery(''); setFilter('Active'); setVisible(PAGE)
     say(`${p.name.split(',')[0]} added to patients`)
+    return saved
   }
 
   const results = useMemo(() => {
@@ -152,7 +154,10 @@ export default function PatientList() {
   const shown = results.slice(0, visible)
   const remaining = results.length - shown.length
 
-  const open = (p) => (p.detail ? navigate(versionPath('/patients/details')) : say(`${p.name.split(',')[0]}: details not connected yet`))
+  const open = (p) => {
+    if (!p.detail) return say(`${p.name.split(',')[0]}: details not connected yet`)
+    navigate(versionPath('/patients/details'), p.profile ? { state: { patient: p } } : undefined)
+  }
 
   return (
     <div className="pl-screen">
@@ -207,7 +212,7 @@ export default function PatientList() {
       </main>
 
       <button className="pl-fab" aria-label="Add patient" onClick={() => navigate(versionPath('/patients/new'))}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
-      <BottomNav onPress={(label) => say(`${label}: not connected yet`)} />
+      <BottomNav onPress={(label) => label === 'Home' ? navigate(versionPath('/home')) : say(`${label}: not connected yet`)} />
 
       <Outlet context={{ addPatient }} />
 

@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { usePpg } from './ppg'
 import SOLAR from '../solarIcons'
+import { Dialog } from '../../pages/AddPatient'
 import { TemperatureIcon } from '@solar-icons/react/linear/temperature'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { HandHelpingIcon } from '@hugeicons/core-free-icons'
@@ -122,8 +123,44 @@ export default function VitalsIntake({ onDone }) {
   const ppg = usePpg()
   const { state, progress, result } = ppg
   const [manual, setManual] = useState(false)
+  const [stopPrompt, setStopPrompt] = useState(false)
+  const [stopPromptOut, setStopPromptOut] = useState(false)
+  const stopTimer = useRef(null)
   const busy = state === 'requesting' || state === 'waiting' || state === 'scanning'
   const typeInstead = () => { ppg.reset(); setManual(true) }
+  const closeStopPrompt = useCallback((after) => {
+    if (!stopPrompt || stopPromptOut) return
+    setStopPromptOut(true)
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220
+    stopTimer.current = setTimeout(() => {
+      setStopPrompt(false)
+      setStopPromptOut(false)
+      after?.()
+    }, delay)
+  }, [stopPrompt, stopPromptOut])
+
+  useEffect(() => () => clearTimeout(stopTimer.current), [])
+  useEffect(() => {
+    if (!stopPrompt) return undefined
+    const onKey = (event) => {
+      if (event.key === 'Escape') closeStopPrompt()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [stopPrompt, closeStopPrompt])
+  const stopDialog = stopPrompt && (
+    <Dialog
+      kind="discard"
+      title="Stop measuring vitals?"
+      text="This will end the current scan. You can start again when you’re ready."
+      ok="Stop Scan"
+      okTone="danger-solid"
+      cancel="Keep Measuring"
+      out={stopPromptOut}
+      onOk={() => closeStopPrompt(ppg.reset)}
+      onCancel={() => closeStopPrompt()}
+    />
+  )
 
   if (manual) return <ManualEntry onSave={onDone} onCancel={() => setManual(false)} />
 
@@ -151,6 +188,7 @@ export default function VitalsIntake({ onDone }) {
           <button type="button" className="ap-btn ap-btn--ghost" onClick={ppg.start}>Try Again</button>
           <button type="button" className="vi-link" onClick={typeInstead}>Wrong results? Type them in</button>
         </footer>
+        {stopDialog}
       </div>
     )
   }
@@ -200,10 +238,11 @@ export default function VitalsIntake({ onDone }) {
 
       <footer className="ap-actions">
         {busy
-          ? <button type="button" className="ap-btn ap-btn--ghost" onClick={ppg.reset}>Stop</button>
+          ? <button type="button" className="ap-btn ap-btn--ghost" onClick={() => setStopPrompt(true)}>Stop</button>
           : <button type="button" className="ap-btn ap-btn--primary" onClick={ppg.start}>Start</button>}
         <button type="button" className="vi-link" onClick={typeInstead}>Not working? Type the results</button>
       </footer>
+      {stopDialog}
     </>
   )
 }

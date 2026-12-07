@@ -9,17 +9,17 @@ export default defineConfig({
     VitePWA({
       injectRegister: false,
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'pwa-icon.svg', 'pwa-icon-192.png', 'pwa-icon-512.png'],
+      includeAssets: ['favicon.svg', 'pwa-icon.svg', 'velocity-bolt.svg', 'pwa-icon-192.png', 'pwa-icon-512.png'],
       manifest: {
-        name: 'Patient Information',
-        short_name: 'Patient Info',
-        description: 'Patient information mobile app prototype',
-        start_url: '/v1',
+        name: 'UI Preview Studio',
+        short_name: 'UI Previews',
+        description: 'Interactive UI and UX prototypes',
+        start_url: '/',
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#f8fafc',
-        theme_color: '#0e7490',
+        theme_color: '#38745b',
         icons: [
           { src: '/pwa-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/pwa-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },

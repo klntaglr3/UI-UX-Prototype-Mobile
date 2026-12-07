@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import photo from '../../assets/patient-photo.jpg'
-import SOLAR from './solarIcons'
-import { versionPath } from '../../versionPath'
+import { useLocation, useNavigate } from 'react-router-dom'
+import photo from '../../../../assets/patient-photo.jpg'
+import SOLAR from '../components/solarIcons'
+import { versionPath } from '../../../../versionPath'
 import './PatientDetails.css'
 import './AddPatient.css'
 
 // Ilagay ang PhilHealth icon sa src/assets/ph.svg
-const phIcon = Object.values(import.meta.glob('../../assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
-
-/* ==================== DATA ==================== */
-
+const phIcon = Object.values(import.meta.glob('../../../../assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
 const MRN = 'MR-00128'
 
 const initialPatient = {
@@ -47,8 +44,24 @@ const RECORDS = [
   { label: 'Other Discipline Notes', icon: 'notes', group: 'Nursing & Others' },
 ]
 
-const formatDate = (iso) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+const formatDate = (iso) => iso
+  ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+  : '—'
+
+const fromSavedPatient = (saved) => {
+  const profile = saved.profile || {}
+  return {
+    ...initialPatient,
+    ...saved,
+    birthdate: profile.dob || '',
+    allergies: saved.allergies || [],
+    tags: saved.tags || [],
+    ethnicity: profile.ethnicity && profile.ethnicity !== 'Unknown' ? [profile.ethnicity] : [],
+    languages: profile.languages || [],
+    address: [profile.region, profile.province, profile.city, profile.barangay, profile.purok, profile.address, profile.zip],
+    phone: profile.phone || '',
+  }
+}
 
 /* ==================== ICONS ==================== */
 
@@ -111,7 +124,7 @@ function PatientCard({ patient, onCopyMrn }) {
             <span className="pl-row__id">
               <strong>{patient.name}</strong>
               <span className="pl-row__meta">
-                <button type="button" className="pl-tag pl-tag--mrn" onClick={onCopyMrn} aria-label="Copy medical record number">{MRN}</button>
+                <button type="button" className="pl-tag pl-tag--mrn" onClick={onCopyMrn} aria-label="Copy medical record number">{patient.mrn || MRN}</button>
                 <span className="pl-tag pl-tag--active">{patient.status}</span>
               </span>
               <span className="pl-row__sub">{patient.sex} · <span className="pl-num">{patient.age} yrs old</span></span>
@@ -209,14 +222,14 @@ function InfoSections({ patient }) {
       <Field icon="pin" label="Address">
         <dl className="pd-address">
           {ADDRESS_LABELS.map((label, i) => (
-            <div key={label}><dt>{label}</dt><dd className={/\d/.test(patient.address[i]) ? 'pd-num' : undefined}>{patient.address[i]}</dd></div>
+            <div key={label}><dt>{label}</dt><dd className={/\d/.test(patient.address[i] || '') ? 'pd-num' : undefined}>{patient.address[i] || '—'}</dd></div>
           ))}
         </dl>
       </Field>
 
       <Field icon="phone" label="Phone Number">
         <div className="pd-line">
-          <a className="pd-phone pd-num" href={`tel:${patient.phone.replace(/[^+\d]/g, '')}`}>{patient.phone}</a>&nbsp;(Home)
+          {patient.phone ? <><a className="pd-phone pd-num" href={`tel:${patient.phone.replace(/[^+\d]/g, '')}`}>{patient.phone}</a>&nbsp;(Home)</> : 'Not provided'}
         </div>
       </Field>
     </>
@@ -348,9 +361,10 @@ function DetailsSkeleton() {
 
 export default function PatientDetails() {
   const navigate = useNavigate()
+  const location = useLocation()
   const scroller = useRef(null)
   const timer = useRef(null)
-  const [patient, setPatient] = useState(initialPatient)
+  const patient = location.state?.patient?.profile ? fromSavedPatient(location.state.patient) : initialPatient
   const [tab, setTab] = useState('Personal Information')
   const [compact, setCompact] = useState(false)
   const [stuck, setStuck] = useState(false)
@@ -425,7 +439,7 @@ export default function PatientDetails() {
       <main className="pd-content" ref={scroller} onScroll={onScroll}>
         {loading ? <DetailsSkeleton /> : (
           <>
-            <PatientCard patient={patient} onCopyMrn={() => copy(MRN, 'Record number')} />
+            <PatientCard patient={patient} onCopyMrn={() => copy(patient.mrn || MRN, 'Record number')} />
             <RecordBar stuck={stuck} tab={tab} onRecords={() => openSheet('records')} />
             {tab === 'Personal Information' ? (
               <InfoSections patient={patient} />

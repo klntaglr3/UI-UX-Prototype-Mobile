@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
-import photo from '../../assets/patient-photo.jpg'
+import photo from '../../../../assets/patient-photo.jpg'
 import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
-import SOLAR from './solarIcons'
-import BottomNav from './BottomNav'
-import { versionPath } from '../../versionPath'
+import SOLAR from '../components/solarIcons'
+import BottomNav from '../components/BottomNav'
+import { versionPath } from '../../../../versionPath'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { LayoutListIcon } from '@hugeicons/core-free-icons'
@@ -12,7 +12,7 @@ import '@flaticon/flaticon-uicons/css/regular/straight.css'
 import './PatientList.css'
 
 // Ilagay ang PhilHealth icon sa src/assets/ph.svg (pareho sa Patient Details)
-const phIcon = Object.values(import.meta.glob('../../assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const phIcon = Object.values(import.meta.glob('../../../../assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 /* ==================== DATA ==================== */
 // Si Dizon lang ang may totoong detail screen. Mock data ang iba (galing sa Figma).
@@ -134,9 +134,11 @@ export default function PatientList() {
 
   const addPatient = (p) => {
     const next = Math.max(0, ...patients.map((x) => Number(x.mrn.replace(/\D/g, '')) || 0)) + 1
-    setPatients((list) => [{ ...p, mrn: `MR-${String(next).padStart(5, '0')}` }, ...list])
+    const saved = { ...p, mrn: `MR-${String(next).padStart(5, '0')}`, detail: true }
+    setPatients((list) => [saved, ...list])
     setQuery(''); setFilter('All'); setVisible(PAGE)
     say(`${p.name.split(',')[0]} added to patients`)
+    return saved
   }
 
   const results = useMemo(() => {
@@ -149,7 +151,10 @@ export default function PatientList() {
   const shown = results.slice(0, visible)
   const remaining = results.length - shown.length
 
-  const open = (p) => (p.detail ? navigate(versionPath('/patients/details')) : say(`${p.name.split(',')[0]}: details not connected yet`))
+  const open = (p) => {
+    if (!p.detail) return say(`${p.name.split(',')[0]}: details not connected yet`)
+    navigate(versionPath('/patients/details'), p.profile ? { state: { patient: p } } : undefined)
+  }
 
   return (
     <div className="pl-screen">

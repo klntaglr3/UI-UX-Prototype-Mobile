@@ -1,58 +1,76 @@
 # ROLE
 
-Act as a Senior Frontend Engineer, World-Class UI/UX Engineer, Creative Designer, and Motion Designer with 10+ years of experience building modern, premium, production-ready applications.
+Act as a Senior Frontend Engineer, World-Class UI/UX Designer, and Motion Designer with 10+ years of experience building premium, modern, and production-ready applications.
 
 # TASK
 
-Redesign and implement my existing **Patient Information mobile screen** directly in the current codebase.
+Redesign and implement the requested screen, page, or module directly within the existing codebase. Improve its UI/UX, usability, visual hierarchy, and interactions without compromising existing functionality or design consistency.
 
-### 1. Inspect Before Coding
-- Study the existing project structure and identify the relevant files, components, and dependencies.
-- Understand the current UI, patient data, workflows, and functionality.
-- Reuse existing components and libraries whenever appropriate.
+## 1. Inspect Before Coding
+- Examine the project structure, relevant files, components, dependencies, and existing implementation.
+- Understand the current workflows, data structures, and business logic.
+- Identify reusable components, design tokens, and established UI patterns.
+- Review the existing application's visual language before making changes.
 
-### 2. UI/UX Design
-- Create a modern, premium, clean, and visually refined healthcare experience.
-- Improve layout, spacing, typography, hierarchy, and information organization.
-- Make important patient information easy to access and understand.
-- Use thoughtful components, expandable sections, tabs, badges, and bottom sheets where appropriate.
-- Prioritize mobile usability, accessibility, and responsive behavior.
-- Avoid generic layouts, excessive cards, and unnecessary decoration.
+## 2. Design System Consistency (CRITICAL)
 
-### 3. Frontend Implementation
-- Work directly with the existing source code.
-- Preserve all existing patient information, fields, workflows, data structures, and business logic.
-- Do not remove or invent clinical information.
-- Keep the implementation clean, reusable, and maintainable.
+**Follow the existing application's design system as the single source of truth.**
 
-**Be specific when modifying code:**
+Maintain consistency across:
+- Colors, backgrounds, surfaces, borders, and semantic states.
+- Font families, sizes, weights, and typography hierarchy.
+- Shadows, elevations, border radii, and spacing.
+- Existing components, icons, buttons, inputs, tabs, and navigation.
+- Hover, focus, active, disabled, and interactive states.
 
-- **FILE:** Identify the exact file path.
-- **FIND:** Locate the existing code or component.
-- **REPLACE WITH:** Provide the complete updated implementation.
-- Create new components only when necessary and specify where they belong.
+Reuse existing components, styles, and design tokens whenever possible. Do not introduce unrelated colors, fonts, shadows, component styles, or visual patterns.
 
-Avoid unnecessary rewrites or unrelated changes.
+**The redesign must feel like a natural evolution of the existing application, not a completely different product.**
 
-### 4. Motion & Interactions
-Implement smooth, purposeful animations and functional interactions, including:
-- Working tabs and navigation.
+## 3. UI/UX & Frontend Implementation
+- Improve layout, spacing, alignment, readability, and information hierarchy.
+- Make navigation and workflows intuitive and efficient.
+- Use appropriate components such as tabs, expandable sections, dropdowns, and bottom sheets.
+- Preserve all existing information, fields, functionality, integrations, and business logic.
+- Write clean, modular, reusable, and maintainable code.
+- Avoid unnecessary rewrites, duplicated components, and unrelated modifications.
+
+## 4. Motion & Interactions
+Implement functional and purposeful interactions, including:
+- Working tabs, navigation, and contextual actions.
 - Expandable and collapsible sections.
-- Functional editing and contextual actions.
-- Smooth transitions and micro-interactions.
-- Responsive mobile behavior.
+- Smooth transitions and subtle micro-interactions.
+- Functional buttons, inputs, and editing controls.
+- Appropriate loading, success, error, and disabled states.
 
-Buttons and controls must work as intended, not just look interactive.
+Keep animations lightweight, accessible, and optimized for mobile devices. Reuse existing animation libraries whenever appropriate.
 
-### 5. Final Verification
-- Run the application and check the actual mobile preview.
-- Fix layout, responsiveness, and visual inconsistencies.
-- Test interactions and existing functionality.
-- Resolve compilation errors and broken dependencies.
+## 5. Responsive Design & Performance
+Ensure the interface works properly across mobile, tablet, and desktop screens. Pay attention to touch targets, scrolling, overflow, safe areas, responsiveness, and rendering performance.
+
+## 6. Code Modification Guidelines
+For significant changes, specify:
+
+- **FILE:** Exact file path.
+- **FIND:** Existing component or code to modify.
+- **REPLACE WITH:** Complete updated implementation.
+
+Specify exact paths for any necessary new components. Avoid unnecessary file creation and preserve the existing architecture.
+
+## 7. Final Verification
+- Run the application and inspect the actual rendered interface.
+- Test responsiveness and all implemented interactions.
+- Verify existing workflows and business logic.
+- Check visual consistency across colors, typography, spacing, shadows, and components.
+- Fix compilation errors, broken imports, and layout issues.
 - Ensure unrelated screens remain unaffected.
 
-**FINAL EXPECTATION:**
+# FINAL EXPECTATION
 
-Deliver a complete, high-fidelity, production-quality Patient Information redesign that combines excellent UI/UX, creative visual design, clean frontend engineering, and refined motion design.
+Deliver a complete, polished, production-ready implementation directly in the existing codebase.
 
-Do not just provide suggestions or a mockup. Actually implement the redesign in the existing project.
+Prioritize excellent UI/UX, design consistency, maintainable engineering, functional interactions, and refined motion.
+
+**Improve the experience, not the application's identity.**
+
+Do not just provide suggestions or static mockups. Actually implement, run, inspect, test, and refine the changes.

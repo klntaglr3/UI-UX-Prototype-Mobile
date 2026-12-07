@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
-import { versionPath } from '../../versionPath'
-import SOLAR from './solarIcons'
+import { versionPath } from '../../../../versionPath'
+import SOLAR from '../components/solarIcons'
 import './AddPatient.css'
 
 const art = (m) => Object.values(m)[0]
 const ART = {
-  confirm: art(import.meta.glob('../../assets/confirm.svg', { eager: true, query: '?url', import: 'default' })),
-  discard: art(import.meta.glob('../../assets/error.svg', { eager: true, query: '?url', import: 'default' })),
-  success: art(import.meta.glob('../../assets/success.svg', { eager: true, query: '?url', import: 'default' })),
+  confirm: art(import.meta.glob('../../../../assets/confirm.svg', { eager: true, query: '?url', import: 'default' })),
+  discard: art(import.meta.glob('../../../../assets/error.svg', { eager: true, query: '?url', import: 'default' })),
+  success: art(import.meta.glob('../../../../assets/success.svg', { eager: true, query: '?url', import: 'default' })),
 }
 
 const DLG = {
   confirm: { title: 'Save Patient?', text: 'Are you sure you want to add this patient? Patient information will be added to the list.', ok: 'Yes, Save patient', cancel: 'Cancel' },
   discard: { title: 'Leave Without Saving?', text: 'Your changes will be lost if you leave this page.', ok: 'Yes, Leave', okTone: 'danger-solid', cancel: 'No, Stay' },
-  success: { title: 'Patient Added!', text: 'The patient has been added to the list.', ok: 'Got It!' },
+  success: { title: 'Patient Added!', text: 'Patient details are saved. Continue to measure vitals or view the new patient’s details.', ok: 'Measure Vitals', cancel: 'Go to Patient Details' },
 }
 
 /* ==================== OPTIONS (placeholder lists — palitan ng totoong listahan ninyo) ==================== */
@@ -228,10 +228,12 @@ export default function AddPatient() {
     setSaving(true)
     timers.current.push(setTimeout(() => { setSaving(false); setDlg('success') }, 700))
   }
-  const finish = () => closeDlg(() => {
-    ctx?.addPatient?.(toPatient(v))
-    navigate(versionPath('/patients/refer'), { replace: true })
+  const complete = (path) => closeDlg(() => {
+    const patient = ctx?.addPatient?.(toPatient(v)) ?? toPatient(v)
+    navigate(versionPath(path), { replace: true, state: { patient } })
   })
+  const finish = () => complete('/patients/refer')
+  const finishToDetails = () => complete('/patients/details')
 
   const reg = (id) => (el) => { secs.current[id] = el }
   const muted = (n) => v[n] === '' || v[n] === 'Unknown'
@@ -441,8 +443,9 @@ export default function AddPatient() {
             okRef={keep}
             busy={dlg === 'confirm' && saving}
             {...DLG[dlg]}
+            closeOnScrim={dlg !== 'success'}
             onOk={dlg === 'confirm' ? save : dlg === 'discard' ? () => closeDlg(leave) : finish}
-            onCancel={dlg === 'success' ? undefined : () => !saving && closeDlg()}
+            onCancel={dlg === 'success' ? finishToDetails : () => !saving && closeDlg()}
           />
         )}
       </section>
@@ -464,17 +467,17 @@ function Card({ s, i, reg, children }) {
   )
 }
 
-export function Dialog({ kind, title, text, ok, okTone = 'primary', cancel, busy, out, okRef, onOk, onCancel }) {
+export function Dialog({ kind, title, text, ok, okTone = 'primary', cancel, busy, busyLabel = 'Saving…', out, okRef, onOk, onCancel, closeOnScrim = true }) {
   return (
     <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
-      <div className="ap-sheet-scrim" onClick={onCancel} />
+      <div className="ap-sheet-scrim" onClick={closeOnScrim ? onCancel : undefined} />
       <div className="ap-sheet ap-sheet--dialog" role="alertdialog" aria-modal="true" aria-labelledby="ap-dlg-t" aria-describedby="ap-dlg-d">
         <span className="ap-sheet__grab" aria-hidden="true" />
         {ART[kind] && <img className="ap-dlg__art" src={ART[kind]} alt="" />}
         <h2 id="ap-dlg-t">{title}</h2>
         <p id="ap-dlg-d">{text}</p>
         <button ref={okRef} type="button" className={`ap-btn ap-btn--${okTone}`} disabled={busy} aria-busy={busy} onClick={onOk}>
-          {busy ? <><i className="ap-spin" />Saving…</> : ok}
+          {busy ? <><i className="ap-spin" />{busyLabel}</> : ok}
         </button>
         {cancel && <button type="button" className="ap-btn ap-btn--ghost" disabled={busy} onClick={onCancel}>{cancel}</button>}
       </div>

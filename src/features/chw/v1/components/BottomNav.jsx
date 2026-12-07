@@ -2,12 +2,12 @@ import '@flaticon/flaticon-uicons/css/regular/rounded.css'
 import '@flaticon/flaticon-uicons/css/solid/rounded.css'
 import { SettingsIcon } from '@solar-icons/react/linear/settings'
 import { HeartPulseIcon } from '@solar-icons/react/linear/heart-pulse'
-import './PatientList.css'
+import '../pages/PatientList.css'
 import './BottomNav.css'
 
 const asset = (m) => Object.values(m)[0]
-const orb = asset(import.meta.glob('../../assets/orb.svg', { eager: true, query: '?url', import: 'default' }))
-const brand = asset(import.meta.glob('../../assets/CI.svg', { eager: true, query: '?url', import: 'default' }))
+const orb = asset(import.meta.glob('../../../../assets/orb.svg', { eager: true, query: '?url', import: 'default' }))
+const brand = asset(import.meta.glob('../../../../assets/CI.svg', { eager: true, query: '?url', import: 'default' }))
 
 const ICONS = { Home: 'house-chimney', Households: 'people-roof' }
 const SOLAR_ICONS = { Surveys: HeartPulseIcon, Settings: SettingsIcon }

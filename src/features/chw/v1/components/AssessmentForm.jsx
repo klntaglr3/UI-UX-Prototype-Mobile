@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckMark } from './AddPatient'
+import { CheckMark } from '../pages/AddPatient'
 const MAX = { history: 500, notes: 300, other: 60 }
 
 /* Sample lists lang. Palitan ng listahan ng clinical team. */

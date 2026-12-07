@@ -1,31 +1,38 @@
 /* ===== Refer to Provider: lahat ay galing sa tokens ng Patient List ===== */
-.rp-body { flex: 1; overflow-y: auto; padding: 14px var(--pad-x) 24px; scrollbar-width: none; background: var(--gray-50); animation: pl-fade .35s ease both; }
-.rp-head { margin-bottom: var(--gap); text-align: left; }
-.rp-head h2 { margin: 0; color: var(--cyan-700); font-family: var(--font-num); font-size: var(--t-title); font-weight: 700; }
-.rp-head p { margin: 4px 0 0; color: var(--slate-500); font-size: var(--t-sub); font-weight: 500; }
+.chw-v1 .rp-body { flex: 1; overflow-y: auto; padding: 20px var(--pad-x) 24px; scrollbar-width: none; background: var(--white); animation: pl-fade .35s ease both; }
 
-.pl-screen .rp-search { box-sizing: border-box; width: 100%; height: var(--ctl-h); margin: 0; }
-.rp-pick-list { margin-top: 0; }
+.chw-v1 .pl-screen .rp-search { box-sizing: border-box; width: auto; height: var(--ctl-h); margin: 0; color: var(--gray-500); }
+.chw-v1 .pl-screen button.rp-filter-button { color: var(--cyan-600); }
+.chw-v1 .pl-screen button.rp-filter-button:hover,
+.chw-v1 .pl-screen button.rp-filter-button.is-active { color: var(--cyan-700); }
+.chw-v1 .rp-pick-list { margin-top: 0; }
 
-/* Active card: flat cyan, cyan ring, walang check */
-.pl-screen .pl-list.rp-pick-list:not(.pl-list--compact) .pl-row.rp-pick.is-on {
+/* Provider cards match the compact V2 selection rows. */
+.chw-v1 .pl-screen .pl-list.rp-pick-list:not(.pl-list--compact) .pl-row.rp-pick {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  border: 1px solid var(--gray-200); border-radius: 8px; background: var(--gray-50);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 20px -8px rgb(15 23 42 / .16);
+}
+.chw-v1 .pl-screen .pl-list.rp-pick-list:not(.pl-list--compact) .pl-row.rp-pick.is-on {
   border-color: var(--cyan-500); background: var(--cyan-50); box-shadow: inset 0 0 0 1px var(--cyan-500);
 }
-.pl-screen .rp-pick.is-on .pl-avatar--user { border-color: var(--cyan-200); background: var(--cyan-100); color: var(--cyan-700); }
-.rp-pick .pl-row__id strong { display: block; -webkit-line-clamp: unset; overflow: visible; overflow-wrap: anywhere; }
-.rp-pick .pl-row__sub { line-height: 1.35; }
+.chw-v1 .rp-pick .pl-row__top { flex: 1; min-width: 0; gap: 14px; }
+.chw-v1 .pl-screen .rp-pick-list .pl-row.rp-pick .pl-avatar { width: 44px; height: 44px; }
+.chw-v1 .rp-pick .pl-row__id { gap: 2px; }
+.chw-v1 .pl-screen .rp-pick.is-on .pl-avatar--user { border-color: var(--cyan-200); background: var(--cyan-100); color: var(--cyan-700); }
+.chw-v1 .pl-screen .rp-pick-list .pl-row.rp-pick .pl-row__id strong { display: block; overflow: visible; overflow-wrap: anywhere; color: var(--gray-900); font-size: 15px; -webkit-line-clamp: unset; }
+.chw-v1 .rp-pick .pl-row__sub { color: var(--gray-600); font-size: 12.5px; line-height: 1.35; }
+.chw-v1 .rp-pick .ap-checkmark { flex: none; }
 
 /* Continue: disabled hangga't walang napipili */
-.pl-screen .rp-cta:disabled,
-.pl-screen .rp-cta:disabled:not([aria-busy='true']) { background: var(--gray-200); border-color: var(--gray-200); color: var(--gray-500); box-shadow: none; opacity: 1; cursor: not-allowed; transform: none; }
-.pl-screen .rp-cta:not(:disabled) { background: var(--cyan-600); color: var(--white); }
+.chw-v1 .pl-screen .rp-cta:disabled,
+.chw-v1 .pl-screen .rp-cta:disabled:not([aria-busy='true']) { background: var(--gray-200); border-color: var(--gray-200); color: var(--gray-500); box-shadow: none; opacity: 1; cursor: not-allowed; transform: none; }
+.chw-v1 .pl-screen .rp-cta:not(:disabled) { background: var(--cyan-600); color: var(--white); }
 
 /* Assessment */
-textarea.ap-input { padding: 12px 14px; font-family: inherit; line-height: 1.5; resize: none; }
-.ap-sheet.as-sheet { grid-template-rows: auto auto minmax(0, 1fr); grid-auto-rows: auto; }
-.as-other { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-.pl-screen .as-other .ap-btn { width: auto; }
-.as-count { margin-top: 6px; color: var(--gray-500); font-size: var(--t-tag); text-align: right; }
-.ap-actions { position: relative; }
-
-.rp-body { background: var(--white); }
+.chw-v1 textarea.ap-input { padding: 12px 14px; font-family: inherit; line-height: 1.5; resize: none; }
+.chw-v1 .ap-sheet.as-sheet { grid-template-rows: auto auto minmax(0, 1fr); grid-auto-rows: auto; }
+.chw-v1 .as-other { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.chw-v1 .pl-screen .as-other .ap-btn { width: auto; }
+.chw-v1 .as-count { margin-top: 6px; color: var(--gray-500); font-size: var(--t-tag); text-align: right; }
+.chw-v1 .ap-actions { position: relative; }
