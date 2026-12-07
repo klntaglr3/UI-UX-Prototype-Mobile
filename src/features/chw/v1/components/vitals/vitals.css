@@ -5,7 +5,7 @@
 
 .chw-v1 .vi-card { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .chw-v1 .vi-card h2 { margin: 0; color: var(--cyan-700); font-family: var(--font-num); font-size: var(--t-title); font-weight: 700; }
-.chw-v1 .vi-card p { margin: 0; max-width: 300px; color: var(--slate-500); font-size: var(--t-body); font-weight: 500; line-height: 1.5; }
+.chw-v1 .vi-card p { margin: 0; max-width: 300px; color: var(--slate-500); font-size: 13px; font-weight: 500; line-height: 1.5; }
 
 .chw-v1 .vi-card.vi-measure, .chw-v1 .vi-card.vi-result, .chw-v1 .vi-guide {
   border: var(--card-border); border-radius: var(--card-radius);
@@ -46,7 +46,7 @@
 /* Tips + warnings */
 .chw-v1 .vi-guide { overflow: hidden; animation: pl-rise .5s var(--ease) both; }
 .chw-v1 .vi-guide ul { display: grid; gap: var(--gap); margin: 0; padding: var(--card-pad); list-style: none; }
-.chw-v1 .vi-guide li { display: flex; align-items: center; gap: 12px; color: var(--slate-700); font-size: var(--t-body); font-weight: 500; line-height: 1.4; }
+.chw-v1 .vi-guide li { display: flex; align-items: center; gap: 12px; color: var(--slate-700); font-size: 13px; font-weight: 500; line-height: 1.4; }
 .chw-v1 .vi-guide svg { flex: none; color: var(--cyan-600); }
 .chw-v1 .vi-guide ul.vi-guide__dont { background: var(--red-50); }
 .chw-v1 .vi-guide__dont li { color: var(--red-800); }

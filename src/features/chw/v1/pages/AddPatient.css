@@ -1036,22 +1036,22 @@
 /* ===== STANDARD (kapareho ng Patient List) ===== */
 .chw-v1 .pl-screen .ap-screen { background: var(--gray-50); }
 .chw-v1 .pl-screen .ap-scroll { background: var(--gray-50); padding-bottom: 24px; }
-.chw-v1 .pl-screen .ap-card { margin: 18px var(--pad-x) 0; }
+.chw-v1 .pl-screen .ap-card { margin: 20px var(--pad-x) 0; }
 .chw-v1 .pl-screen .ap-card:first-child { margin-top: 12px; }
 .chw-v1 .pl-screen .ap-card__head { margin-bottom: 12px; }
 .chw-v1 .pl-screen .ap-card__head h2 { color: var(--cyan-700); font-size: var(--t-title); }
 .chw-v1 .pl-screen .ap-card .ap-fields {
-  gap: 22px; padding: var(--card-pad);
+  gap: 24px; padding: var(--card-pad);
   border: 0; border-radius: 8px;
   background: #F1F5F9; box-shadow: var(--card-shadow);
 }
-.chw-v1 .pl-screen .ap-card .ap-label { color: var(--slate-700); font-size: var(--t-body); font-weight: 500; margin-bottom: 8px; }
+.chw-v1 .pl-screen .ap-card .ap-label { color: var(--slate-700); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
 .chw-v1 .pl-screen .ap-card .ap-input,
-.chw-v1 .ap-input { min-height: var(--ctl-h); font-size: 15px; border-color: var(--gray-200); box-shadow: var(--shadow-soft); }
+.chw-v1 .ap-input { min-height: var(--ctl-h); font-size: 16px; border-color: var(--gray-200); box-shadow: var(--shadow-soft); }
 .chw-v1 .pl-screen .ap-card .ap-input:focus,
 .chw-v1 .pl-screen .ap-card .ap-input:focus-visible { border-color: var(--cyan-500); box-shadow: inset 0 0 0 1px var(--cyan-500); }
-.chw-v1 .ap-input::placeholder, .chw-v1 .ms__ph, .chw-v1 .ms__input::placeholder { font-size: var(--t-body); }
-.chw-v1 .ms__ph, .chw-v1 .ms__input { font-size: var(--t-body); }
+.chw-v1 .ap-input::placeholder, .chw-v1 .ms__ph, .chw-v1 .ms__input::placeholder { font-size: 16px; }
+.chw-v1 .ms__ph, .chw-v1 .ms__input { font-size: 16px; }
 .chw-v1 textarea.ap-input { min-height: 0; }
 .chw-v1 .ms__box { border-color: var(--gray-200); box-shadow: var(--shadow-soft); }
 .chw-v1 .ms__row { min-height: var(--ctl-h); }
@@ -1064,8 +1064,8 @@
 .chw-v1 .ap-msg { font-size: var(--t-sub); }
 .chw-v1 .ap-opt, .chw-v1 .as-count { font-size: var(--t-tag); }
 
-.chw-v1 .ap-actions { padding: 14px var(--pad-x) calc(14px + env(safe-area-inset-bottom, 0px)); gap: var(--gap); }
-.chw-v1 .pl-screen .ap-btn { height: var(--btn-h); font-size: var(--t-body); font-weight: 600; border-radius: 8px; }
+.chw-v1 .ap-actions { padding: 16px var(--pad-x) calc(16px + env(safe-area-inset-bottom, 0px)); gap: var(--gap); }
+.chw-v1 .pl-screen .ap-actions .ap-btn { height: var(--btn-h); font-size: 14px; font-weight: 600; border-radius: 8px; }
 
 .chw-v1 .ap-sheet { border-radius: 24px 24px 0 0; padding: 12px var(--pad-x) calc(16px + env(safe-area-inset-bottom, 0px)); }
 .chw-v1 .ap-sheet h2 { color: var(--slate-700); font-size: var(--t-title); }
@@ -1074,3 +1074,5 @@
 
 /* White page (container ang gray) */
 .chw-v1 .pl-screen .ap-screen, .chw-v1 .pl-screen .ap-scroll { background: var(--white); }
+
+

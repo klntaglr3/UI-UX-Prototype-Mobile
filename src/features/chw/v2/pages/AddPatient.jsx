@@ -139,9 +139,8 @@ export default function AddPatient() {
   const [dlgOut, setDlgOut] = useState(false)
   const [picker, setPicker] = useState(null)
   const [pickerOut, setPickerOut] = useState(false)
-  const [active, setActive] = useState('personal')
   const scroller = useRef(null)
-  const nav = useRef(null)
+
   const secs = useRef({})
   const keep = useRef(null)
   const pickRef = useRef(null)
@@ -181,26 +180,13 @@ export default function AddPatient() {
   const ic = (name) => `ap-input${show(name) ? ' is-invalid' : ''}`
   const toggleLang = (l) => setV((s) => ({ ...s, languages: s.languages.includes(l) ? s.languages.filter((x) => x !== l) : [...s.languages, l] }))
 
-  const navH = () => nav.current?.offsetHeight ?? 0
-  const jump = (id) => {
-    const el = secs.current[id]
-    if (el) scroller.current.scrollTo({ top: el.offsetTop - navH() - 8, behavior: reduce() ? 'auto' : 'smooth' })
-  }
   const focusField = (name) => {
     const el = document.getElementById(`ap-${name}`)
     if (!el) return
     const s = scroller.current
-    const top = el.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop - navH() - 32
+    const top = el.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop - 32
     s.scrollTo({ top, behavior: reduce() ? 'auto' : 'smooth' })
     el.focus({ preventScroll: true })
-  }
-  const onScroll = (e) => {
-    const s = e.currentTarget
-    const line = s.scrollTop + navH() + 40
-    let cur = SECTIONS[0].id
-    for (const sec of SECTIONS) if (secs.current[sec.id] && secs.current[sec.id].offsetTop <= line) cur = sec.id
-    if (s.scrollTop + s.clientHeight >= s.scrollHeight - 4) cur = SECTIONS[SECTIONS.length - 1].id
-    setActive(cur)
   }
 
   const leave = () => {
@@ -261,15 +247,7 @@ export default function AddPatient() {
         </header>
 
         <form className="ap-form" noValidate onSubmit={submit}>
-          <div className="ap-scroll" ref={scroller} onScroll={onScroll}>
-            {/* Sticky: progress + section tabs */}
-            <div className="ap-nav" ref={nav}>
-              <div className="ap-tabs" role="group" aria-label="Jump to section">
-                {SECTIONS.map((s) => (
-                  <button key={s.id} type="button" aria-current={active === s.id ? 'true' : undefined} onClick={() => jump(s.id)}>{s.tab}</button>
-                ))}
-              </div>
-            </div>
+          <div className="ap-scroll" ref={scroller}>
 
             {/* Error summary */}
             {submitted && errList.length > 0 && (

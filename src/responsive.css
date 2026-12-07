@@ -9,9 +9,11 @@
     margin: 0;
     border-radius: 0;
     box-shadow: none;
-    zoom: 1.1; /* dito baguhin ang laki: 1.05 = konti, 1.15 = mas malaki */
+    zoom: 1.1; /* Default mobile scale; V1 stays at native scale below. */
     padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   }
+
+  #root .chw-v1 .pl-screen { zoom: 1; }
 }
 
 /* Maliliit na phone: huwag nang palakihin */

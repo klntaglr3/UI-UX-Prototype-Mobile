@@ -163,34 +163,10 @@ function Field({ icon, label, children }) {
   )
 }
 
-function Flag({ language }) {
-  if (language.startsWith('English')) {
-    return (
-      <svg className="pd-flag" viewBox="0 0 18 12" aria-hidden="true">
-        <path fill="#fff" d="M0 0h18v12H0z" />
-        <path stroke="#B22234" strokeWidth="1.7" d="M0 1h18M0 4.3h18M0 7.7h18M0 11h18" />
-        <path fill="#3C3B6E" d="M0 0h8v6H0z" />
-      </svg>
-    )
-  }
-  if (language.startsWith('Tagalog')) {
-    return (
-      <svg className="pd-flag" viewBox="0 0 18 12" aria-hidden="true">
-        <path fill="#0038A8" d="M0 0h18v6H0z" />
-        <path fill="#CE1126" d="M0 6h18v6H0z" />
-        <path fill="#fff" d="M0 0l9 6-9 6z" />
-        <circle cx="3" cy="6" r="1.4" fill="#FCD116" />
-      </svg>
-    )
-  }
-  return null
-}
-
-const Lines = ({ items, flags }) =>
+const Lines = ({ items }) =>
   (items.length ? items : ['None recorded']).map((item) => (
-    <div className="pd-line" key={item}>{flags && <Flag language={item} />}{item}</div>
+    <div className="pd-line" key={item}>{item}</div>
   ))
-
 function InfoSections({ patient }) {
   return (
     <>
@@ -216,7 +192,7 @@ function InfoSections({ patient }) {
         <div className="pd-line pd-num">{formatDate(patient.birthdate)}</div>
       </Field>
       <Field icon="globe" label="Ethnicity"><Lines items={patient.ethnicity} /></Field>
-      <Field icon="chat" label="Languages"><Lines items={patient.languages} flags /></Field>
+      <Field icon="chat" label="Languages"><Lines items={patient.languages} /></Field>
 
 
       <Field icon="pin" label="Address">

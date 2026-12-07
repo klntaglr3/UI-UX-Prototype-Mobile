@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BackIcon } from './searchIcons'
 
 const emptyArt = Object.values(import.meta.glob('../../../../assets/search.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 const SCOPES = [
-  { value: 'all', label: 'All' },
   { value: 'patients', label: 'Patients' },
   { value: 'intake', label: 'Intake' },
 ]
 
-const isIntake = (p) => p.status === 'Intake'
-const inScope = (p, scope) => scope === 'all' || (scope === 'intake') === isIntake(p)
+const inScope = (p, scope) => (scope === 'intake') === (p.status === 'Intake')
 const badgeOf = (p) => {
-  if (isIntake(p)) return { label: `Intake · ${p.stage}`, color: p.stage === 'Completed' ? 'emerald' : 'yellow' }
+  if (p.status === 'Intake') {
+    const color = { Completed: 'emerald', Incomplete: 'inactive' }[p.stage] || 'yellow'
+    return { label: p.stage, color }
+  }
   return p.status === 'Inactive' ? { label: 'Inactive', color: 'inactive' } : null
 }
 
@@ -31,7 +31,7 @@ function Mark({ text, q }) {
     part.toLowerCase() === q.toLowerCase() ? <mark key={i}>{part}</mark> : part)
 }
 
-export default function PatientSearch({ pool, initialScope = 'all', recent, onRecentChange, onClose, onPick }) {
+export default function PatientSearch({ pool, initialScope = 'patients', recent, onRecentChange, onClose, onPick }) {
   const [q, setQ] = useState('')
   const [scope, setScope] = useState(initialScope)
   const [out, setOut] = useState(false)
@@ -79,12 +79,14 @@ export default function PatientSearch({ pool, initialScope = 'all', recent, onRe
   }
 
   return (
-    <div className={`ps${out ? ' is-out' : ''}`} role="dialog" aria-modal="true" aria-label="Search patients and intake">
+    <div className={`ps${out ? ' is-out' : ''}`} role="dialog" aria-modal="true" aria-label="Search patients">
       <div className="ps-bar">
-        <button type="button" className="pl-round" aria-label="Cancel search" onClick={() => close()}><BackIcon /></button>
+        <button type="button" className="pl-round" aria-label="Cancel search" onClick={() => close()}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </button>
         <label className="pl-search">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          <input ref={input} type="search" value={q} placeholder="Name, ID, or tag..." aria-label="Search patients and intake"
+          <input ref={input} type="search" value={q} placeholder="Name, MRN, or tag..." aria-label="Search patients"
             onChange={(e) => setQ(e.target.value)} />
           {q && <button type="button" className="ps-clear" aria-label="Clear" onClick={() => { setQ(''); input.current?.focus() }}>×</button>}
         </label>
@@ -116,8 +118,8 @@ export default function PatientSearch({ pool, initialScope = 'all', recent, onRe
             )}
             <div className="ps-empty">
               {emptyArt && <img src={emptyArt} alt="" />}
-              <strong>{scope === 'intake' ? 'Search Intake' : scope === 'patients' ? 'Search for Patient' : 'Search Patients & Intake'}</strong>
-              <p>Type a name, ID, or tag.</p>
+              <strong>{scope === 'intake' ? 'Search Intake' : 'Search Patients'}</strong>
+              <p>Type a name, MRN, or tag.</p>
             </div>
           </>
         )}
@@ -151,8 +153,8 @@ export default function PatientSearch({ pool, initialScope = 'all', recent, onRe
             <strong>No results for “{text}”</strong>
             {matches.length > 0 ? (
               <p>
-                <button type="button" className="ps-dym" onClick={() => setScope('all')}>
-                  Show {matches.length} match{matches.length > 1 ? 'es' : ''} in All
+                <button type="button" className="ps-dym" onClick={() => setScope(scope === 'intake' ? 'patients' : 'intake')}>
+                  Show {matches.length} match{matches.length > 1 ? 'es' : ''} in {scope === 'intake' ? 'Patients' : 'Intake'}
                 </button>
               </p>
             ) : suggestions.length > 0 ? (

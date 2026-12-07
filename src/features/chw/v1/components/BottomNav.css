@@ -357,3 +357,29 @@
 .chw-v1 .pl-screen .bn__bg i {
   background: var(--slate-100);
 }
+/* Bagong icons: mas malaki, slate-400 kapag inactive */
+.chw-v1 .pl-screen .bn__item { color: #94A3B8; }
+
+.chw-v1 .pl-screen .bn__item svg,
+.chw-v1 .pl-screen .bn__item .bn__file {
+  width: 30px;
+  height: 30px;
+}
+
+.chw-v1 .pl-screen .bn__file {
+  display: block;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.chw-v1 .pl-screen .bn__item.is-active .bn__file {
+  animation: bn-select .45s var(--ease) both;
+}
+
+/* Mas kitang shadow sa bottom nav */
+.chw-v1 .pl-screen .bn__bg {
+  filter:
+    drop-shadow(0 -1px 0 var(--slate-200))
+    drop-shadow(0 -6px 14px rgb(15 23 42 / .14));
+}

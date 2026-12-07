@@ -6,7 +6,6 @@ import SOLAR from '../components/solarIcons'
 import BottomNav from '../components/BottomNav'
 import { versionPath } from '../../../../versionPath'
 import { CheckMark } from './AddPatient'
-import PatientSearch from './PatientSearch'
 import OrbLoader from '../components/OrbLoader' 
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
@@ -178,8 +177,6 @@ export default function PatientList({ onBack }) {
   const [filter, setFilter] = useState('Active')
   const [stage, setStage] = useState('All')
   const [sheet, setSheet] = useState(false)
-  const [searching, setSearching] = useState(false)
-const [recent, setRecent] = useState([])
   const [visible, setVisible] = useState(PAGE)
   const [scrolled, setScrolled] = useState(false)
 const [searchHidden, setSearchHidden] = useState(false)
@@ -196,6 +193,7 @@ useEffect(() => {
 }, [holding])
 const sentinel = useRef(null)
 const scroller = useRef(null)
+const searchInput = useRef(null)
 const startY = useRef(null)
 const refreshTimer = useRef(null)
   const [toast, setToast] = useState(null)
@@ -271,6 +269,11 @@ const refreshTimer = useRef(null)
 
   const goBack = () => (onBack ? onBack() : say('Returns to Household Profile'))
 
+  const focusSearch = () => {
+    scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })
+    searchInput.current?.focus({ preventScroll: true })
+  }
+
   const open = (p) => {
     if (!p.detail) return say(`${p.name.split(',')[0]}: details not connected yet`)
     navigate(versionPath('/patients/details'), p.profile ? { state: { patient: p } } : undefined)
@@ -282,7 +285,7 @@ const refreshTimer = useRef(null)
         <button className="pl-round" aria-label="Back" onClick={goBack}><Icon name="back" size={18} className="pl-chev" /></button>
         <h1>Patients & Intakes</h1>
         <button type="button" className={`pl-round pl-topsearch${searchHidden ? ' is-shown' : ''}`}
-  aria-label={view === 'intake' ? 'Search intake' : 'Search patients'} onClick={() => setSearching(true)}>
+  aria-label={view === 'intake' ? 'Search intake' : 'Search patients'} onClick={focusSearch}>
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
 </button>
       </header>
@@ -301,17 +304,10 @@ const refreshTimer = useRef(null)
           <div className="pl-searchrow">
           <label className="pl-search">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-            <span className="pl-ph">
-              <input type="search" readOnly value="" aria-label={view === 'intake' ? 'Search intake' : 'Search patients'}
-                onClick={() => setSearching(true)} />
-              {VIEWS.map((v) => (
-                <span key={v.value} aria-hidden="true"
-                  className={`pl-ph__text${view === v.value ? ' is-on' : v.value === 'patients' ? ' is-up' : ''}`}>
-                  {v.value === 'intake' ? 'Search intake name or ID...' : 'Search patient, MRN, or tag...'}
-                </span>
-              ))}
-            </span>
-            
+            <input ref={searchInput} type="search" value={query}
+              placeholder={view === 'intake' ? 'Search intake name or ID...' : 'Search patient, MRN, or tag...'}
+              aria-label={view === 'intake' ? 'Search intake' : 'Search patients'}
+              onChange={(e) => { setQuery(e.target.value); setVisible(PAGE) }} />
           </label>
           <button type="button" className={`pl-filterbtn${(view === 'intake' ? stage !== 'All' : filter !== 'Active') ? ' has-filter' : ''}`}
             aria-label="Filter" aria-haspopup="dialog" onClick={() => setSheet(true)}>
@@ -360,12 +356,6 @@ const refreshTimer = useRef(null)
 
       <button className="pl-fab" aria-label="Add patient" onClick={() => navigate(versionPath('/patients/new'))}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
       <BottomNav active="Patients" onPress={(label) => label === 'Home' && onBack ? onBack() : label === 'Patients' ? null : say(`${label}: not connected yet`)} />
-
-      {searching && (
-        <PatientSearch pool={[...patients, ...INTAKES]} initialScope={view} recent={recent} onRecentChange={setRecent}
-  onClose={() => setSearching(false)}
-          onPick={(p) => (p.status === 'Intake' ? say(`${p.name.split(',')[0]}: intake details not connected yet`) : open(p))} />
-      )}
 
       {sheet && (
         <div className="ap-sheet-wrap">

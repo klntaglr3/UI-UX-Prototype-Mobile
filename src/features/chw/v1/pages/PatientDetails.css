@@ -1496,7 +1496,7 @@
   margin: 0 !important;
   color: var(--cyan-600) !important;
   font-family: var(--font-num);
-  font-size: 15px !important;
+  font-size: 14px !important;
   font-weight: 600 !important;
 }
 
@@ -1643,4 +1643,78 @@
 .chw-v1 .pd-sheet .pd-record__check svg {
   width: 20px;
   height: 20px;
+}
+/* Address: label sa taas, puting field sa baba */
+.chw-v1 .pd-screen .pd-box .pd-address {
+  grid-template-columns: 1fr;
+  gap: 18px;
+  padding: 4px 0;
+  background: transparent;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-address > div {
+  padding: 0;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-address dt {
+  margin-bottom: 8px;
+  color: var(--slate-700);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-address dd {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--white);
+  font-weight: 500;
+}
+
+/* Dropdown: puti, cyan ang border */
+.chw-v1 .pd-screen .pd-recordbar__select {
+  border: 1px solid var(--cyan-500) !important;
+}
+
+.chw-v1 .pd-screen .pd-recordbar__text b {
+  color: var(--cyan-800);
+}
+
+/* Mas maluwag na pagitan */
+.chw-v1 .pd-screen .pd-block {
+  margin-top: 24px;
+}
+
+.chw-v1 .pd-screen .pd-block__head {
+  margin-bottom: 8px;
+}
+
+.chw-v1 .pd-screen .pd-box {
+  padding: 16px !important;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-line {
+  padding: 12px 14px;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-line + .pd-line {
+  margin-top: 10px;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-address {
+  gap: 12px;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-address dt {
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-address dd {
+  padding: 12px 14px;
+}
+
+/* Dropdown border */
+.chw-v1 .pd-screen .pd-recordbar__select {
+  border: 1.9px solid var(--cyan-400) !important;
 }

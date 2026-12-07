@@ -213,7 +213,7 @@
 .chw-v1 .hm-panel {
     margin: var(--gap) var(--pad-x) 0;
     padding: 20px 16px 16px;
-    border: 1px solid var(--gray-200);
+    border: 1px solid var(--gray-100);
     border-radius: 12px;
     background: var(--white);
     box-shadow: 0 1px 3px rgb(15 23 42 / .04), 0 8px 20px -12px rgb(15 23 42 / .08);
@@ -312,4 +312,34 @@
     .chw-v1 .hm-grid>li {
         animation: none;
     }
+}
+
+/* Panel hanggang baba, yellow note nakadikit sa ilalim */
+.chw-v1 .hm-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.chw-v1 .hm-main > * {
+  flex-shrink: 0; /* para hindi mapipi ang hero sa maliit na screen */
+}
+
+.chw-v1 .hm-main > .hm-panel {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  box-shadow: 0 2px 4px rgb(15 23 42 / .05), 0 12px 26px -10px rgb(15 23 42 / .16);
+}
+
+.chw-v1 .hm-panel .hm-note {
+  margin-top: auto;
+}
+
+.chw-v1 .hm-panel .hm-grid {
+  margin-bottom: 24px; /* minimum na pagitan sa maliit na screen */
+}
+
+/* Pagitan ng panel at bottom nav */
+.chw-v1 .hm-main {
+  padding-bottom: 32px;
 }
