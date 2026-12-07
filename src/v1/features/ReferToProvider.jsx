@@ -3,11 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { versionPath } from '../../versionPath'
 import SOLAR from './solarIcons'
 import { StethoscopeIcon } from '@solar-icons/react/linear/stethoscope'
-import { CheckMark, Dialog } from './AddPatient'
+import { Dialog } from './AddPatient'
 import VitalsIntake from './vitals/VitalsIntake'
 import AssessmentForm from './AssessmentForm'
 import './AddPatient.css'
 import './ReferToProvider.css'
+
+// Ilagay ang doctor photo sa src/assets/doc.svg
+const docIcon = Object.values(import.meta.glob('../../assets/doc.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 // Mock data galing sa reference flow. Palitan ng totoong listahan.
 const PROVIDERS = [
@@ -99,19 +102,25 @@ export default function ReferToProvider() {
                 <h2>Select a Provider</h2>
                 <p>Choose who to send the patient&apos;s assessment and records.</p>
               </div>
-              <label className="pl-search rp-search">
+<label className="pl-search rp-search">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-                <input type="search" value={query} placeholder="Search by name or address..." aria-label="Search providers" onChange={(e) => setQuery(e.target.value)} />
+                <input type="search" value={query} placeholder="Search provider or address..." aria-label="Search providers" onChange={(e) => setQuery(e.target.value)} />
               </label>
-              <ul className="rp-list" role="radiogroup" aria-label="Providers">
+              <ul className="pl-list rp-pick-list" role="radiogroup" aria-label="Providers">
                 {results.map((p, i) => {
                   const on = picked === p.id
                   return (
                     <li key={p.id} style={{ '--i': i }}>
-                      <button type="button" role="radio" aria-checked={on} className={`rp-row${on ? ' is-on' : ''}`} onClick={() => setPicked(p.id)}>
-                        <span className="rp-row__avatar"><StethoscopeIcon size={22} aria-hidden="true" /></span>
-                        <span className="rp-row__txt"><strong>{p.name}</strong><small>{p.address}</small></span>
-                        {on && <CheckMark />}
+                      <button type="button" role="radio" aria-checked={on} className={`pl-row rp-pick${on ? ' is-on' : ''}`} onClick={() => setPicked(p.id)}>
+                        <span className="pl-row__top">
+                          {p.id === 'p1' && docIcon
+                            ? <img className="pl-avatar" src={docIcon} alt="" />
+                            : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><StethoscopeIcon size={30} /></span>}
+                          <span className="pl-row__id">
+                            <strong>{p.name}</strong>
+                            <span className="pl-row__sub">{p.address}</span>
+                          </span>
+                        </span>
                       </button>
                     </li>
                   )
@@ -120,7 +129,7 @@ export default function ReferToProvider() {
               </ul>
             </div>
             <footer className="ap-actions">
-              <button type="button" className="ap-btn ap-btn--primary rp-cta" disabled={!picked} onClick={() => setStep('assess')}>Continue</button>
+              <button type="button" className="ap-btn ap-btn--primary rp-cta" disabled={!picked} aria-disabled={!picked} onClick={() => picked && setStep('assess')}>Continue</button>
             </footer>
           </>
         )}

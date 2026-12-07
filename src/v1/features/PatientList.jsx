@@ -5,9 +5,6 @@ import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
 import SOLAR from './solarIcons'
 import BottomNav from './BottomNav'
 import { versionPath } from '../../versionPath'
-import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { LayoutListIcon } from '@hugeicons/core-free-icons'
 import '@flaticon/flaticon-uicons/css/regular/straight.css'
 import './PatientList.css'
 
@@ -18,7 +15,7 @@ const phIcon = Object.values(import.meta.glob('../../assets/ph.svg', { eager: tr
 // Si Dizon lang ang may totoong detail screen. Mock data ang iba (galing sa Figma).
 const PATIENTS = [
   { mrn: 'MR-00128', name: 'Dizon, Ryza Mae', sex: 'Female', age: 43, status: 'Active', photo, detail: true, more: 0,
-    tags: [{ label: 'Philhealth', color: 'lime' }, { label: 'PWD', color: 'sky' }, { label: 'Admitted', color: 'emerald' }, { label: 'Dengue', color: 'yellow' }, { label: 'Braces', color: 'purple' }, { label: "Jam's Patient", color: 'red' }] },
+    tags: [{ label: 'Philhealth', color: 'lime' }, { label: 'Admitted', color: 'emerald' }, { label: 'Dengue', color: 'yellow' }, { label: 'Braces', color: 'purple' }, { label: "Jam's Patient", color: 'red' }] },
   { mrn: 'MR-00443', name: 'Santos, Maria', sex: 'Female', age: 21, status: 'Active', more: 0, tags: [{ label: 'Philhealth', color: 'lime' }] },
   { mrn: 'MR-00532', name: 'Villanueva-Dela Cruz y Fernandez, Maria Anastasia', sex: 'Female', age: 63, status: 'Active', more: 4, tags: [{ label: 'Senior', color: 'slate' }] },
   { mrn: 'MR-00066', name: 'Lim, Rafael', sex: 'Male', age: 32, status: 'Active', more: 1, tags: [{ label: 'PWD', color: 'sky' }] },
@@ -26,7 +23,10 @@ const PATIENTS = [
   { mrn: 'MR-00123', name: 'Paloma, Angela', sex: 'Female', age: 28, status: 'Inactive', more: 2, tags: [{ label: 'Pregnant', color: 'purple' }] },
 ]
 
-const FILTERS = ['All', 'Active', 'Inactive']
+const FILTERS = [
+  { label: 'Active', value: 'Active' },
+  { label: 'Inactive', value: 'Inactive' },
+]
 const PAGE = 4
 
 
@@ -53,12 +53,21 @@ function Avatar({ patient }) {
     ? <img className="pl-avatar" src={patient.photo} alt="" />
     : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><i className="fi fi-rs-user" /></span>
 }
+const HOUSE_TAGS = ['Spouse', 'Household Head']
+
+function CardTag({ tag }) {
+  return (
+    <span className={`pl-tag pl-tag--${tag.color}`}>
+      {HOUSE_TAGS.includes(tag.label) ? <i className="fi fi-sr-home" /> : <TagIcon label={tag.label} />}
+      <span className="pl-tag__txt">{tag.label}</span>
+    </span>
+  )
+}
 
 function Row({ patient, index, compact, onOpen }) {
-  const female = patient.sex === 'Female'
-  const extra = patient.tags.length - 1 + patient.more
   const total = patient.tags.length + patient.more
-  const [tag] = patient.tags
+  const shown = patient.tags.slice(0, 1)
+  const extra = total - shown.length
   const mrn = <span className="pl-tag pl-tag--mrn">{patient.mrn}</span>
   const status = <span className={`pl-tag pl-tag--${patient.status.toLowerCase()}`}>{patient.status}</span>
 
@@ -72,23 +81,18 @@ function Row({ patient, index, compact, onOpen }) {
             {compact ? (
               <span className="pl-row__meta">{mrn}{status}{total > 0 && <span className="pl-tag pl-tag--more">+{total}</span>}</span>
             ) : (
-              <span className={`pl-row__demo pl-row__demo--${female ? 'female' : 'male'}`}>
-                <Icon name={female ? 'female' : 'male'} size={16} />
-                <b>{patient.sex}</b>
-                <span className="pl-num">· {patient.age} y/o</span>
-              </span>
+              <>
+                <span className="pl-row__meta">
+                  {mrn}
+                  {shown.map((t) => <CardTag key={t.label} tag={t} />)}
+                  {extra > 0 && <span className="pl-tag pl-tag--more">+{extra}</span>}
+                </span>
+                <span className="pl-row__sub">{patient.sex} · <span className="pl-num">{patient.age} yrs old</span></span>
+              </>
             )}
           </span>
-          <Icon name="right" size={16} className="pl-row__chev" />
+          {compact && <Icon name="right" size={16} className="pl-row__chev" />}
         </span>
-        {!compact && (
-          <span className="pl-row__tags">
-            {mrn}
-            {tag && <span className={`pl-tag pl-tag--${tag.color}`}><TagIcon label={tag.label} />{tag.label}</span>}
-            {status}
-            {extra > 0 && <span className="pl-tag pl-tag--more">+{extra}</span>}
-          </span>
-        )}
       </button>
     </li>
   )
@@ -112,8 +116,7 @@ export default function PatientList() {
   const timer = useRef(null)
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState('All')
-  const [view, setView] = useState('cards') // 'cards' | 'compact'
+  const [filter, setFilter] = useState('Active')
   const [visible, setVisible] = useState(PAGE)
   const [scrolled, setScrolled] = useState(false)
   const [toast, setToast] = useState(null)
@@ -135,7 +138,7 @@ export default function PatientList() {
   const addPatient = (p) => {
     const next = Math.max(0, ...patients.map((x) => Number(x.mrn.replace(/\D/g, '')) || 0)) + 1
     setPatients((list) => [{ ...p, mrn: `MR-${String(next).padStart(5, '0')}` }, ...list])
-    setQuery(''); setFilter('All'); setVisible(PAGE)
+    setQuery(''); setFilter('Active'); setVisible(PAGE)
     say(`${p.name.split(',')[0]} added to patients`)
   }
 
@@ -168,28 +171,19 @@ export default function PatientList() {
             <button type="button" className="pl-qr" aria-label="Scan QR code" onClick={() => say('QR scan: not connected yet')}><QrIcon /></button>
           </label>
           {!loading && (
-            <div className="pl-filters">
-              <div className="pl-chips" role="tablist" aria-label="Status filter">
+            <>
+              <p className="pl-label">All Patients ({patients.filter((p) => p.status === filter).length})</p>
+              <div className="pl-seg" role="tablist" aria-label="Status filter" data-active={FILTERS.findIndex((f) => f.value === filter)}>
+                <span className="pl-seg__thumb" aria-hidden="true" />
                 {FILTERS.map((f) => (
-                  <button key={f} role="tab" aria-selected={filter === f} className={`pl-chip${filter === f ? ' is-on' : ''}`}
-                    onClick={() => { setFilter(f); setVisible(PAGE) }}>
-                    {f}
-                    <span>{f === 'All' ? patients.length : patients.filter((p) => p.status === f).length}</span>
+                  <button key={f.value} role="tab" aria-selected={filter === f.value}
+                    className={`pl-seg__btn${filter === f.value ? ' is-on' : ''}`}
+                    onClick={() => { setFilter(f.value); setVisible(PAGE) }}>
+                    {f.label}
                   </button>
                 ))}
               </div>
-<button
-  type="button"
-  className="pl-switch"
-  data-view={view}
-  aria-label={view === 'cards' ? 'Switch to list view' : 'Switch to card view'}
-  title={view === 'cards' ? 'List view' : 'Card view'}
-  onClick={() => setView((v) => (v === 'cards' ? 'compact' : 'cards'))}
->
-  <span className="pl-switch__icon pl-switch__list"><HugeiconsIcon icon={LayoutListIcon} size={20} aria-hidden="true" /></span>
-  <span className="pl-switch__icon pl-switch__grid"><Widget6Icon size={20} aria-hidden="true" /></span>
-</button>
-            </div>
+            </>
           )}
         </div>
 
@@ -200,7 +194,7 @@ export default function PatientList() {
           </div>
         ) : results.length ? (
           <>
-            <ul key={view} className={`pl-list${view === 'compact' ? ' pl-list--compact' : ''}`}>{shown.map((p, i) => <Row key={p.mrn} patient={p} index={i} compact={view === 'compact'} onOpen={open} />)}</ul>
+            <ul key={filter} className="pl-list">{shown.map((p, i) => <Row key={p.mrn} patient={p} index={i} onOpen={open} />)}</ul>
             {remaining > 0 && (
               <button className="pl-more" onClick={() => setVisible(results.length)}>
                 Show more ({remaining})<Icon name="down" size={16} className="pl-chev" />

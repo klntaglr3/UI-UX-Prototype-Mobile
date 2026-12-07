@@ -1097,3 +1097,150 @@
 .pl-screen .pl-list--compact .pl-row { padding: 16px 14px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(180deg, var(--white), #F2FDFF); }
 .pl-screen .pl-list--compact .pl-avatar { width: 52px; height: 52px; }
 .pl-row__meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+/* ===== Patient card (Figma) ===== */
+.pl-screen .pl-list:not(.pl-list--compact) .pl-row {
+  padding: 16px;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #ECFEFF 100%);
+  box-shadow: 0 10px 15px -3px rgb(15 23 42 / .08), 0 4px 6px -4px rgb(15 23 42 / .08);
+}
+.pl-list:not(.pl-list--compact) .pl-row__top { gap: 14px; align-items: center; }
+.pl-list:not(.pl-list--compact) .pl-avatar { width: 64px; height: 64px; flex: none; }
+.pl-list:not(.pl-list--compact) .pl-avatar--user {
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+}
+.pl-list:not(.pl-list--compact) .pl-avatar--user i {
+  display: block;
+  line-height: 1;
+  font-size: inherit;
+}
+.pl-list:not(.pl-list--compact) .pl-row__id { gap: 8px; min-width: 0; flex: 1; }
+.pl-list:not(.pl-list--compact) .pl-row__id strong {
+  color: var(--slate-700);
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.pl-list:not(.pl-list--compact) .pl-row__meta {
+  margin: 0;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.pl-list:not(.pl-list--compact) .pl-tag {
+  height: 24px;
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+.pl-list:not(.pl-list--compact) .pl-tag i,
+.pl-list:not(.pl-list--compact) .pl-tag svg { font-size: 12px; width: 12px; height: 12px; line-height: 1; display: inline-flex; }
+.pl-row__sub { color: var(--slate-500); font-size: 13px; font-weight: 500; }
+
+/* Tag colors (Figma) */
+.pl-list:not(.pl-list--compact) .pl-tag--mrn   { background: #CFFAFE; border: 1px solid #22D3EE; color: #0E7490; }
+.pl-list:not(.pl-list--compact) .pl-tag--pink  { background: #FDF2F8; border: 1px solid #EC4899; color: #BE185D; }
+.pl-list:not(.pl-list--compact) .pl-tag--sky,
+.pl-list:not(.pl-list--compact) .pl-tag--blue  { background: #E0F2FE; border: 1px solid #0EA5E9; color: #0369A1; }
+.pl-list:not(.pl-list--compact) .pl-tag--more  { background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; }
+.pl-tag--pink { background: #FDF2F8; border-color: #F9A8D4; color: #BE185D; }
+
+/* Tags: huwag lumagpas */
+.pl-list:not(.pl-list--compact) .pl-row__meta { min-width: 0; overflow: hidden; gap: 5px; }
+.pl-list:not(.pl-list--compact) .pl-tag { padding: 0 7px; }
+.pl-list:not(.pl-list--compact) .pl-tag--mrn,
+.pl-list:not(.pl-list--compact) .pl-tag--more { flex: none; }
+.pl-list:not(.pl-list--compact) .pl-tag:not(.pl-tag--mrn):not(.pl-tag--more) { flex: 0 1 auto; min-width: 0; }
+.pl-tag__txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ===== Label + sliding toggle ===== */
+.pl-label {
+  margin: 10px 2px 8px;
+  color: var(--gray-500, #64748B);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.pl-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 12px;
+  background: #EEF2F7;
+}
+.pl-seg__thumb {
+  position: absolute;
+  top: 4px; bottom: 4px; left: 4px;
+  width: calc((100% - 8px) / 2);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(15 23 42 / .10);
+  transition: transform .32s var(--ease, cubic-bezier(.22, 1, .36, 1));
+}
+.pl-seg[data-active="1"] .pl-seg__thumb { transform: translateX(100%); }
+.pl-seg__btn {
+  position: relative;
+  z-index: 1;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--gray-500, #64748B);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .25s ease;
+}
+.pl-seg__btn.is-on { color: var(--cyan-600, #0891B2); }
+.pl-seg__btn:focus-visible { outline: 2px solid var(--cyan-600, #0891B2); outline-offset: -2px; border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .pl-seg__thumb, .pl-seg__btn { transition: none; }
+}
+/* ===== DESIGN TOKENS: standard ng buong app (galing sa Patient List) ===== */
+.pl-screen {
+  --card-bg: linear-gradient(135deg, #FFFFFF 0%, #ECFEFF 100%);
+  --card-border: 1px solid #E2E8F0;
+  --card-radius: 16px;
+  --card-pad: 16px;
+  --card-shadow: 0 10px 15px -3px rgb(15 23 42 / .08), 0 4px 6px -4px rgb(15 23 42 / .08);
+  --pad-x: 16px;     /* gilid ng screen */
+  --gap: 12px;       /* pagitan ng cards */
+  --ctl-h: 46px;     /* search / input */
+  --btn-h: 48px;     /* buttons */
+  --t-title: 17px;   /* pangalan / heading ng card */
+  --t-body: 14px;    /* input, body text */
+  --t-sub: 13px;     /* sub text */
+  --t-tag: 12px;     /* badges */
+}
+
+/* ===== White page + siguradong styled ang label/toggle ===== */
+.pl-screen, .pl-screen .pl-content, .pl-screen .pl-tools { background: var(--white); }
+.pl-nav::before { background: linear-gradient(to top, var(--white), transparent); }
+.pl-screen .pl-label { margin: 10px 2px 8px; color: #64748B; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.pl-screen .pl-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 12px; background: #EEF2F7; }
+.pl-screen .pl-seg__thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 2); border-radius: 9px; background: #fff; box-shadow: 0 1px 4px rgb(15 23 42 / .10); transition: transform .32s var(--ease); }
+.pl-screen .pl-seg[data-active="1"] .pl-seg__thumb { transform: translateX(100%); }
+.pl-screen .pl-seg__btn { position: relative; z-index: 1; height: 34px; border: 0; background: transparent; color: #64748B; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.pl-screen .pl-seg__btn.is-on { color: var(--cyan-600); }
+
+/* ===== FONTS: Inter ang lahat. Plus Jakarta Sans = eyebrows, chips, badges, numbers, codes lang ===== */
+.pl-screen {
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-accent: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+/* Lahat Inter (hindi ginagalaw ang icon fonts) */
+.pl-screen.pl-screen.pl-screen :where(*:not(i):not(.fi)) { font-family: var(--font-ui); }
+
+/* Plus Jakarta Sans: eyebrows, chips, badges, numbers, codes */
+.pl-screen.pl-screen.pl-screen.pl-screen :where(
+  .pl-label, .pd-group__title, .pd-recordbar__text small,
+  .pl-tag, .pl-tag *, .pd-chip, .pd-chip *, .pd-badge, .ms__tag, .ms__tag *, .ap-chip,
+  .pl-num, .pl-num *, .pd-num, .as-count, .ap-seg__box b, .vi-meter b, .vi-stats dd b
+) { font-family: var(--font-accent); }

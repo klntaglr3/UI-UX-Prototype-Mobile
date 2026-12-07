@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckMark } from './AddPatient'
-
 const MAX = { history: 500, notes: 300, other: 60 }
 
 /* Sample lists lang. Palitan ng listahan ng clinical team. */
@@ -119,7 +118,24 @@ export default function AssessmentForm({ values, onChange, onBack, onProceed }) 
                     {required ? <span className="ap-req" aria-hidden="true">*</span> : <span className="ap-opt">Optional</span>}
                   </label>
 
-                  {options ? (
+                  {options && !f.single ? (
+                    <div className={`ms__box${error ? ' is-invalid' : ''}`}>
+                      <button type="button" {...common} aria-haspopup="dialog" className="ms__row ms__trigger" onClick={() => setPicking(f)}>
+                        <span className="ms__ph">Select or add…</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                      </button>
+                      {picked.length > 0 && (
+                        <div className="ms__tags">
+                          {picked.map((v) => (
+                            <span key={v} className="ms__tag">
+                              {v}
+                              <button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(key, picked.filter((x) => x !== v))}>×</button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : options ? (
                     <button type="button" {...common} aria-haspopup="dialog" onClick={() => setPicking(f)}
                       className={`ap-input ap-select${picked.length ? '' : ' is-placeholder'}${error ? ' is-invalid' : ''}`}>
                       <span>{picked.join(', ') || 'Select'}</span>

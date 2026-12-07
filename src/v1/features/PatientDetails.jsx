@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import photo from '../../assets/patient-photo.jpg'
-import headerBg from '../../assets/headerbg.png'
 import SOLAR from './solarIcons'
 import { versionPath } from '../../versionPath'
 import './PatientDetails.css'
@@ -102,26 +101,25 @@ function TopBar({ patient, compact, stuck, onBack, onAction }) {
 }
 
 function PatientCard({ patient, onCopyMrn }) {
-  const female = patient.sex === 'Female'
+  // Reuse ng patient card ng Patient List (pl-list / pl-row / pl-avatar / pl-tag)
   return (
-    <div className="pd-card" style={{ backgroundImage: `url(${headerBg})` }}>
-      <svg className="pd-waves" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true">
-        <path className="pd-wave pd-wave--back" d="M0 60 C100 20 300 100 400 60 C500 20 700 100 800 60 V120 H0Z" />
-        <path className="pd-wave pd-wave--front" d="M0 80 C120 120 280 40 400 80 C520 120 680 40 800 80 V120 H0Z" />
-      </svg>
-      <img className="pd-card__photo" src={photo} alt={`Photo of ${patient.name}`} />
-      <div className="pd-card__info">
-        <h1>{patient.name}</h1>
-        <div className="pd-card__badges">
-          <button className="pd-badge pd-badge--mrn" onClick={onCopyMrn} aria-label="Copy medical record number">{MRN}</button>
-          <span className="pd-badge pd-badge--active">{patient.status}</span>
+    <ul className="pl-list pd-plcard">
+      <li style={{ '--i': 0 }}>
+        <div className="pl-row">
+          <span className="pl-row__top">
+            <img className="pl-avatar" src={photo} alt={`Photo of ${patient.name}`} />
+            <span className="pl-row__id">
+              <strong>{patient.name}</strong>
+              <span className="pl-row__meta">
+                <button type="button" className="pl-tag pl-tag--mrn" onClick={onCopyMrn} aria-label="Copy medical record number">{MRN}</button>
+                <span className="pl-tag pl-tag--active">{patient.status}</span>
+              </span>
+              <span className="pl-row__sub">{patient.sex} · <span className="pl-num">{patient.age} yrs old</span></span>
+            </span>
+          </span>
         </div>
-        <div className={`pd-card__demo pd-card__demo--${female ? 'female' : 'male'}`}>
-          <span className={`pd-sex pd-sex--${female ? 'female' : 'male'}`} aria-hidden="true"><Icon name={female ? 'female' : 'male'} size={16} /></span>
-          {patient.sex} · <span className="pd-num">{patient.age} y/o</span>
-        </div>
-      </div>
-    </div>
+      </li>
+    </ul>
   )
 }
 

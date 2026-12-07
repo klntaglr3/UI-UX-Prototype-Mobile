@@ -1,79 +1,55 @@
-.vi-body { display: grid; align-content: start; gap: 12px; }
+/* ===== Vitals: lahat ng card = card ng Patient List ===== */
+.vi-body { display: grid; grid-auto-rows: max-content; align-content: start; gap: var(--gap); }
 .vi-page { display: flex; flex: 1; flex-direction: column; min-height: 0; animation: vi-page-in .5s var(--ease) both; }
 @keyframes vi-page-in { from { opacity: 0; transform: translateX(28px); } }
 
 .vi-card { display: grid; justify-items: center; gap: 6px; text-align: center; }
-.vi-card h2 { margin: 4px 0 0; color: var(--cyan-700); font-family: var(--font-num); font-size: 18px; font-weight: 700; }
-.vi-card p { margin: 0; max-width: 300px; color: var(--gray-600); font-size: 13px; line-height: 1.5; }
+.vi-card h2 { margin: 0; color: var(--cyan-700); font-family: var(--font-num); font-size: var(--t-title); font-weight: 700; }
+.vi-card p { margin: 0; max-width: 300px; color: var(--slate-500); font-size: var(--t-body); font-weight: 500; line-height: 1.5; }
 
-.vi-hand { width: 100%; height: 300px; border-radius: 16px; background: radial-gradient(circle at 50% 40%, var(--cyan-100), transparent 70%); }
+.vi-card.vi-measure, .vi-card.vi-result, .vi-guide {
+  border: var(--card-border); border-radius: var(--card-radius);
+  background: var(--card-bg); box-shadow: var(--card-shadow);
+}
+.vi-card.vi-measure { gap: var(--gap); padding: var(--card-pad); }
+
+.vi-hand { width: 100%; height: 300px; border-radius: var(--card-radius); background: radial-gradient(circle at 50% 40%, var(--cyan-100), transparent 70%); -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
 .vi-hand canvas { display: block; width: 100%; height: 100%; }
-.vi-nogl { margin: 0; padding-top: 120px; color: var(--gray-500); font-size: 13px; }
+.vi-nogl { margin: 0; padding-top: 120px; color: var(--gray-500); font-size: var(--t-sub); }
+.vi-stage { position: relative; width: 100%; max-width: 240px; }
+.vi-stage .vi-hand { height: 280px; }
+.vi-found { position: absolute; top: 12px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--emerald-500); color: var(--white); animation: pl-pop .35s var(--ease) both; }
+.vi-found svg { width: 15px; height: 15px; }
+
 /* Meter */
-.vi-meter { display: grid; justify-items: center; gap: 10px; animation: pl-rise .5s var(--ease) both; }
+.vi-meter { display: grid; justify-items: center; gap: 10px; width: 100%; padding: 12px 0; animation: pl-rise .5s var(--ease) both; }
+.vi-meter strong { color: var(--slate-700); font-size: var(--t-body); font-weight: 600; }
+.vi-meter b { color: var(--cyan-800); font-family: var(--font-num); font-size: var(--t-title); }
 .vi-wave { display: block; width: 100%; height: 72px; }
 .vi-bar { width: 100%; height: 6px; border-radius: 6px; background: var(--cyan-100); overflow: hidden; }
 .vi-bar i { display: block; height: 100%; background: var(--cyan-600); transition: width .2s linear; }
-.vi-meter b { color: var(--cyan-800); font-family: var(--font-num); font-size: 20px; }
+
 /* Result */
-.vi-card.vi-result { gap: 12px; padding: 28px 16px 8px; border: 1px solid var(--gray-200); border-radius: 8px; background: var(--gray-50); box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 20px -8px rgb(15 23 42 / .16); animation: pl-rise .5s var(--ease) both; }
-.vi-ok { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; background: var(--emerald-500); color: var(--white); box-shadow: 0 0 0 8px var(--emerald-100), 0 14px 28px -8px rgb(16 185 129 / .65); animation: pl-pop .5s var(--ease) both; }
+.vi-card.vi-result { gap: 0; padding: 24px var(--card-pad) var(--card-pad); animation: pl-rise .5s var(--ease) both; }
+.vi-ok { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; background: var(--emerald-500); color: var(--white); box-shadow: 0 14px 28px -8px rgb(16 185 129 / .55); animation: pl-pop .5s var(--ease) both; }
 .vi-ok svg { width: 40px; height: 40px; }
 .vi-ok path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: ap-check-draw .45s var(--ease) .25s forwards; }
-.vi-card.vi-result h2 { margin: 12px 0 4px; color: var(--emerald-600); font-size: 20px; }
-.vi-stats { width: 100%; margin: 0; border-top: 1px solid var(--gray-200); }
-.vi-stats > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; }
-.vi-stats > div + div { border-top: 1px solid var(--gray-200); }
-.vi-stats dt { display: flex; align-items: center; gap: 10px; color: var(--gray-700); font-size: 13.5px; font-weight: 600; }
-.vi-stats dt svg { flex: none; color: var(--cyan-600); }
-.vi-stats dd { margin: 0; color: var(--gray-600); font-size: 12px; font-weight: 600; }
-.vi-stats dd b { color: var(--gray-900); font-family: var(--font-num); font-size: 24px; }
-.vi-body { grid-auto-rows: max-content; }
-.vi-hand { -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
-/* Success message */
-.vi-card.vi-result p.vi-msg { max-width: 280px; margin: 0 0 8px; color: var(--emerald-700); font-size: 13px; font-weight: 500; line-height: 1.5; }
+.vi-card.vi-result h2 { margin: 20px 0 0; color: var(--emerald-600); }
+.vi-card.vi-result p.vi-msg { max-width: 280px; margin: 8px 0 0; }
+.vi-stats { display: grid; gap: var(--gap); width: 100%; margin: 20px 0 0; }
+.vi-stats > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 12px var(--card-pad); border: var(--card-border); border-radius: 12px; background: var(--white); box-shadow: var(--shadow-soft); }
+.vi-stats dt { display: flex; align-items: center; gap: 12px; color: var(--slate-700); font-size: var(--t-body); font-weight: 600; }
+.vi-stats dt svg { flex: none; width: 24px; height: 24px; color: var(--cyan-600); }
+.vi-stats dd { display: flex; align-items: baseline; gap: 4px; margin: 0; color: var(--slate-500); font-size: var(--t-sub); font-weight: 600; }
+.vi-stats dd b { color: var(--slate-700); font-family: var(--font-num); font-size: 24px; }
 
 /* Tips + warnings */
-.vi-guide { border: 1px solid var(--gray-200); border-radius: 8px; background: var(--gray-50); box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 20px -8px rgb(15 23 42 / .16); overflow: hidden; animation: pl-rise .5s var(--ease) both; }
-.vi-guide ul { display: grid; gap: 12px; margin: 0; padding: 16px; list-style: none; }
-.vi-guide li { display: flex; align-items: center; gap: 12px; color: var(--gray-700); font-size: 13px; font-weight: 500; line-height: 1.4; }
+.vi-guide { overflow: hidden; animation: pl-rise .5s var(--ease) both; }
+.vi-guide ul { display: grid; gap: var(--gap); margin: 0; padding: var(--card-pad); list-style: none; }
+.vi-guide li { display: flex; align-items: center; gap: 12px; color: var(--slate-700); font-size: var(--t-body); font-weight: 500; line-height: 1.4; }
 .vi-guide svg { flex: none; color: var(--cyan-600); }
 .vi-guide ul.vi-guide__dont { background: var(--red-50); }
 .vi-guide__dont li { color: var(--red-800); }
 .vi-guide__dont svg { color: var(--red-500); }
 
-/* Mas malaki para madaling basahin */
-.vi-card p, .vi-guide li, .vi-card.vi-result p.vi-msg { font-size: 15px; }
-.vi-stats dt { font-size: 15px; }
-
-/* Manual input */
-.vi-manual { display: grid; gap: 16px; padding: 20px 16px; border: 1px solid var(--gray-200); border-radius: 8px; background: var(--gray-50); box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 20px -8px rgb(15 23 42 / .16); }
-.vi-manual h2 { margin: 0; color: var(--cyan-700); font-family: var(--font-num); font-size: 20px; }
-.vi-manual p { margin: -8px 0 0; color: var(--gray-600); font-size: 15px; }
-.vi-manual .ap-label { font-size: 15px; }
-.vi-manual .ap-input { min-height: 56px; font-size: 22px; }
-.pl-screen .vi-link { min-height: 44px; border: 0; background: transparent; color: var(--cyan-700); font-size: 15px; font-weight: 600; text-decoration: underline; }
-/* Measure card */
-.vi-card.vi-measure { gap: 14px; padding: 18px 16px; border: 1px solid var(--gray-200); border-radius: 8px; background: var(--gray-50); box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 20px -8px rgb(15 23 42 / .16); }
-.vi-card.vi-measure h2 { margin: 0; font-size: 20px; }
-.vi-stage { position: relative; width: 100%; max-width: 240px; }
-.vi-stage .vi-hand { height: 280px; }
-.vi-found { position: absolute; top: 12px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--emerald-500); color: var(--white); box-shadow: 0 6px 14px -4px rgb(16 185 129 / .6); animation: pl-pop .35s var(--ease) both; }
-.vi-found svg { width: 15px; height: 15px; }
-.vi-manual .ap-input::placeholder { color: var(--gray-400); font-size: 16px; }
-.vi-measure .vi-meter { width: 100%; padding: 12px 0; }
-.vi-meter strong { color: var(--gray-700); font-size: 16px; font-weight: 600; }
-/* Result */
-.vi-card.vi-result { gap: 0; padding: 32px 16px 16px; background: var(--white); }
-.vi-result .vi-ok { width: 80px; height: 80px; box-shadow: 0 14px 28px -8px rgb(16 185 129 / .55); animation: pl-pop .5s var(--ease) both; }
-.vi-result .vi-ok svg { width: 40px; height: 40px; }
-.vi-result .vi-ok path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: ap-check-draw .45s var(--ease) .25s forwards; }
-.vi-card.vi-result h2 { margin: 24px 0 0; color: var(--emerald-600); font-size: 22px; }
-.vi-card.vi-result p.vi-msg { max-width: 280px; margin: 8px 0 0; color: var(--gray-600); font-size: 14px; font-weight: 400; line-height: 1.5; }
-.vi-result .vi-stats { display: grid; gap: 10px; margin-top: 24px; border: 0; }
-.vi-result .vi-stats > div { min-height: 68px; padding: 14px 16px; border: 1px solid var(--gray-200); border-radius: 8px; background: var(--gray-50); box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 20px -8px rgb(15 23 42 / .16); }
-.vi-result .vi-stats dt { gap: 12px; font-size: 16px; }
-.vi-result .vi-stats dt svg { width: 24px; height: 24px; color: var(--cyan-600); }
-.vi-result .vi-stats dd { display: flex; align-items: baseline; gap: 4px; font-size: 14px; }
-.vi-result .vi-stats dd b { font-size: 28px; }
-.pl-screen .ap-actions .vi-link { min-height: 36px; font-size: 14px; text-decoration: none; }
+.pl-screen .vi-link { min-height: 36px; border: 0; background: transparent; color: var(--cyan-700); font-size: var(--t-body); font-weight: 600; }

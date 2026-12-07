@@ -260,3 +260,109 @@
   animation: ap-in .44s var(--ease) both;
 }
 .ap-layer.is-leaving .pd-screen--layer { animation: ap-out .34s cubic-bezier(.5, 0, .75, 0) both; }
+/* ===== STANDARD (kapareho ng Patient List) ===== */
+.pd-content { background: var(--gray-50); padding: 14px var(--pad-x) 40px; }
+.pd-recordbar { background: var(--gray-50); }
+.pd-card { border-radius: var(--card-radius); }
+.pd-block { margin-top: 16px; }
+.pd-block__head { margin-bottom: 8px; }
+.pd-block__head h2 { color: var(--slate-700); font-family: var(--font-num); font-size: var(--t-body); font-weight: 700; }
+.pd-box { padding: var(--card-pad); border: var(--card-border); border-radius: var(--card-radius); background: var(--card-bg); box-shadow: var(--card-shadow); }
+.pd-line { font-size: var(--t-body); }
+.pd-address dt { color: var(--slate-500); font-size: var(--t-sub); font-weight: 500; }
+.pd-address dd { color: var(--slate-700); font-size: var(--t-body); font-weight: 600; }
+.pd-chips { gap: 6px; }
+.pd-chip { min-height: 24px; height: 24px; padding: 0 8px; border-radius: 6px; font-size: var(--t-tag); box-shadow: none; }
+.pd-screen .pd-badge { height: 24px; padding: 0 8px; border-radius: 6px; font-size: var(--t-tag); }
+.pd-card__demo { font-size: var(--t-body); }
+.pd-popover { border-radius: 12px; }
+.pd-popover button { font-size: var(--t-body); }
+
+.pd-group__title { color: var(--slate-500); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+.pd-record { min-height: 56px; margin-bottom: var(--gap); padding: 0 var(--card-pad); border: var(--card-border); border-radius: var(--card-radius); background: var(--card-bg); box-shadow: var(--card-shadow); font-size: var(--t-body); }
+.pd-record.is-selected { border-color: var(--cyan-500); background: var(--cyan-50); box-shadow: inset 0 0 0 1px var(--cyan-500); }
+.pd-sheet { border-radius: 24px 24px 0 0; }
+.pd-sheet__body { padding: 12px var(--pad-x); }
+.pd-sheet__head h2 { font-size: var(--t-title); }
+.pd-screen .pd-cta { height: var(--btn-h); font-size: var(--t-body); font-weight: 600; border-radius: 8px; }
+.pd-skel__card { border: var(--card-border); border-radius: var(--card-radius); }
+.pd-toast { font-size: var(--t-sub); border-radius: 12px; }
+
+/* ===== Patient Details: kapareho ng Household profile ===== */
+/* Header card: light cyan gradient, puting bilog na photo, walang waves */
+.pd-screen .pd-card {
+  background: linear-gradient(135deg, #FFFFFF 0%, #ECFEFF 100%) !important;
+  border: var(--card-border); border-radius: var(--card-radius);
+  color: var(--slate-700); box-shadow: var(--card-shadow);
+}
+.pd-waves { display: none; }
+.pd-card__photo { width: 80px; height: 80px; border: 4px solid var(--white); box-shadow: 0 6px 14px -4px rgb(15 23 42 / .22); }
+.pd-card h1 { color: var(--slate-700); font-size: 20px; }
+.pd-card__demo { color: var(--slate-500); }
+.pd-sex { filter: none; }
+.pd-sex--male { color: var(--sky-600); }
+.pd-sex--female { color: #EC4899; }
+
+/* Section titles: cyan, nasa labas ng container, walang icon */
+.pd-block__head { margin: 0 0 12px; }
+.pd-block__head > svg { display: none; }
+.pd-block__head h2 { color: var(--cyan-600); font-size: 16px; font-weight: 700; }
+
+/* Container: flat gray, puting rows sa loob */
+.pd-box { padding: var(--card-pad); border: 0; border-radius: 8px; background: #F1F5F9; box-shadow: var(--card-shadow); }
+.pd-box .pd-line,
+.pd-box .pd-address { padding: 12px 14px; border-radius: 6px; background: var(--white); }
+.pd-line { font-weight: 600; color: var(--slate-700); }
+.pd-line + .pd-line { margin-top: 8px; padding-top: 12px; border-top: 0; }
+.pd-address { row-gap: 0; }
+.pd-address > div { padding: 12px 0; }
+.pd-address > div:nth-child(-n+2) { padding-top: 0; }
+.pd-address > div:last-child { padding-bottom: 0; }
+.pd-chips { gap: 8px; }
+.pd-chip { background-clip: padding-box; }
+
+/* Page white (kapareho ng reference), gray ang containers */
+.pd-content, .pd-recordbar { background: var(--white); }
+.pd-screen .pd-card { overflow: hidden; }
+
+/* ===== FINAL: Household look (mataas ang specificity + !important para hindi matalo) ===== */
+.pd-screen .pd-content { background: var(--white) !important; }
+.pd-screen .pd-block { margin-top: 24px; }
+.pd-screen .pd-block__head { display: block; margin: 0 0 12px; }
+.pd-screen .pd-block__head > svg { display: none !important; }
+.pd-screen .pd-block__head h2 {
+  margin: 0 !important; color: var(--cyan-600) !important;
+  font-family: var(--font-num); font-size: 16px !important; font-weight: 700 !important;
+}
+.pd-screen .pd-box {
+  padding: 12px !important; border: 0 !important; border-radius: 8px !important;
+  background: #F1F5F9 !important;
+  box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 10px 24px -14px rgb(15 23 42 / .18) !important;
+}
+.pd-screen .pd-box .pd-line,
+.pd-screen .pd-box .pd-address {
+  padding: 14px 16px; border: 0; border-radius: 6px; background: var(--white);
+  color: var(--slate-700); font-size: 14px; font-weight: 600;
+}
+.pd-screen .pd-box .pd-line + .pd-line { margin-top: 12px; border-top: 0; }
+.pd-screen .pd-box .pd-chips { padding: 0; background: transparent; }
+.pd-screen .pd-address > div { padding: 12px 0; border-top: 0; }
+.pd-screen .pd-address > div:nth-child(-n+2) { padding-top: 0; }
+.pd-screen .pd-address > div:nth-last-child(-n+1) { padding-bottom: 0; }
+.pd-screen .pd-card {
+  background: linear-gradient(135deg, #FFFFFF 0%, #ECFEFF 100%) !important;
+  border: 1px solid #E2E8F0; border-radius: 16px; color: var(--slate-700);
+  box-shadow: 0 10px 15px -3px rgb(15 23 42 / .08), 0 4px 6px -4px rgb(15 23 42 / .08);
+}
+.pd-screen .pd-card .pd-waves { display: none; }
+.pd-screen .pd-card h1 { color: var(--slate-700); }
+.pd-screen .pd-card__demo { color: var(--slate-500); }
+.pd-screen .pd-recordbar { background: var(--white) !important; }
+
+/* ===== Patient card = card ng Patient List; dropdown = white ===== */
+.pd-screen .pd-plcard { margin: 0; }
+.pd-screen .pd-plcard > li { margin-top: 0; }
+.pd-screen .pd-plcard .pl-row { cursor: default; }
+.pd-screen .pd-plcard button.pl-tag { font-family: var(--font-num); cursor: pointer; }
+.pd-screen .pd-recordbar__select { background: var(--white) !important; border: 1px solid var(--gray-200) !important; box-shadow: var(--shadow-soft); }
+.pd-screen .pd-recordbar { padding-top: 12px; }
