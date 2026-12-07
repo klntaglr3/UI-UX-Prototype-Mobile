@@ -10,14 +10,14 @@ export default function Version1App() {
   return (
     <div className="chw-v1">
       <Routes>
-        <Route index element={<Navigate to="/v1/patients" replace />} />
+        <Route index element={<Navigate to="/v1/home" replace />} />
         <Route path="home" element={<Home />} />
 <Route path="patients" element={<PatientsLayer />}>
           <Route path="new" element={<AddPatient />} />
           <Route path="refer" element={<ReferToProvider />} />
           <Route path="details" element={<PatientDetails />} />
         </Route>
-        <Route path="*" element={<Navigate to="/v1/patients" replace />} />
+        <Route path="*" element={<Navigate to="/v1/home" replace />} />
       </Routes>
     </div>
   )
