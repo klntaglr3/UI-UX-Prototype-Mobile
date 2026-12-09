@@ -50,7 +50,7 @@ export default function PatientSearch({ pool, initialScope = 'patients', recent,
   const close = (after) => {
     if (out) return
     setOut(true)
-    timer.current = setTimeout(() => { onClose(); after?.() }, wait())
+    timer.current = setTimeout(() => { onClose(after ? 'pick' : 'cancel'); after?.() }, wait())
   }
 
   const matches = useMemo(() => {

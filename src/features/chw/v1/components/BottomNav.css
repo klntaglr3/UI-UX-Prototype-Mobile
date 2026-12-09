@@ -377,9 +377,28 @@
   animation: bn-select .45s var(--ease) both;
 }
 
-/* Mas kitang shadow sa bottom nav */
+/* ===== Fix: overlay nav, walang blur, walang sumisilip sa notch ===== */
+
+/* 1. Overlay: dumadaan ang list sa ilalim ng notch, wala nang gray block */
+.chw-v1 .pl-screen .bn {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/* 2. Malinis na bar: manipis na guhit + napakagaan na anino */
 .chw-v1 .pl-screen .bn__bg {
   filter:
-    drop-shadow(0 -1px 0 var(--slate-200))
-    drop-shadow(0 -6px 14px rgb(15 23 42 / .14));
+    drop-shadow(0 -1px 0 rgb(15 23 42 / .06))
+    drop-shadow(0 -2px 4px rgb(15 23 42 / .05));
+}
+
+.chw-v1 .pl-screen .bn__bg i {
+  background: var(--white);
+}
+
+/* 3. Orb: walang ring, walang anino */
+.chw-v1 .pl-screen .bn__orb {
+  box-shadow: none;
 }

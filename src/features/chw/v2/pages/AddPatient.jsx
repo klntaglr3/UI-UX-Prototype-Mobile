@@ -31,7 +31,7 @@ const OPTIONS = {
 
 const INITIAL = {
   referral: 'Unknown', sss: '', sssNA: false, first: '', middle: '', last: '', suffix: '',
-  dob: '', sex: 'Unknown', gender: 'Unknown', pronouns: 'Unknown',
+  dob: '', sex: 'Unknown', gender: '', pronouns: 'Unknown',
   phone: '', email: '', marital: 'Unknown', type: 'Unknown',
   address: '', province: '', city: '', barangay: '', zip: '',
   height: '', weight: '', ethnicity: 'Unknown', languages: [],
@@ -44,8 +44,8 @@ const SECTIONS = [
   { id: 'body', tab: 'Body', title: 'Body measurement', desc: 'Physical details to help track health and tailor clinical care.', icon: 'records' },
 ]
 
-const LABELS = { sss: 'SSS number', first: 'First name', last: 'Last name', dob: 'Date of birth', email: 'Email', phone: 'Home number', zip: 'Zip code', height: 'Height', weight: 'Weight' }
-const FIELD_ORDER = ['sss', 'first', 'last', 'dob', 'phone', 'email', 'zip', 'height', 'weight']
+const LABELS = { sss: 'SSS number', first: 'First name', last: 'Last name', dob: 'Date of birth', gender: 'Gender', email: 'Email', phone: 'Home number', zip: 'Zip code', height: 'Height', weight: 'Weight' }
+const FIELD_ORDER = ['sss', 'first', 'last', 'dob', 'gender', 'phone', 'email', 'zip', 'height', 'weight']
 
 /* ==================== HELPERS ==================== */
 const digits = (s) => s.replace(/\D/g, '')
@@ -72,6 +72,7 @@ const validate = (v) => {
   if (!v.first.trim()) e.first = 'First name is required.'
   if (!v.last.trim()) e.last = 'Last name is required.'
   if (v.dob && v.dob > todayISO()) e.dob = "Date of birth can't be in the future."
+  if (!v.gender) e.gender = 'Please choose a gender.'
   if (v.phone && (digits(v.phone).length < 7 || digits(v.phone).length > 13)) e.phone = 'Enter a valid phone number.'
   if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) e.email = 'Enter a valid email, e.g. name@example.com.'
   if (v.zip && !/^\d{4}$/.test(v.zip)) e.zip = 'Zip code must be 4 digits.'
@@ -110,17 +111,18 @@ function Field({ name, label, required, tag = 'Optional', error, hint, className
   )
 }
 
-function Select({ name, label, value, options, muted, onOpen }) {
+function Select({ name, label, value, options, muted, invalid, placeholder = 'None', onOpen }) {
   return (
     <button
       type="button"
       id={`ap-${name}`}
-      className={`ap-input ap-select${muted ? ' is-placeholder' : ''}`}
+      aria-invalid={invalid || undefined}
+      className={`ap-input ap-select${muted ? ' is-placeholder' : ''}${invalid ? ' is-invalid' : ''}`}
       aria-haspopup="dialog"
       aria-describedby={`ap-${name}-msg`}
       onClick={(e) => onOpen({ name, label, options }, e.currentTarget)}
     >
-      <span>{value || 'None'}</span>
+      <span>{value || placeholder}</span>
       <Icon name="right" size={16} />
     </button>
   )
@@ -232,8 +234,9 @@ export default function AddPatient() {
     trigger.current?.focus({ preventScroll: true })
   }
   const choose = (o) => { setV((s) => ({ ...s, [picker.name]: o })); closePicker() }
-  const sel = (name, label) => (
-    <Select name={name} label={label} value={v[name]} options={OPTIONS[name]} muted={muted(name)} onOpen={openPicker} />
+  const sel = (name, label, placeholder) => (
+    <Select name={name} label={label} value={v[name]} options={OPTIONS[name]} muted={muted(name)}
+      invalid={Boolean(show(name))} placeholder={placeholder} onOpen={openPicker} />
   )
 
   return (
@@ -287,7 +290,10 @@ export default function AddPatient() {
 
               <div className="ap-row ap-row--dob">
                 <Field name="dob" label="Date of birth" error={show('dob')}>
-                  <input type="date" className={ic('dob')} max={todayISO()} autoComplete="bday" {...bind('dob')} />
+                  <span className={`ap-date${v.dob ? '' : ' is-empty'}`}>
+                    <input type="date" className={ic('dob')} max={todayISO()} autoComplete="bday" {...bind('dob')} />
+                    <span className="ap-date__ph" aria-hidden="true">mm/dd/yyyy</span>
+                  </span>
                 </Field>
                 <Field name="age" label="Age" tag="Auto">
                   <input id="ap-age" className="ap-input" readOnly tabIndex={-1} value={age} placeholder="—" aria-describedby="ap-age-msg" />
@@ -309,8 +315,8 @@ export default function AddPatient() {
                 </div>
               </fieldset>
 
-              <Field name="gender" label="Gender">
-                {sel('gender', 'Gender')}
+              <Field name="gender" label="Gender" required error={show('gender')}>
+                {sel('gender', 'Gender', 'Select gender')}
               </Field>
               <Field name="pronouns" label="Pronouns">
                 {sel('pronouns', 'Pronouns')}
@@ -354,7 +360,7 @@ export default function AddPatient() {
 
             {/* ===== Body ===== */}
             <Card s={SECTIONS[3]} i={3} reg={reg}>
-              <div className="ap-row">
+              <div className="ap-row ap-row--stack">
                 <Field name="height" label="Height (cm)" error={show('height')}>
                   <span className="ap-unit">
                     <input inputMode="decimal" className={ic('height')} autoComplete="off" placeholder="e.g. 165" {...bind('height')} />

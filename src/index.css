@@ -5,6 +5,7 @@
   --font-num: 'Plus Jakarta Sans', 'Inter', sans-serif;
   --white: #FFFFFF;
   --shadow-soft: 0 3px 4px -2px rgb(15 23 42 / 0.08); /* Button Shadows */
+  --shadow-primary: 0 1px 2px 0 rgb(15 23 42 / .08), 0 6px 12px -4px rgb(14 143 168 / .30); /* Figma: Primarybutton-shadow */
 
   /* Gray */
   --gray-50: #F9FAFB;

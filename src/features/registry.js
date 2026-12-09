@@ -4,7 +4,7 @@ import Version2App from './chw/v2/App'
 export const features = [
   {
     id: 'chw',
-    title: 'Community Health Worker',
+    title: 'Community Intelligence',
     solution: 'ci',
     platform: 'mobile',
     updated: '2026-12-07',

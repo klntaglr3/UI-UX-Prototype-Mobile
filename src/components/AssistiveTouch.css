@@ -1,0 +1,140 @@
+.assistive-touch {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  pointer-events: none;
+}
+.assistive-touch__button {
+  position: fixed;
+  top: auto;
+  right: max(12px, calc((100vw - 390px) / 2 + 12px));
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgb(15 23 42 / .08);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgb(15 23 42 / .08);
+  opacity: .45;
+  touch-action: none;
+  pointer-events: auto;
+  transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.assistive-touch__button:hover,
+.assistive-touch__button:focus-visible,
+.assistive-touch__button.is-open {
+  opacity: .95;
+  box-shadow: 0 4px 14px rgb(15 23 42 / .14);
+}
+
+.assistive-touch__button:focus-visible {
+  outline: 2px solid var(--cyan-500);
+  outline-offset: 2px;
+}
+
+.assistive-touch__button:active {
+  transform: scale(.92);
+}
+
+.assistive-touch__ring {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1.5px solid var(--cyan-500);
+  border-radius: 50%;
+  transition: transform .2s ease;
+}
+
+.assistive-touch__button.is-open .assistive-touch__ring {
+  transform: scale(.88);
+}
+
+.assistive-touch__ring i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan-500);
+}
+
+.assistive-touch__menu {
+  position: fixed;
+  z-index: 1;
+  width: min(200px, calc(100vw - 24px));
+  padding: 6px;
+  border: 1px solid rgb(15 23 42 / .06);
+  border-radius: 16px;
+  background: rgb(255 255 255 / .92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgb(15 23 42 / .12);
+  color: var(--gray-800);
+  font-family: var(--font-ui);
+  pointer-events: auto;
+  animation: assistive-touch-in .16s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.assistive-touch__back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--cyan-700);
+  text-align: left;
+  transition: background-color .16s ease;
+}
+
+.assistive-touch__back:hover,
+.assistive-touch__back:focus-visible {
+  background: var(--cyan-50);
+  outline: none;
+}
+
+.assistive-touch__back svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.assistive-touch__back span {
+  display: grid;
+  gap: 1px;
+}
+
+.assistive-touch__back strong {
+  color: var(--gray-800);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.assistive-touch__back small {
+  color: var(--gray-500);
+  font-size: 11px;
+}
+
+@keyframes assistive-touch-in {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistive-touch__menu,
+  .assistive-touch__ring { animation: none; transition: none; }
+}

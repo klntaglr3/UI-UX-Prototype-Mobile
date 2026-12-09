@@ -1,0 +1,18 @@
+.chw-v2-root .hb-vector, .chw-v2-root .hb-dna {
+  position: absolute;
+  overflow: visible;
+}
+
+.chw-v2-root .hb-vector {
+  top: 12px;
+  left: 18px;
+  width: 94px;
+  height: 75px;
+}
+
+.chw-v2-root .hb-dna {
+  top: 6px;
+  right: 28px;
+  width: 72px;
+  height: 88px;
+}

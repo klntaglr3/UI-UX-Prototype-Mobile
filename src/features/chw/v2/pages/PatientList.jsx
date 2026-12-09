@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import photo from '../../../../assets/patient-photo.jpg'
+import shinPhoto from '../../../../assets/Shin.jpg'
 import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
 import SOLAR from '../components/solarIcons'
+import FilterSheet from '../components/FilterSheet'
 import BottomNav from '../components/BottomNav'
 import OrbLoader from '../../v1/components/OrbLoader'
 import { versionPath } from '../../../../versionPath'
@@ -12,7 +14,7 @@ import { LayoutListIcon } from '@hugeicons/core-free-icons'
 import PatientSearch from './PatientSearch'
 import '@flaticon/flaticon-uicons/css/regular/straight.css'
 import './PatientList.css'
-
+import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
 // Ilagay ang PhilHealth icon sa src/assets/ph.svg (pareho sa Patient Details)
 const phIcon = Object.values(import.meta.glob('../../../../assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
@@ -21,7 +23,22 @@ const phIcon = Object.values(import.meta.glob('../../../../assets/ph.svg', { eag
 const PATIENTS = [
   { mrn: 'MR-00128', name: 'Dizon, Ryza Mae', sex: 'Female', age: 43, status: 'Active', photo, detail: true, more: 0,
     tags: [{ label: 'Philhealth', color: 'lime' }, { label: 'PWD', color: 'sky' }, { label: 'Admitted', color: 'emerald' }, { label: 'Dengue', color: 'yellow' }, { label: 'Braces', color: 'purple' }, { label: "Jam's Patient", color: 'red' }] },
-  { mrn: 'MR-00443', name: 'Santos, Maria', sex: 'Female', age: 21, status: 'Active', more: 0, tags: [{ label: 'Philhealth', color: 'lime' }] },
+  { mrn: 'MR-00443', name: 'Nagaki, Shin', sex: 'Male', age: 24, status: 'Active', photo: shinPhoto, detail: true, more: 0,
+    tags: [{ label: 'Philhealth', color: 'lime' }, { label: 'Admitted', color: 'emerald' }],
+    allergies: ['Aspirin'],
+    profile: {
+      dob: '2002-03-14',
+      ethnicity: 'Unknown',
+      languages: ['English (spoken & written)', 'Tagalog (spoken)'],
+      region: 'NCR',
+      province: 'Metro Manila',
+      city: 'Taguig',
+      barangay: 'Fort Bonifacio',
+      purok: '',
+      address: '5th Avenue',
+      zip: '1634',
+      phone: '(+63) 917 123 4567',
+    } },
   { mrn: 'MR-00532', name: 'Villanueva-Dela Cruz y Fernandez, Maria Anastasia', sex: 'Female', age: 63, status: 'Active', more: 4, tags: [{ label: 'Senior', color: 'slate' }] },
   { mrn: 'MR-00066', name: 'Lim, Rafael', sex: 'Male', age: 32, status: 'Active', more: 1, tags: [{ label: 'PWD', color: 'sky' }] },
   { mrn: 'MR-00089', name: 'Garcia, Paolo', sex: 'Male', age: 65, status: 'Active', more: 11, tags: [{ label: 'Senior', color: 'slate' }] },
@@ -72,7 +89,21 @@ PATIENTS.push(...[
 })))
 const FILTERS = { patients: ['All', 'Active', 'Inactive'], intake: ['In Progress', 'Completed', 'Incomplete'] }
 const TABS = [{ value: 'patients', label: 'Patients' }, { value: 'intake', label: 'Intake' }]
-const SEXES = ['All', 'Female', 'Male']
+const NO_FILTERS = { status: [], sex: [], tags: [] }
+const TAG_OPTIONS = ['Philhealth', 'PWD', 'Senior', 'Pregnant', 'Admitted', 'Dengue', 'Braces']
+const GROUPS = {
+  patients: [
+    { key: 'sex', label: 'Sex', options: ['Female', 'Male'] },
+    { key: 'tags', label: 'Tags', options: TAG_OPTIONS },
+  ],
+  intake: [
+    { key: 'sex', label: 'Sex', options: ['Female', 'Male'] },
+  ],
+}
+const matchFilters = (p, f) =>
+  (!f.status.length || f.status.includes(p.stage || p.status)) &&
+  (!f.sex.length || f.sex.includes(p.sex)) &&
+  (!f.tags.length || p.tags.some((t) => f.tags.includes(t.label)))
 const PAGE = 8
 
 const INTAKES = [
@@ -169,6 +200,7 @@ function RowSkeleton() {
 /* ==================== SCREEN ==================== */
 export default function PatientList() {
   const navigate = useNavigate()
+  const route = useLocation()
   const timer = useRef(null)
   const sentinel = useRef(null)
   const scroller = useRef(null)
@@ -176,16 +208,25 @@ export default function PatientList() {
   const refreshTimer = useRef(null)
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState('patients')
-  const [filter, setFilter] = useState('All')
-  const [sex, setSex] = useState('All')
+  const [filters, setFilters] = useState(NO_FILTERS)
   const [sheet, setSheet] = useState(false)
   const [view, setView] = useState('cards') // 'cards' | 'compact'
   const [visible, setVisible] = useState(PAGE)
+  const [leaving, setLeaving] = useState(false)
+  const leaveTimer = useRef(null)
+  useEffect(() => () => clearTimeout(leaveTimer.current), [])
+  const goHome = () => {
+    if (leaving) return
+    setLeaving(true)
+    const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340
+    leaveTimer.current = setTimeout(() => navigate(versionPath('/home'), { replace: true }), wait)
+  }
   const [pull, setPull] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
   const [ready, setReady] = useState(false)
   const [searchHidden, setSearchHidden] = useState(false)
-  const [searching, setSearching] = useState(false)
+  const [searching, setSearching] = useState(() => Boolean(route.state?.search))
+  const searchFromHome = useRef(Boolean(route.state?.search))
   const [recent, setRecent] = useState([])
   const [toast, setToast] = useState(null)
   const [patients, setPatients] = useState(PATIENTS)
@@ -212,14 +253,14 @@ export default function PatientList() {
     const next = Math.max(0, ...patients.map((x) => Number(x.mrn.replace(/\D/g, '')) || 0)) + 1
     const saved = { ...p, mrn: `MR-${String(next).padStart(5, '0')}`, detail: true }
     setPatients((list) => [saved, ...list])
-    setTab('patients'); setFilter('All'); setSex('All'); setVisible(PAGE)
+    setTab('patients'); setFilters(NO_FILTERS); setVisible(PAGE)
     say(`${p.name.split(',')[0]} added to patients`)
     return saved
   }
 
   const source = tab === 'intake' ? INTAKES : patients
-  const bySex = useMemo(() => source.filter((p) => sex === 'All' || p.sex === sex), [source, sex])
-  const results = bySex.filter((p) => matchStatus(p, filter))
+  const base = useMemo(() => source.filter((p) => matchFilters(p, { ...filters, status: [] })), [source, filters])
+  const results = source.filter((p) => matchFilters(p, filters))
   const shown = results.slice(0, visible)
   const hasMore = results.length > shown.length
 
@@ -231,7 +272,7 @@ export default function PatientList() {
     }, { root: scroller.current })
     observer.observe(sentinel.current)
     return () => { observer.disconnect(); clearTimeout(timeout) }
-  }, [loading, refreshing, hasMore, visible, tab, filter, sex, view])
+  }, [loading, refreshing, hasMore, visible, tab, filters, view])
 
   const onTouchStart = (e) => {
     startY.current = !loading && !refreshing && scroller.current.scrollTop <= 0 ? e.touches[0].clientY : null
@@ -258,15 +299,22 @@ export default function PatientList() {
     navigate(versionPath('/patients/details'), p.profile ? { state: { patient: p } } : undefined)
   }
 
-  const changeTab = (value) => { setTab(value); setFilter(FILTERS[value][0]); setVisible(PAGE) }
+  const changeTab = (value) => {
+    setTab(value)
+    setFilters({ ...NO_FILTERS, status: value === 'intake' ? ['In Progress'] : [] })
+    setVisible(PAGE)
+  }
   const searchIcon = (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
   )
 
   return (
+    <div className={`v2-page${leaving ? ' is-leaving' : ''}`}>
+    <div className="v2-page__scrim" aria-hidden="true" />
+    <div className="v2-page__screen">
     <div className="pl-screen chw-v2">
       <header className="pl-topbar">
-        <button className="pl-round" aria-label="Back" onClick={() => say('Returns to Household Profile')}><Icon name="back" size={18} className="pl-chev" /></button>
+        <button className="pl-round" aria-label="Back to Home" onClick={goHome}><Icon name="back" size={18} className="pl-chev" /></button>
         <h1>Patients & Intake</h1>
         <button type="button" className={`pl-round pl-topsearch${searchHidden ? ' is-shown' : ''}`}
           aria-label="Search" onClick={() => setSearching(true)}>{searchIcon}</button>
@@ -286,8 +334,8 @@ export default function PatientList() {
               <input type="search" readOnly value="" placeholder={tab === 'intake' ? 'Search intake name or ID...' : 'Search patient, MRN, or tag...'}
                 aria-label="Search" onClick={() => setSearching(true)} />
             </label>
-            <button type="button" className={`pl-filterbtn${sex !== 'All' ? ' has-filter' : ''}`} aria-label="Filter" aria-haspopup="dialog" onClick={() => setSheet(true)}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h2M11 17h10" /><circle cx="16" cy="7" r="3" /><circle cx="8" cy="17" r="3" /></svg>
+            <button type="button" className={`pl-filterbtn${filters.sex.length || filters.tags.length ? ' has-filter' : ''}`} aria-label="Filter" aria-haspopup="dialog" onClick={() => setSheet(true)}>
+              <HugeiconsIcon icon={FilterHorizontalIcon} size={22} aria-hidden="true" />
             </button>
           </div>
 
@@ -301,12 +349,15 @@ export default function PatientList() {
 
           <div className="pl-filters">
             <div className="pl-chips" role="group" aria-label="Status filter">
-              {FILTERS[tab].map((f) => (
-                <button key={f} type="button" aria-pressed={filter === f} className={`pl-chip${filter === f ? ' is-on' : ''}`}
-                  onClick={() => { setFilter(f); setVisible(PAGE) }}>
-                  {f}<span>{bySex.filter((p) => matchStatus(p, f)).length}</span>
-                </button>
-              ))}
+              {FILTERS[tab].map((f) => {
+                const on = f === 'All' ? !filters.status.length : filters.status.includes(f)
+                return (
+                  <button key={f} type="button" aria-pressed={on} className={`pl-chip${on ? ' is-on' : ''}`}
+                    onClick={() => { setFilters((v) => ({ ...v, status: f === 'All' ? [] : [f] })); setVisible(PAGE) }}>
+                    {f}<span>{base.filter((p) => matchStatus(p, f)).length}</span>
+                  </button>
+                )
+              })}
             </div>
             <button type="button" className="pl-switch" data-view={view}
               aria-label={view === 'cards' ? 'Switch to list view' : 'Switch to card view'}
@@ -321,7 +372,7 @@ export default function PatientList() {
           <ul className="pl-list" aria-busy="true">{[0, 1, 2, 3, 4].map((i) => <RowSkeleton key={i} />)}</ul>
         ) : results.length ? (
           <>
-            <ul key={`${tab}-${view}-${filter}-${sex}`} className={`pl-list${view === 'compact' ? ' pl-list--compact' : ''}`}>
+            <ul key={`${tab}-${view}-${JSON.stringify(filters)}`} className={`pl-list${view === 'compact' ? ' pl-list--compact' : ''}`}>
               {shown.map((p, i) => <Row key={p.mrn} patient={p} index={i} compact={view === 'compact'} onOpen={open} />)}
             </ul>
             {hasMore && (
@@ -334,31 +385,34 @@ export default function PatientList() {
       </main>
 
       <button className="pl-fab" aria-label="Add patient" onClick={() => navigate(versionPath('/patients/new'))}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
-      <BottomNav active="Patients" onPress={(label) => say(`${label}: not connected yet`)} />
+      <BottomNav active="Patients" onPress={(label) => {
+        if (label === 'Home') return goHome()
+        if (label !== 'Patients') say(`${label}: not connected yet`)
+      }} />
 
       {searching && (
         <PatientSearch pool={[...patients, ...INTAKES]} initialScope={tab} recent={recent}
-          onRecentChange={setRecent} onClose={() => setSearching(false)} onPick={open} />
+          onRecentChange={setRecent} onPick={open}
+          onClose={(reason) => {
+            setSearching(false)
+            const backToHome = searchFromHome.current && reason === 'cancel'
+            searchFromHome.current = false
+            if (backToHome) goHome()
+          }} />
       )}
 
       {sheet && (
-        <div className="pf">
-          <button type="button" className="pf__scrim" aria-label="Close filter" onClick={() => setSheet(false)} />
-          <div className="pf__sheet" role="dialog" aria-modal="true" aria-labelledby="pf-title">
-            <h2 id="pf-title">Filter by sex</h2>
-            {SEXES.map((s) => (
-              <button key={s} type="button" className={`pf__row${sex === s ? ' is-on' : ''}`} aria-pressed={sex === s}
-                onClick={() => { setSex(s); setVisible(PAGE); setSheet(false) }}>
-                {s}{sex === s && <span aria-hidden="true">✓</span>}
-              </button>
-            ))}
-          </div>
-        </div>
+        <FilterSheet groups={GROUPS[tab]} value={filters}
+          countFor={(f) => source.filter((p) => matchFilters(p, f)).length}
+          onClose={() => setSheet(false)}
+          onApply={(f) => { setFilters(f); setVisible(PAGE); setSheet(false) }} />
       )}
 
       <Outlet context={{ addPatient }} />
 
       {toast && <div className="pl-toast" role="status" key={toast.id}>{toast.message}</div>}
+    </div>
+    </div>
     </div>
   )
 }

@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { FiCheck, FiChevronDown, FiSearch, FiX } from 'react-icons/fi'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
 import { WindowFrameIcon } from '@solar-icons/react/linear/window-frame'
 import { SquareBottomUpIcon } from '@solar-icons/react/linear/square-bottom-up'
 import VelocityBolt from './components/VelocityBolt'
 import { features } from './features/registry'
 import { solutionLogo, solutionAlt } from './features/solutions'
+import AssistiveTouch from './components/AssistiveTouch'
 import './responsive.css'
 import './App.css'
+import './components/AssistiveTouch.css'
 
 const PLATFORM_LABEL = { mobile: 'Mobile', desktop: 'Desktop', both: 'Mobile + Desktop' }
 const PLATFORM_FILTERS = [
@@ -54,8 +58,20 @@ function PlatformIcon({ platform }) {
   if (platform === 'mobile') return mobile
   return null
 }
+/* ---------- Media query hook ---------- */
+function useMedia(query) {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const onChange = (e) => setMatch(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [query])
+  return match
+}
+
 /* ---------- Custom dropdown ---------- */
-function SolutionSelect({ value, onChange, options, counts }) {
+function SolutionSelect({ value, onChange, options, counts, compact = false }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
 
@@ -96,26 +112,46 @@ function SolutionSelect({ value, onChange, options, counts }) {
   }
 
   return (
-    <div className={`sd${open ? ' is-open' : ''}`} ref={rootRef}>
-      <button
-        type="button"
-        className="sd__trigger"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <span className="sd__value">
-          {value === 'all' ? (
-            'All solutions'
-          ) : (
-            <img className="sd__logo" src={solutionLogo[value]} alt={solutionAlt(value)} />
-          )}
-        </span>
-        <FiChevronDown className="sd__chev" size={16} aria-hidden="true" />
-      </button>
+    <div className={`sd${compact ? ' sd--compact' : ''}${open ? ' is-open' : ''}`} ref={rootRef}>
+      {compact ? (
+        <button
+          type="button"
+          className={`sd__trigger sd__trigger--icon${value !== 'all' ? ' has-filter' : ''}`}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={value === 'all' ? 'Filter by solution' : `Filter by solution: ${solutionAlt(value)}`}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <HugeiconsIcon icon={FilterHorizontalIcon} size={22} aria-hidden="true" />
+          {value !== 'all' && <i className="sd__dot" aria-hidden="true" />}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="sd__trigger"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span className="sd__value">
+            {value === 'all' ? (
+              'All solutions'
+            ) : (
+              <img className="sd__logo" src={solutionLogo[value]} alt={solutionAlt(value)} />
+            )}
+          </span>
+          <FiChevronDown className="sd__chev" size={16} aria-hidden="true" />
+        </button>
+      )}
 
       {open && (
         <div className="sd__menu" role="listbox" aria-label="Filter by solution">
+          {compact && (
+            <div className="sd__head">
+              <span className="sd__grab" aria-hidden="true" />
+              <strong>Filter by solution</strong>
+            </div>
+          )}
           <button
             type="button"
             role="option"
@@ -247,6 +283,10 @@ function PreviewHub() {
     setSolution('all')
   }
   const platformIndex = PLATFORM_FILTERS.findIndex((p) => p.id === platform)
+  const mobile = useMedia('(max-width: 560px)')
+  const solutionSelect = (
+    <SolutionSelect value={solution} onChange={setSolution} options={Object.keys(counts)} counts={counts} compact={mobile} />
+  )
 
   return (
     <main className="preview-hub">
@@ -261,6 +301,7 @@ function PreviewHub() {
         </p>
 
         <div className="hub-toolbar">
+          <div className="hub-searchrow">
           <label className="hub-search">
             <FiSearch size={20} aria-hidden="true" />
             <input
@@ -276,6 +317,8 @@ function PreviewHub() {
               </button>
             )}
           </label>
+          {mobile && solutionSelect}
+          </div>
 
           <div className="hub-filters">
             <div className="hub-filter">
@@ -297,9 +340,11 @@ function PreviewHub() {
               </div>
             </div>
 
-            <div className="hub-filter hub-filter--select">
-              <SolutionSelect value={solution} onChange={setSolution} options={Object.keys(counts)} counts={counts} />
-            </div>
+            {!mobile && (
+              <div className="hub-filter hub-filter--select">
+                {solutionSelect}
+              </div>
+            )}
           </div>
 
           <div className="hub-results" aria-live="polite">
@@ -342,16 +387,19 @@ function PreviewHub() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<PreviewHub />} />
-        {features.flatMap((feature) =>
-          feature.versions.map((version) => {
-            const Screen = version.component
-            return <Route key={version.path} path={`${version.path}/*`} element={<Screen />} />
-          }),
-        )}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <>
+        <Routes>
+          <Route path="/" element={<PreviewHub />} />
+          {features.flatMap((feature) =>
+            feature.versions.map((version) => {
+              const Screen = version.component
+              return <Route key={version.path} path={`${version.path}/*`} element={<Screen />} />
+            }),
+          )}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <AssistiveTouch />
+      </>
     </BrowserRouter>
   )
 }

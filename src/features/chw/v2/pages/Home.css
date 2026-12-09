@@ -1,0 +1,466 @@
+.chw-v2-root .hm {
+    background: var(--white);
+}
+
+.chw-v2-root .hm-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+    border-bottom: 1px solid var(--gray-200);
+    background: var(--white);
+}
+
+.chw-v2-root .hm-user {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.chw-v2-root .hm-avatar {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.chw-v2-root .hm-user div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.chw-v2-root .hm-user span {
+    color: var(--gray-600);
+    font-size: 13px;
+}
+
+.chw-v2-root .hm-user strong {
+    overflow: hidden;
+    color: var(--gray-800);
+    font-family: var(--font-num);
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.chw-v2-root .hm-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+}
+
+.chw-v2-root .pl-screen .hm-icon,
+.chw-v2-root .pl-screen .hm-org {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--gray-200);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--gray-600);
+    box-shadow: 0 1px 2px rgb(15 23 42 / .04);
+}
+
+.chw-v2-root .pl-screen .hm-icon {
+    width: 40px;
+}
+
+.chw-v2-root .hm-dot {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    background: #EF4444;
+}
+
+.chw-v2-root .pl-screen .hm-org {
+    display: flex;
+    gap: 2px;
+    padding: 0 6px 0 4px;
+    color: var(--gray-500);
+}
+
+.chw-v2-root .hm-org img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.chw-v2-root .hm-body {
+    padding-top: 20px;
+    background: var(--white);
+}
+
+/* Sync: umiikot habang nagsi-sync */
+.chw-v2-root .hm-sync svg {
+    transition: color .2s ease;
+}
+
+.chw-v2-root .hm-sync.is-syncing {
+    color: var(--cyan-600);
+}
+
+.chw-v2-root .hm-sync.is-syncing svg {
+    animation: chw-v2-hm-spin .9s linear infinite;
+}
+
+@keyframes chw-v2-hm-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Search bar na may umiikot na cyan border */
+@property --hm-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+.chw-v2-root .pl-screen .hm-search {
+    --hm-angle: 0deg;
+    --hm-ring: conic-gradient(from var(--hm-angle),
+            var(--cyan-100) 0deg,
+            var(--cyan-100) 200deg,
+            var(--cyan-300) 250deg,
+            var(--cyan-500) 300deg,
+            #22D3EE 330deg,
+            var(--white) 345deg,
+            var(--cyan-100) 360deg);
+    display: block;
+    width: 100%;
+    margin: 0 0 16px;
+    padding: 1.5px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--hm-ring);
+    box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 6px 16px -8px rgb(15 23 42 / .10);
+    animation: chw-v2-hm-orbit 2.4s linear infinite, chw-v2-pl-rise .55s var(--ease) both;
+}
+
+.chw-v2-root .hm-search__in {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    padding: 0 14px;
+    border-radius: 10.5px;
+    background: var(--white);
+    color: var(--gray-400);
+    text-align: left;
+}
+
+.chw-v2-root .hm-search__in svg {
+    flex: none;
+}
+
+/* Placeholder: "Search" + umiikot na salita */
+.chw-v2-root .hm-search__ph {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--gray-600);
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.chw-v2-root .hm-search__roll {
+    display: inline-block;
+    min-width: 0;
+    height: 22px;
+    overflow: hidden;
+    line-height: 22px;
+}
+
+.chw-v2-root .hm-search__word {
+    display: block;
+    overflow: hidden;
+    color: var(--gray-600);
+    text-overflow: ellipsis;
+    animation: chw-v2-hm-roll 3.2s var(--ease) both;
+}
+
+@keyframes chw-v2-hm-roll {
+    0% {
+        opacity: 0;
+        filter: blur(4px);
+        transform: translateY(100%);
+    }
+
+    14% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+    }
+
+    86% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        filter: blur(4px);
+        transform: translateY(-100%);
+    }
+}
+
+.chw-v2-root .hm-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.chw-v2-root .pl-screen .hm-search:focus-visible {
+    outline: 2px solid var(--cyan-600);
+    outline-offset: 2px;
+}
+
+@keyframes chw-v2-hm-orbit {
+    to {
+        --hm-angle: 360deg;
+    }
+}
+
+.chw-v2-root .hm-hero {
+    padding: 18px 18px 16px;
+    border: 1px solid var(--gray-100);
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--cyan-50), var(--white) 70%);
+    box-shadow: var(--shadow-primary);
+    animation: chw-v2-pl-rise .55s var(--ease) both;
+}
+
+.chw-v2-root .hm-hero h2 {
+    margin: 0;
+    color: var(--cyan-700);
+    font-family: var(--font-num);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.chw-v2-root .hm-hero p {
+    margin: 4px 0 16px;
+    color: var(--gray-700);
+    font-size: 14px;
+}
+
+.chw-v2-root .pl-screen .hm-cta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--cyan-600);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--cyan-700);
+    font-family: var(--font-num);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.chw-v2-root .hm-cta svg {
+    position: absolute;
+    right: 14px;
+}
+
+.chw-v2-root .pl-screen .hm-cta:hover {
+    background: var(--cyan-50);
+}
+
+.chw-v2-root .hm-list {
+    display: grid;
+    gap: 16px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chw-v2-root .hm-list>li {
+    animation: chw-v2-pl-rise .55s var(--ease) both;
+    animation-delay: calc(.08s + var(--i) * 60ms);
+}
+
+.chw-v2-root .pl-screen .hm-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    min-height: 104px;
+    padding: 16px 18px;
+    border: 1px solid var(--gray-100);
+    border-radius: 12px;
+    background: var(--white);
+    box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 6px 16px -8px rgb(15 23 42 / .08);
+    text-align: left;
+}
+
+.chw-v2-root .pl-screen .hm-card:hover {
+    border-color: var(--gray-200);
+}
+
+.chw-v2-root .hm-card img {
+    width: 68px;
+    height: 68px;
+    flex: none;
+    object-fit: contain;
+}
+
+.chw-v2-root .hm-card span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.chw-v2-root .hm-card strong {
+    color: var(--gray-800);
+    font-family: var(--font-num);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.chw-v2-root .hm-card small {
+    color: var(--gray-500);
+    font-size: 14px;
+}
+
+.chw-v2-root .pl-screen .hm-icon:focus-visible,
+.chw-v2-root .pl-screen .hm-org:focus-visible,
+.chw-v2-root .pl-screen .hm-cta:focus-visible,
+.chw-v2-root .pl-screen .hm-card:focus-visible {
+    outline: 2px solid var(--cyan-600);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .chw-v2-root .hm-hero,
+    .chw-v2-root .hm-list>li,
+    .chw-v2-root .pl-screen .hm-search,
+    .chw-v2-root .hm-sync.is-syncing svg,
+    .chw-v2-root .hm-search__word {
+        animation: none;
+    }
+}
+
+/* ===== Page stack: kasing-laki ng phone frame, Home sa ilalim ===== */
+.chw-v2-root .v2-stack {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--white);
+}
+
+@media (min-width: 480px) {
+    .chw-v2-root .v2-stack {
+        height: min(844px, calc(100dvh - 32px));
+        margin-top: 16px;
+        border-radius: 36px;
+        box-shadow: 0 24px 60px rgb(17 24 39 / .18);
+    }
+}
+
+@media (max-width: 479px) {
+    .chw-v2-root .v2-stack {
+        max-width: none;
+    }
+}
+
+/* Ang frame na ang may sukat at radius; pinupuno lang ng bawat screen */
+.chw-v2-root .v2-base {
+    height: 100%;
+}
+
+.chw-v2-root .v2-stack .pl-screen {
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Layer: parehong galaw ng ap-layer (Details / Add Patient) */
+.chw-v2-root .v2-page {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+}
+
+.chw-v2-root .v2-page__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(15 23 42 / .35);
+    animation: chw-v2-ap-fade .4s ease both;
+}
+
+.chw-v2-root .v2-page__screen {
+    position: absolute;
+    inset: 0;
+    box-shadow: -16px 0 40px -14px rgb(15 23 42 / .3);
+    animation: chw-v2-ap-in .44s var(--ease, cubic-bezier(.22, 1, .36, 1)) both;
+}
+
+.chw-v2-root .v2-page.is-leaving .v2-page__scrim {
+    animation: chw-v2-ap-fade-out .34s ease both;
+}
+
+.chw-v2-root .v2-page.is-leaving .v2-page__screen {
+    animation: chw-v2-ap-out .34s cubic-bezier(.5, 0, .75, 0) both;
+}
+
+@keyframes chw-v2-ap-in {
+    from {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes chw-v2-ap-out {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes chw-v2-ap-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes chw-v2-ap-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .chw-v2-root .v2-page__scrim,
+    .chw-v2-root .v2-page__screen {
+        animation: none;
+    }
+}
