@@ -15,15 +15,17 @@ const ASSET = {
   household: asset(import.meta.glob('../../../../assets/household.svg', { eager: true, query: '?url', import: 'default' })),
   surveys: asset(import.meta.glob('../../../../assets/surveys.svg', { eager: true, query: '?url', import: 'default' })),
   analytics: asset(import.meta.glob('../../../../assets/cwh.svg', { eager: true, query: '?url', import: 'default' })),
+  ciba: asset(import.meta.glob('../../../../assets/CIBA.svg', { eager: true, query: '?url', import: 'default' })),
 }
 
 const CARDS = [
   { key: 'Households', title: 'My Households', text: 'Find & manage your households', img: ASSET.household },
   { key: 'Surveys', title: 'Pulso ng Masa', text: 'Member & Household Surveys', img: ASSET.surveys },
   { key: 'Patients', title: 'Community Health Worker', text: 'Patients, vitals & check-ups', img: ASSET.analytics },
+  { key: 'Analytics', title: 'Business Analytics', text: 'for Community Intelligence', img: ASSET.ciba },
 ]
 
-const ROUTES = { Patients: '/patients', Home: '/home' }
+const ROUTES = { Patients: '/patients', Households: '/households', Home: '/home' }
 
 const SEARCH_HINTS = [
   'a patient’s name',

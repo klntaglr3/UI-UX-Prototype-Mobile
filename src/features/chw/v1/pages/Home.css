@@ -316,30 +316,59 @@
 
 /* Panel hanggang baba, yellow note nakadikit sa ilalim */
 .chw-v1 .hm-main {
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }
 
-.chw-v1 .hm-main > * {
-  flex-shrink: 0; /* para hindi mapipi ang hero sa maliit na screen */
+.chw-v1 .hm-main>* {
+    flex-shrink: 0;
+    /* para hindi mapipi ang hero sa maliit na screen */
 }
 
-.chw-v1 .hm-main > .hm-panel {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  box-shadow: 0 2px 4px rgb(15 23 42 / .05), 0 12px 26px -10px rgb(15 23 42 / .16);
+.chw-v1 .hm-main>.hm-panel {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    box-shadow: 0 2px 4px rgb(15 23 42 / .05), 0 12px 26px -10px rgb(15 23 42 / .16);
 }
 
 .chw-v1 .hm-panel .hm-note {
-  margin-top: auto;
+    margin-top: auto;
 }
 
 .chw-v1 .hm-panel .hm-grid {
-  margin-bottom: 24px; /* minimum na pagitan sa maliit na screen */
+    margin-bottom: 24px;
+    /* minimum na pagitan sa maliit na screen */
 }
 
 /* Pagitan ng panel at bottom nav */
 .chw-v1 .hm-main {
-  padding-bottom: 32px;
+    padding-bottom: 32px;
+}
+
+/* ===== v2 proportions ===== */
+.chw-v1 .hm-hello {
+    font-size: 15px;
+    font-weight:100
+}
+
+.chw-v1 .hm-hello b {
+    font-size: 18px;
+}
+
+.chw-v1 .hm-resume strong {
+    font-size: 16px;
+}
+
+.chw-v1 .pl-screen .hm-link {
+    font-size: 15px;
+}
+
+.chw-v1 .pl-screen .hm-tile {
+    font-size: 16px;
+}
+/* ===== Scroll clearance para sa overlay nav ===== */
+.chw-v1 .hm-main {
+  padding-bottom: calc(var(--nav-h) + 24px);
+  scroll-padding-bottom: calc(var(--nav-h) + 24px);
 }

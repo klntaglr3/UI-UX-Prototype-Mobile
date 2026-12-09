@@ -1,0 +1,299 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Outlet, useNavigate } from 'react-router-dom'
+import SOLAR from '../components/solarIcons'
+import BottomNav from '../components/BottomNav'
+import OrbLoader from '../../v1/components/OrbLoader'
+import { versionPath } from '../../../../versionPath'
+import { CheckMark } from './AddPatient'
+import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { LayoutListIcon, FilterHorizontalIcon } from '@hugeicons/core-free-icons'
+import HouseholdSearch from './HouseholdSearch'
+import { useSheetDrag } from '../components/sheetKit'
+import './PatientList.css'
+import './AddPatient.css'
+import './HouseholdList.css'
+const hhProfile = Object.values(import.meta.glob('../../../../assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
+/* ==================== DATA (mock) ==================== */
+const PLACES = [
+  'Addition Hills, Mandaluyong City, NCR',
+  'Poblacion, Makati City, NCR',
+  'Fort Bonifacio, Taguig City, NCR',
+  'Santisima, Malolos, Bulacan',
+  'Bagong Silang, Caloocan City, NCR',
+]
+const HOUSEHOLDS = Array.from({ length: 34 }, (_, i) => ({
+  id: `HH-${String(27 + i).padStart(5, '0')}`,
+  name: `${['Dela Cruz', 'Santos', 'Reyes', 'Garcia', 'Mendoza', 'Ramos', 'Aquino'][i % 7]} Household`,
+  place: PLACES[i % PLACES.length],
+  status: i % 6 === 5 ? 'Inactive' : 'Active',
+}))
+const CHIPS = ['All', 'Active', 'Inactive']
+const PAGE = 8
+
+/* ==================== SMALL PIECES ==================== */
+const Icon = ({ name, size = 18, className }) => (
+  <svg className={className} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
+)
+const searchIcon = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+)
+const HomeGlyph = () => (
+  <svg viewBox="0 0 640 640" fill="currentColor" aria-hidden="true">
+    <path d="M298.2 72.6C310.5 61.2 329.5 61.2 341.7 72.6L432 156.3L432 144C432 126.3 446.3 112 464 112L496 112C513.7 112 528 126.3 528 144L528 245.5L565.8 280.6C575.4 289.6 578.6 303.5 573.8 315.7C569 327.9 557.2 336 544 336L528 336L528 512C528 547.3 499.3 576 464 576L176 576C140.7 576 112 547.3 112 512L112 336L96 336C82.8 336 71 327.9 66.2 315.7C61.4 303.5 64.6 289.5 74.2 280.6L298.2 72.6zM304 384C277.5 384 256 405.5 256 432L256 528L384 528L384 432C384 405.5 362.5 384 336 384L304 384z" />
+  </svg>
+)
+
+function Row({ h, index, compact, onOpen }) {
+  const tone = h.status === 'Active' ? 'active' : 'inactive'
+  const photo = h.photo || (h.id === HOUSEHOLDS[0].id ? hhProfile : null)
+  return (
+    <li style={{ '--i': index % PAGE }}>
+      <button className={`pl-row hl-row${h.status === 'Inactive' ? ' is-inactive' : ''}`} onClick={() => onOpen(h)}>
+        <span className="pl-row__top">
+          <span className="pl-avatar pl-avatar--user hl-avatar" aria-hidden="true">
+  {photo ? <img className="hl-avatar__img" src={photo} alt="" /> : <HomeGlyph />}
+</span>
+          <span className="pl-row__id">
+            <strong>{h.name}</strong>
+            <span className="pl-row__meta">
+              <span className="pl-tag pl-tag--mrn">{h.id}</span>
+              {compact && <span className={`pl-tag pl-tag--${tone}`}>{h.status}</span>}
+            </span>
+          </span>
+          <Icon name="right" size={16} className="pl-row__chev" />
+        </span>
+        {!compact && (
+          <span className="hl-addr"><Icon name="pin" size={16} />{h.place}</span>
+        )}
+      </button>
+    </li>
+  )
+}
+
+function RowSkeleton() {
+  return (
+    <li className="pl-skel" aria-hidden="true">
+      <i className="sk pl-skel__avatar" />
+      <div className="pl-skel__lines">
+        <i className="sk" style={{ width: '100%', height: 20 }} />
+        <div className="pl-skel__pills"><i className="sk" style={{ width: 54, height: 14 }} /><i className="sk" style={{ width: 54, height: 14 }} /></div>
+        <i className="sk" style={{ width: 96, height: 14 }} />
+      </div>
+    </li>
+  )
+}
+
+/* ==================== SCREEN ==================== */
+export default function HouseholdList() {
+  const navigate = useNavigate()
+  const timer = useRef(null)
+  const sentinel = useRef(null)
+  const scroller = useRef(null)
+  const startY = useRef(null)
+  const refreshTimer = useRef(null)
+  const leaveTimer = useRef(null)
+  const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState('All')
+  const [places, setPlaces] = useState([])
+  const [sheet, setSheet] = useState(false)
+  const sheetDrag = useSheetDrag(() => setSheet(false))
+  const [view, setView] = useState('cards')
+  const [visible, setVisible] = useState(PAGE)
+  const [leaving, setLeaving] = useState(false)
+  const [pull, setPull] = useState(0)
+  const [refreshing, setRefreshing] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [searchHidden, setSearchHidden] = useState(false)
+  const [toast, setToast] = useState(null)
+  const [searching, setSearching] = useState(false)
+  const [recent, setRecent] = useState([])
+  const [households, setHouseholds] = useState(HOUSEHOLDS)
+  const holding = pull >= 40
+
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 1100)
+    return () => { clearTimeout(t); clearTimeout(timer.current); clearTimeout(refreshTimer.current); clearTimeout(leaveTimer.current) }
+  }, [])
+  useEffect(() => {
+    if (!holding) return undefined
+    const t = setTimeout(() => setReady(true), 900)
+    return () => clearTimeout(t)
+  }, [holding])
+
+  const say = (message) => {
+    clearTimeout(timer.current)
+    setToast({ message, id: Date.now() })
+    timer.current = setTimeout(() => setToast(null), 3000)
+  }
+  const openHousehold = (h) =>
+    navigate(versionPath('/households/details'), { state: { household: { ...h, photo: h.photo || (h.id === HOUSEHOLDS[0].id ? hhProfile : null) } } })
+  const addHousehold = (h) => {
+    const next = Math.max(0, ...households.map((x) => Number(x.id.replace(/\D/g, '')) || 0)) + 1
+    const saved = { ...h, id: `HH-${String(next).padStart(5, '0')}` }
+    setHouseholds((list) => [saved, ...list])
+    setStatus('All'); setQuery(''); setPlaces([]); setVisible(PAGE)
+    return saved
+  }
+  const goHome = () => {
+    if (leaving) return
+    setLeaving(true)
+    const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340
+    leaveTimer.current = setTimeout(() => navigate(versionPath('/home'), { replace: true }), wait)
+  }
+
+  const allPlaces = useMemo(() => [...new Set(households.map((h) => h.place))], [households])
+  const base = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return households.filter((h) =>
+      (!q || h.name.toLowerCase().includes(q) || h.id.toLowerCase().includes(q) || h.place.toLowerCase().includes(q)) &&
+      (!places.length || places.includes(h.place)))
+  }, [households, query, places])
+  const results = base.filter((h) => status === 'All' || h.status === status)
+  const shown = results.slice(0, visible)
+  const hasMore = results.length > shown.length
+
+  useEffect(() => {
+    if (loading || refreshing || !hasMore || !sentinel.current) return undefined
+    let timeout
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !timeout) timeout = setTimeout(() => setVisible((n) => n + PAGE), 900)
+    }, { root: scroller.current })
+    observer.observe(sentinel.current)
+    return () => { observer.disconnect(); clearTimeout(timeout) }
+  }, [loading, refreshing, hasMore, visible, status, view, query, places])
+
+  const onTouchStart = (e) => {
+    startY.current = !loading && !refreshing && scroller.current.scrollTop <= 0 ? e.touches[0].clientY : null
+  }
+  const onTouchMove = (e) => {
+    if (startY.current === null) return
+    const next = Math.min(80, Math.max(0, (e.touches[0].clientY - startY.current) / 2))
+    setPull(next)
+    if (ready && next < 40) setReady(false)
+  }
+  const onTouchEnd = () => {
+    if (startY.current === null) return
+    startY.current = null
+    const go = ready
+    setReady(false)
+    setPull(0)
+    if (!go) return
+    setRefreshing(true)
+    refreshTimer.current = setTimeout(() => { setVisible(PAGE); setRefreshing(false) }, 1200)
+  }
+
+  const togglePlace = (p) => setPlaces((l) => (l.includes(p) ? l.filter((x) => x !== p) : [...l, p]))
+
+  return (
+    <div className={`v2-page${leaving ? ' is-leaving' : ''}`}>
+      <div className="v2-page__scrim" aria-hidden="true" />
+      <div className="v2-page__screen">
+        <div className="pl-screen chw-v2">
+          <header className="pl-topbar">
+            <button className="pl-round" aria-label="Back to Home" onClick={goHome}><Icon name="back" size={18} className="pl-chev" /></button>
+            <h1>My Households</h1>
+            <button type="button" className={`pl-round pl-topsearch${searchHidden ? ' is-shown' : ''}`} aria-label="Search"
+              onClick={() => setSearching(true)}>{searchIcon}</button>
+          </header>
+
+          <main className="pl-content" ref={scroller}
+            onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd}
+            onScroll={(e) => setSearchHidden(e.currentTarget.scrollTop > 60)}>
+            <div className={`pl-ptr${pull ? ' is-pulling' : ''}`} style={{ height: refreshing ? 56 : pull }} role="status">
+              {(pull > 0 || refreshing) && <OrbLoader mode={refreshing ? 'loading' : holding ? 'hold' : 'idle'} />}
+            </div>
+
+            <div className="pl-tools">
+              <div className="pl-searchrow">
+                <label className="pl-search">
+                  {searchIcon}
+                  <input id="hl-search" type="search" readOnly value="" placeholder="Search household name or ID..." aria-label="Search households"
+                    onClick={() => setSearching(true)} />
+                </label>
+                <button type="button" className={`pl-filterbtn${places.length ? ' has-filter' : ''}`} aria-label="Filter" aria-haspopup="dialog" onClick={() => { sheetDrag.reset(); setSheet(true) }}>
+                  <HugeiconsIcon icon={FilterHorizontalIcon} size={22} aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="pl-filters">
+                <div className="pl-chips" role="group" aria-label="Status filter">
+                  {CHIPS.map((c) => (
+                    <button key={c} type="button" aria-pressed={status === c} className={`pl-chip${status === c ? ' is-on' : ''}`}
+                      onClick={() => { setStatus(c); setVisible(PAGE) }}>
+                      {c}<span>{base.filter((h) => c === 'All' || h.status === c).length}</span>
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="pl-switch" data-view={view}
+                  aria-label={view === 'cards' ? 'Switch to list view' : 'Switch to card view'}
+                  onClick={() => setView((v) => (v === 'cards' ? 'compact' : 'cards'))}>
+                  <span className="pl-switch__icon pl-switch__list"><HugeiconsIcon icon={LayoutListIcon} size={20} aria-hidden="true" /></span>
+                  <span className="pl-switch__icon pl-switch__grid"><Widget6Icon size={20} aria-hidden="true" /></span>
+                </button>
+              </div>
+            </div>
+
+            {loading ? (
+              <>
+                <ul className="pl-list" aria-busy="true">{[0, 1, 2, 3, 4].map((i) => <RowSkeleton key={i} />)}</ul>
+              </>
+            ) : results.length ? (
+              <>
+                <ul key={`${view}-${status}-${places.join()}`} className={`pl-list${view === 'compact' ? ' pl-list--compact' : ''}`}>
+                  {shown.map((h, i) => <Row key={h.id} h={h} index={i} compact={view === 'compact'} onOpen={openHousehold} />)}
+                </ul>
+                {hasMore && (
+                  <ul className="pl-list" ref={sentinel} aria-busy="true" aria-label="Loading more"><RowSkeleton /><RowSkeleton /></ul>
+                )}
+              </>
+            ) : (
+              <p className="pl-empty">No households match your search.</p>
+            )}
+          </main>
+
+          <button className="pl-fab" aria-label="Add household" onClick={() => navigate(versionPath('/households/new'))}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+          <BottomNav active="Households" onPress={(key) => {
+            if (key === 'Home') return goHome()
+            if (key === 'Patients') return navigate(versionPath('/patients'))
+            if (key !== 'Households') say(`${key}: not connected yet`)
+          }} />
+
+          {searching && (
+            <HouseholdSearch pool={households} initialScope={status} recent={recent}
+              onRecentChange={setRecent}
+              onPick={openHousehold}
+              onClose={() => setSearching(false)} />
+          )}
+
+          {sheet && (
+            <div className="ap-sheet-wrap">
+              <div className={`ap-sheet-scrim${sheetDrag.cls}`} style={sheetDrag.scrimStyle} onClick={() => setSheet(false)} />
+              <div className={`ap-sheet ap-sheet--pick${sheetDrag.cls}`} style={sheetDrag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="hl-filter-t">
+                <span className="ap-sheet__grab" aria-hidden="true" {...sheetDrag.handlers} />
+                <h2 id="hl-filter-t">Filter by location</h2>
+                <div className="ap-pick">
+                  {allPlaces.map((p) => {
+                    const on = places.includes(p)
+                    return (
+                      <button key={p} type="button" className="ap-pick__row" aria-pressed={on} aria-current={on ? 'true' : undefined} onClick={() => togglePlace(p)}>
+                        <span>{p}</span>{on && <CheckMark />}
+                      </button>
+                    )
+                  })}
+                </div>
+                <button type="button" className="ap-btn ap-btn--primary" onClick={() => { setVisible(PAGE); setSheet(false) }}>Done</button>
+                {places.length > 0 && <button type="button" className="ap-btn ap-btn--ghost" onClick={() => setPlaces([])}>Clear all</button>}
+              </div>
+            </div>
+          )}
+<Outlet context={{ addHousehold }} />
+          {toast && <div className="pl-toast" role="status" key={toast.id}>{toast.message}</div>}
+        </div>
+      </div>
+    </div>
+  )
+}

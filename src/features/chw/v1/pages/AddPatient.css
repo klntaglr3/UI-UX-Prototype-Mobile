@@ -609,6 +609,7 @@
     inset: 0;
     background: rgb(15 23 42 / .4);
     animation: ap-fade .25s ease both;
+    transition: opacity .32s ease;
 }
 
 .chw-v1 .ap-sheet {
@@ -621,15 +622,21 @@
     background: var(--white);
     box-shadow: 0 -12px 32px rgb(15 23 42 / .2);
     animation: ap-sheet .38s var(--ease) both;
+    transition: transform .32s cubic-bezier(.32, .72, 0, 1);
 }
+
+.chw-v1 .ap-sheet.is-dragging,
+.chw-v1 .ap-sheet-scrim.is-dragging { transition: none; }
 
 .chw-v1 .ap-sheet__grab {
     justify-self: center;
-    width: 36px;
+    width: 44px;
     height: 4px;
     margin-bottom: 6px;
     border-radius: 4px;
     background: var(--gray-300);
+    touch-action: none;
+    user-select: none;
 }
 
 .chw-v1 .ap-sheet h2 {
@@ -714,7 +721,7 @@
 
 .chw-v1 .pl-screen .ap-screen .pl-round { color: var(--cyan-600); }
 
-.chw-v1 .ap-switch { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 4px; color: var(--gray-700); font-size: 14px; font-weight: 500; cursor: pointer; }
+.chw-v1 .ap-switch { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 4px; color: var(--gray-700); font-size: 15px; font-weight: 500; cursor: pointer; }
 .chw-v1 .ap-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .chw-v1 .ap-switch__track { position: relative; flex: none; width: 44px; height: 26px; border-radius: 999px; background: var(--gray-300); transition: background-color .3s ease; }
 .chw-v1 .ap-switch__track i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--white); box-shadow: 0 2px 4px rgb(15 23 42 / .25); transition: transform .35s var(--ease), width .2s ease; }
@@ -1035,17 +1042,17 @@
 }
 /* ===== STANDARD (kapareho ng Patient List) ===== */
 .chw-v1 .pl-screen .ap-screen { background: var(--gray-50); }
-.chw-v1 .pl-screen .ap-scroll { background: var(--gray-50); padding-bottom: 24px; }
-.chw-v1 .pl-screen .ap-card { margin: 20px var(--pad-x) 0; }
-.chw-v1 .pl-screen .ap-card:first-child { margin-top: 12px; }
-.chw-v1 .pl-screen .ap-card__head { margin-bottom: 12px; }
-.chw-v1 .pl-screen .ap-card__head h2 { color: var(--cyan-700); font-size: var(--t-title); }
+.chw-v1 .pl-screen .ap-scroll { background: var(--gray-50); padding-bottom: 40px; }
+.chw-v1 .pl-screen .ap-card { margin: 32px var(--pad-x) 0; }
+.chw-v1 .pl-screen .ap-card:first-child { margin-top: 20px; }
+.chw-v1 .pl-screen .ap-card__head { margin-bottom: 16px; }
+.chw-v1 .pl-screen .ap-card__head h2 { color: var(--cyan-700); font-size: 17px; }
 .chw-v1 .pl-screen .ap-card .ap-fields {
-  gap: 24px; padding: var(--card-pad);
+  gap: 28px; padding: 20px 16px 24px;
   border: 0; border-radius: 8px;
   background: #F1F5F9; box-shadow: var(--card-shadow);
 }
-.chw-v1 .pl-screen .ap-card .ap-label { color: var(--slate-700); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.chw-v1 .pl-screen .ap-card .ap-label { color: var(--slate-700); font-size: 14px; font-weight: 600; margin-bottom: 8px; }
 .chw-v1 .pl-screen .ap-card .ap-input,
 .chw-v1 .ap-input { min-height: var(--ctl-h); font-size: 16px; border-color: var(--gray-200); box-shadow: var(--shadow-soft); }
 .chw-v1 .pl-screen .ap-card .ap-input:focus,
@@ -1055,24 +1062,150 @@
 .chw-v1 textarea.ap-input { min-height: 0; }
 .chw-v1 .ms__box { border-color: var(--gray-200); box-shadow: var(--shadow-soft); }
 .chw-v1 .ms__row { min-height: var(--ctl-h); }
-.chw-v1 .ms__tag { border-radius: 6px; font-size: 13px; }
+.chw-v1 .ms__tag { border-radius: 6px; font-size: 14px; }
 .chw-v1 .cg { gap: var(--gap); }
 .chw-v1 .cg__opt { min-height: var(--ctl-h); font-size: var(--t-body); border-color: var(--gray-200); box-shadow: var(--shadow-soft); }
-.chw-v1 .ap-seg__box { font-size: var(--t-body); }
+.chw-v1 .ap-seg__box { font-size: 15px; }
 .chw-v1 .pl-screen .ap-chip { font-size: var(--t-body); }
-.chw-v1 .pl-screen .ap-msg__err { font-size: var(--t-sub); }
-.chw-v1 .ap-msg { font-size: var(--t-sub); }
-.chw-v1 .ap-opt, .chw-v1 .as-count { font-size: var(--t-tag); }
+.chw-v1 .pl-screen .ap-msg__err { font-size: 14px; }
+.chw-v1 .ap-msg { font-size: 14px; }
+.chw-v1 .ap-opt, .chw-v1 .as-count { font-size: 13px; }
 
 .chw-v1 .ap-actions { padding: 16px var(--pad-x) calc(16px + env(safe-area-inset-bottom, 0px)); gap: var(--gap); }
-.chw-v1 .pl-screen .ap-actions .ap-btn { height: var(--btn-h); font-size: 14px; font-weight: 600; border-radius: 8px; }
+.chw-v1 .pl-screen .ap-actions .ap-btn { height: var(--btn-h); font-size: 15px; font-weight: 600; border-radius: 8px; }
 
 .chw-v1 .ap-sheet { border-radius: 24px 24px 0 0; padding: 12px var(--pad-x) calc(16px + env(safe-area-inset-bottom, 0px)); }
 .chw-v1 .ap-sheet h2 { color: var(--slate-700); font-size: var(--t-title); }
 .chw-v1 .ap-sheet p { font-size: var(--t-body); }
-.chw-v1 .pl-screen .ap-pick__row { min-height: var(--btn-h); font-size: var(--t-body); border-radius: 8px; }
+.chw-v1 .pl-screen .ap-pick__row { min-height: var(--btn-h); font-size: 15px; border-radius: 8px; }
 
 /* White page (container ang gray) */
 .chw-v1 .pl-screen .ap-screen, .chw-v1 .pl-screen .ap-scroll { background: var(--white); }
 
 
+/* ===== Date of birth: sariling placeholder + pantay na itsura sa iOS/Android ===== */
+.chw-v1 .ap-date { position: relative; display: block; }
+
+.chw-v1 .ap-date input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--ctl-h, 46px);
+  min-height: var(--ctl-h, 46px);
+  padding-top: 0;
+  padding-bottom: 0;
+  color: var(--gray-900);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: normal;
+  text-align: left;
+}
+
+/* iOS: kaliwa, gitna patayo */
+.chw-v1 .ap-date input[type='date']::-webkit-date-and-time-value {
+  margin: 0;
+  min-height: 1.4em;
+  line-height: 1.4;
+  text-align: left;
+}
+
+/* Chrome / Android: tanggalin ang panloob na padding */
+.chw-v1 .ap-date input[type='date']::-webkit-datetime-edit,
+.chw-v1 .ap-date input[type='date']::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+  line-height: 1.4;
+}
+
+.chw-v1 .ap-date input[type='date']::-webkit-datetime-edit-month-field,
+.chw-v1 .ap-date input[type='date']::-webkit-datetime-edit-day-field,
+.chw-v1 .ap-date input[type='date']::-webkit-datetime-edit-year-field {
+  padding: 0 1px;
+}
+
+/* Calendar icon: kanan, nasa gitna */
+.chw-v1 .ap-date input[type='date']::-webkit-calendar-picker-indicator {
+  margin: 0 0 0 auto;
+  padding: 4px;
+  opacity: .55;
+  cursor: pointer;
+}
+
+/* Placeholder (kapareho ng ibang fields sa v1: italic, light gray) */
+.chw-v1 .ap-date__ph {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  display: none;
+  color: var(--gray-400, #94A3B8);
+  font-size: 16px;
+  font-style: italic;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* Walang laman: itago ang native text, ipakita ang placeholder */
+.chw-v1 .ap-date.is-empty .ap-date__ph { display: block; }
+.chw-v1 .ap-date.is-empty input[type='date']:not(:focus) { color: transparent; }
+.chw-v1 .ap-date.is-empty input[type='date']:focus + .ap-date__ph { display: none; }
+/* ===== Dialog +1 ===== */
+.chw-v1 .pl-screen .ap-sheet--dialog h2 { font-size: 17px; }
+.chw-v1 .pl-screen .ap-sheet--dialog p { font-size: 15px; }
+.chw-v1 .pl-screen .ap-sheet--dialog .ap-btn { font-size: 15px; }
+/* ===== v2 proportions ===== */
+.chw-v1 .ap-screen { --ctl-h: 48px; --t-body: 16px; }
+
+.chw-v1 .pl-screen .ap-card { margin: 20px var(--pad-x) 0; }
+.chw-v1 .pl-screen .ap-card:first-child { margin-top: 12px; }
+.chw-v1 .pl-screen .ap-card__head { margin-bottom: 12px; }
+.chw-v1 .pl-screen .ap-card .ap-fields { gap: 24px; padding: 20px 16px 24px; }
+.chw-v1 .pl-screen .ap-scroll { padding-bottom: 24px; }
+
+.chw-v1 .pl-screen .ap-card__head h2 { font-size: 16px; }
+.chw-v1 .pl-screen .ap-card .ap-label { font-size: 13px; margin-bottom: 10px; }
+.chw-v1 .ap-opt { font-size: 11px; }
+.chw-v1 .as-count { font-size: 12px; }
+.chw-v1 .pl-screen .ap-msg__err, .chw-v1 .ap-msg { font-size: 12.5px; }
+.chw-v1 .ap-seg__box { font-size: 14px; }
+.chw-v1 .pl-screen .ap-chip { font-size: 14px; }
+.chw-v1 .ap-switch { font-size: 14px; }
+.chw-v1 .ms__tag { font-size: 13px; }
+.chw-v1 .pl-screen .ap-actions .ap-btn { font-size: 14px; }
+
+.chw-v1 .pl-screen .ap-pick__row { min-height: 52px; font-size: 16px; }
+.chw-v1 .ap-sheet h2 { font-size: 18px; }
+.chw-v1 .ap-sheet p { font-size: 14px; }
+.chw-v1 .pl-screen .ap-sheet--dialog h2 { font-size: 18px; }
+.chw-v1 .pl-screen .ap-sheet--dialog p { font-size: 14px; }
+.chw-v1 .pl-screen .ap-sheet--dialog .ap-btn { font-size: 14px; }
+/* ===== v1 scale +1.5 ===== */
+.chw-v1 .pl-screen { --ctl-h: 50px; --btn-h: 52px; --t-body: 16px; }
+.chw-v1 .ap-screen { --ctl-h: 50px; --t-body: 17px; }
+
+.chw-v1 .pl-screen .ap-card__head h2 { font-size: 17.5px; }
+.chw-v1 .pl-screen .ap-card .ap-label { font-size: 14.5px; }
+.chw-v1 .ap-opt { font-size: 12.5px; }
+.chw-v1 .as-count { font-size: 13.5px; }
+.chw-v1 .pl-screen .ap-msg__err, .chw-v1 .ap-msg { font-size: 14px; }
+
+.chw-v1 .ap-input, .chw-v1 .pl-screen .ap-card .ap-input { min-height: 50px; font-size: 17px; }
+.chw-v1 .ap-input::placeholder, .chw-v1 .ms__ph, .chw-v1 .ms__input, .chw-v1 .ms__input::placeholder { font-size: 17px; }
+.chw-v1 .ms__row { min-height: 50px; }
+.chw-v1 textarea.ap-input { min-height: 0; }
+.chw-v1 .ap-date input[type='date'] { height: 50px; min-height: 50px; font-size: 17px; }
+.chw-v1 .ap-date__ph { font-size: 17px; }
+
+.chw-v1 .ap-seg__box { height: 80px; font-size: 15.5px; }
+.chw-v1 .pl-screen .ap-chip { height: 44px; font-size: 15.5px; }
+.chw-v1 .ap-switch { font-size: 15.5px; }
+.chw-v1 .cg__opt { min-height: 50px; font-size: 17px; }
+.chw-v1 .ms__tag { min-height: 34px; font-size: 14.5px; }
+
+.chw-v1 .pl-screen .ap-actions .ap-btn { height: 52px; font-size: 15.5px; }
+.chw-v1 .pl-screen .ap-summary button, .chw-v1 .ap-summary strong { font-size: 14.5px; }
+
+.chw-v1 .pl-screen .ap-pick__row { min-height: 56px; font-size: 17.5px; }
+.chw-v1 .ap-sheet h2, .chw-v1 .pl-screen .ap-sheet--dialog h2 { font-size: 19.5px; }
+.chw-v1 .ap-sheet p, .chw-v1 .pl-screen .ap-sheet--dialog p { font-size: 15.5px; }
+.chw-v1 .pl-screen .ap-sheet--dialog .ap-btn { height: 52px; font-size: 15.5px; }

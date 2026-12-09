@@ -135,7 +135,7 @@
 
 .chw-v1 .pd-sheet__grabber {
   flex: none;
-  width: 40px;
+  width: 44px;
   height: 5px;
   margin: 10px auto 0;
   border-radius: 3px;
@@ -716,7 +716,7 @@
   z-index: 2;
   margin: 8px -16px 0;
   padding: 10px 16px 8px;
-  background: var(--white);
+  background: var(--cyan-50);
 }
 
 .chw-v1 .pd-screen .pd-recordbar__select {
@@ -726,7 +726,7 @@
   width: 100%;
   min-height: 54px;
   padding: 0 12px 0 14px;
-  border: 1px solid var(--cyan-100);
+  border: 1px solid var(--cyan-400);
   border-radius: 12px;
   background: var(--cyan-50);
   color: var(--cyan-700);
@@ -813,7 +813,7 @@
 }
 
 .chw-v1 .pd-sheet__grabber {
-  width: 68px;
+  width: 72px;
   height: 3px;
 }
 
@@ -1267,7 +1267,7 @@
 
 .chw-v1 .pd-address dd {
   color: var(--slate-700);
-  font-size: var(--t-body);
+  font-size: 14.5px;
   font-weight: 600;
 }
 
@@ -1276,11 +1276,11 @@
 }
 
 .chw-v1 .pd-chip {
-  min-height: 24px;
-  height: 24px;
-  padding: 0 8px;
+  min-height: 26px;
+  height: 26px;
+  padding: 0 9px;
   border-radius: 6px;
-  font-size: var(--t-tag);
+  font-size: 13px;
   box-shadow: none;
 }
 
@@ -1496,7 +1496,7 @@
   margin: 0 !important;
   color: var(--cyan-600) !important;
   font-family: var(--font-num);
-  font-size: 14px !important;
+  font-size: 15px !important;
   font-weight: 600 !important;
 }
 
@@ -1515,7 +1515,7 @@
   border-radius: 6px;
   background: var(--white);
   color: var(--slate-700);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 600;
 }
 
@@ -1673,7 +1673,7 @@
 
 /* Dropdown: puti, cyan ang border */
 .chw-v1 .pd-screen .pd-recordbar__select {
-  border: 1px solid var(--cyan-500) !important;
+  border: 1px solid var(--cyan-300) !important;
 }
 
 .chw-v1 .pd-screen .pd-recordbar__text b {
@@ -1707,7 +1707,7 @@
 
 .chw-v1 .pd-screen .pd-box .pd-address dt {
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .chw-v1 .pd-screen .pd-box .pd-address dd {
@@ -1716,5 +1716,48 @@
 
 /* Dropdown border */
 .chw-v1 .pd-screen .pd-recordbar__select {
-  border: 1.9px solid var(--cyan-400) !important;
+  background: var(--cyan-50) !important;
+  border: 1px solid var(--cyan-50) !important;
 }
+/* ===== v2 proportions ===== */
+.chw-v1 .pd-screen .pd-block__head h2 { font-size: 15px !important; }
+.chw-v1 .pd-screen .pd-box .pd-line,
+.chw-v1 .pd-screen .pd-box .pd-address { font-size: 14px; }
+.chw-v1 .pd-screen .pd-box .pd-address dt { font-size: 12px; }
+.chw-v1 .pd-screen .pd-box .pd-address dd { font-size: 14px; }
+.chw-v1 .pd-screen .pd-chip { min-height: 28px; height: 28px; padding: 4px 10px; font-size: 13px; }
+
+/* Actions menu */
+.chw-v1 .pd-popover { top: 62px; min-width: 272px; padding: 8px; border-radius: 16px; }
+.chw-v1 .pd-screen .pd-popover button { gap: 14px; min-height: 56px; padding: 0 10px; border-radius: 10px; font-size: 15px; font-weight: 600; }
+.chw-v1 .pd-popover svg { box-sizing: content-box; width: 20px; height: 20px; padding: 9px; border-radius: 10px; background: var(--cyan-50); }
+
+/* Records sheet */
+.chw-v1 .pd-screen .pd-sheet__head { margin: 0 20px; padding: 16px 0; }
+.chw-v1 .pd-screen .pd-sheet__head h2 { font-size: 19px; }
+.chw-v1 .pd-screen .pd-sheet__body { padding: 20px 20px 24px; }
+.chw-v1 .pd-screen .pd-sheet__foot { padding: 16px 20px 24px; }
+.chw-v1 .pd-screen .pd-group__title { margin-bottom: 12px; font-size: 12px; }
+.chw-v1 .pd-screen .pd-group + .pd-group { margin-top: 24px; }
+.chw-v1 .pd-screen .pd-sheet .pd-record { gap: 16px; min-height: 64px; margin-bottom: 14px; padding: 0 18px; border-radius: 12px; font-size: 15px; }
+.chw-v1 .pd-screen .pd-sheet .pd-record__check { width: 24px; height: 24px; }
+.chw-v1 .pd-screen .pd-sheet .pd-record__check svg { width: 28px; height: 28px; }
+.chw-v1 .pd-screen .pd-cta { height: 50px; font-size: 15px; }
+/* ===== v1 scale +1.5 ===== */
+.chw-v1 .pd-topbar__title { font-size: 19.5px; }
+.chw-v1 .pd-screen .pd-block__head h2 { font-size: 16.5px !important; }
+.chw-v1 .pd-screen .pd-box .pd-line,
+.chw-v1 .pd-screen .pd-box .pd-address { font-size: 15.5px; }
+.chw-v1 .pd-screen .pd-box .pd-address dt { font-size: 13.5px; }
+.chw-v1 .pd-screen .pd-box .pd-address dd { font-size: 15.5px; }
+.chw-v1 .pd-screen .pd-chip { min-height: 30px; height: 30px; font-size: 14.5px; }
+.chw-v1 .pd-screen .pd-recordbar__text b { font-size: 16.5px; }
+
+.chw-v1 .pd-screen .pd-popover button { min-height: 58px; font-size: 16.5px; }
+.chw-v1 .pd-popover { min-width: 288px; }
+
+.chw-v1 .pd-screen .pd-sheet__head h2 { font-size: 20.5px; }
+.chw-v1 .pd-screen .pd-group__title { font-size: 13.5px; }
+.chw-v1 .pd-screen .pd-sheet .pd-record { min-height: 68px; font-size: 16.5px; }
+.chw-v1 .pd-screen .pd-cta { height: 52px; font-size: 16.5px; }
+.chw-v1 .pd-toast { font-size: 14.5px; }

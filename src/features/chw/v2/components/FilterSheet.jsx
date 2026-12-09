@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckMark } from '../pages/AddPatient'
+import { useSheetDrag } from './sheetKit'
 import '../pages/AddPatient.css'
 
 export default function FilterSheet({ groups, value, countFor, onApply, onClose }) {
@@ -13,6 +14,7 @@ export default function FilterSheet({ groups, value, countFor, onApply, onClose 
     setOut(true)
     timer.current = setTimeout(after, 220)
   }
+  const drag = useSheetDrag(close)
 
   useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
@@ -29,10 +31,9 @@ export default function FilterSheet({ groups, value, countFor, onApply, onClose 
 
   return (
     <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
-      <div className="ap-sheet-scrim" onClick={() => close()} />
-      <div className="ap-sheet" role="dialog" aria-modal="true" aria-labelledby="fs-title"
-        style={{ maxHeight: '85%', gridTemplateRows: 'auto auto minmax(0, 1fr) auto auto' }}>
-        <span className="ap-sheet__grab" aria-hidden="true" />
+      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={() => close()} />
+      <div className={`ap-sheet${drag.cls}`} style={{ ...drag.sheetStyle, maxHeight: '85%', gridTemplateRows: 'auto auto minmax(0, 1fr) auto auto' }} role="dialog" aria-modal="true" aria-labelledby="fs-title">
+        <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
         <h2 id="fs-title">Filters</h2>
 
         <div className="ap-fields" style={{ overflowY: 'auto', alignContent: 'start', padding: '8px 2px' }}>

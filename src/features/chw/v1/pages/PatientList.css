@@ -1345,3 +1345,22 @@
 .chw-v1 .pl-screen .pl-tools {
   padding-bottom: 0;
 }
+/* ===== v2 proportions ===== */
+.chw-v1 .pl-content { padding-left: 16px; padding-right: 16px; }
+.chw-v1 .pl-screen .pl-tools { margin: 0 -16px; padding: 14px 16px 12px; }
+/* ===== v1 scale +1.5 ===== */
+.chw-v1 .pl-topbar h1 { font-size: 19.5px; }
+.chw-v1 .pl-search { height: 50px; }
+.chw-v1 .pl-search input { font-size: 15.5px; }
+.chw-v1 .pl-screen .pl-filterbtn { width: 50px; height: 50px; }
+.chw-v1 .pl-screen .pl-seg__btn { height: 38px; font-size: 14.5px; }
+.chw-v1 .pl-screen .pl-seg__count { font-size: 12.5px; }
+
+.chw-v1 .pl-list:not(.pl-list--compact) .pl-row__id strong,
+.chw-v1 .pl-screen .pl-list--compact .pl-row__id strong { font-size: 17.5px; }
+.chw-v1 .pl-row__sub { font-size: 15.5px; }
+.chw-v1 .pl-list:not(.pl-list--compact) .pl-tag,
+.chw-v1 .pl-tag { height: 26px; font-size: 13.5px; }
+.chw-v1 .pl-tagicon { width: 15px; height: 15px; }
+.chw-v1 .pl-empty { font-size: 15.5px; }
+.chw-v1 .pl-toast { font-size: 14.5px; }

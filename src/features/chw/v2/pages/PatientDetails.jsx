@@ -6,7 +6,8 @@ import SOLAR from '../components/solarIcons'
 import { versionPath } from '../../../../versionPath'
 import './PatientDetails.css'
 import './AddPatient.css'
-
+import useScrollBar from '../components/useScrollBar'
+import { XIcon } from '../components/sheetKit'
 // Ilagay ang PhilHealth icon sa src/assets/ph.svg
 const phIcon = Object.values(import.meta.glob('../../../../assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
@@ -91,16 +92,15 @@ function TagIcon({ label }) {
 }
 /* ==================== HEADER ==================== */
 
-function TopBar({ patient, compact, stuck, onBack, onAction }) {
+function TopBar({ patient, stuck, barRef, onBack, onAction }) {
   const [open, setOpen] = useState(false)
   const run = (name) => () => { setOpen(false); onAction(name) }
 
   return (
-    <header className={`pd-topbar${stuck ? ' is-stuck' : ''}`}>
+    <header className="pd-topbar" ref={barRef}>
       <button className="pd-round pd-round--back" aria-label="Back" onClick={onBack}><Icon name="back" size={18} className="pd-chev" /></button>
-      <div className={`pd-topbar__title${compact ? ' is-compact' : ''}`}>
-        <span aria-hidden={compact}>Patient Details</span>
-        <span aria-hidden={!compact}>{patient.name}</span>
+      <div className="pd-topbar__title">
+<span aria-hidden={!stuck}>{patient.name}</span>
       </div>
       <button className="pd-round pd-round--more" aria-label="Patient actions" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="more" size={16} /></button>
       {open && (
@@ -446,8 +446,7 @@ export default function PatientDetails() {
   const timer = useRef(null)
   const patient = location.state?.patient?.profile ? fromSavedPatient(location.state.patient) : initialPatient
   const [tab, setTab] = useState('Personal Information')
-  const [compact, setCompact] = useState(false)
-  const [stuck, setStuck] = useState(false)
+const { bar, stuck, onScroll } = useScrollBar()
   const [loading, setLoading] = useState(true)
   const [sheet, setSheet] = useState(null) // null | 'records'
   const [toast, setToast] = useState(null)
@@ -486,17 +485,9 @@ export default function PatientDetails() {
     setTab(next)
     const box = scroller.current
     const hero = box?.querySelector('.pd-hero')
-    if (box && hero && box.scrollTop > hero.offsetHeight) box.scrollTo({ top: hero.offsetHeight })
+    if (box && hero && box.scrollTop > hero.offsetHeight - 61) box.scrollTo({ top: hero.offsetHeight - 61 })
   }
 
-  // Walang nagbabago sa layout, title lang ang nagfe-fade kaya smooth ang scroll
-  const onScroll = (e) => {
-    const box = e.currentTarget
-    const bar = box.querySelector('.pd-tabs')
-    const isStuck = !!bar && bar.getBoundingClientRect().top - box.getBoundingClientRect().top <= 1
-    setStuck(isStuck)
-    setCompact(isStuck)
-  }
 
 
 
@@ -511,7 +502,7 @@ export default function PatientDetails() {
     <div className={`ap-layer pd-v2${leaving ? ' is-leaving' : ''}`}>
       <div className="ap-scrim" aria-hidden="true" />
       <div className="pd-screen pd-screen--layer">
-      <TopBar patient={patient} compact={compact} stuck={stuck}
+      <TopBar patient={patient} stuck={stuck} barRef={bar}
         onBack={goBack}
         onAction={(name) => say(`${name}: not connected yet`)} />
 
@@ -541,7 +532,7 @@ export default function PatientDetails() {
         <div className="pd-toast" role="status" key={toast.id}>
           <span className="pd-toast__icon"><Icon name="check" size={26} /></span>
           <span className="pd-toast__text">{toast.message}</span>
-          <button className="pd-toast__close" aria-label="Dismiss" onClick={() => setToast(null)}><Icon name="close" size={18} /></button>
+          <button className="pd-toast__close" aria-label="Dismiss" onClick={() => setToast(null)}><XIcon /></button>
           <span className="pd-toast__bar" />
         </div>
       )}

@@ -17,6 +17,7 @@ const A = {
   heart: asset(import.meta.glob('../../../../assets/surveys.svg', { eager: true, query: '?url', import: 'default' })),
   house: asset(import.meta.glob('../../../../assets/household.svg', { eager: true, query: '?url', import: 'default' })),
   chw: asset(import.meta.glob('../../../../assets/cwh.svg', { eager: true, query: '?url', import: 'default' })),
+  ciba: asset(import.meta.glob('../../../../assets/CIBA.svg', { eager: true, query: '?url', import: 'default' })),
 }
 
 const USER = { name: 'David' }
@@ -25,6 +26,7 @@ const TILES = [
   { key: 'pulso', label: 'Pulso ng Masa', img: A.heart, fallback: <svg width="44" height="44" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR.heartPulseBold }} /> },
   { key: 'households', label: 'My Households', img: A.house, fallback: <i className="fi fi-sr-house-chimney" /> },
   { key: 'chw', label: 'Community Health Worker', img: A.chw, fallback: <i className="fi fi-sr-people-roof" /> },
+  { key: 'ciba', label: 'Business Analytics', img: A.ciba, fallback: <svg width="44" height="44" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR.navTasks }} /> },
 ]
 
 export default function Home({ overlay }) {

@@ -6,6 +6,7 @@ import SOLAR from '../components/solarIcons'
 import BottomNav from '../components/BottomNav'
 import { versionPath } from '../../../../versionPath'
 import { CheckMark } from './AddPatient'
+import useSheetDrag from '../components/useSheetDrag'
 import OrbLoader from '../components/OrbLoader' 
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
@@ -177,6 +178,7 @@ export default function PatientList({ onBack }) {
   const [filter, setFilter] = useState('Active')
   const [stage, setStage] = useState('All')
   const [sheet, setSheet] = useState(false)
+  const sheetDrag = useSheetDrag(() => setSheet(false))
   const [visible, setVisible] = useState(PAGE)
   const [scrolled, setScrolled] = useState(false)
 const [searchHidden, setSearchHidden] = useState(false)
@@ -310,7 +312,7 @@ const refreshTimer = useRef(null)
               onChange={(e) => { setQuery(e.target.value); setVisible(PAGE) }} />
           </label>
           <button type="button" className={`pl-filterbtn${(view === 'intake' ? stage !== 'All' : filter !== 'Active') ? ' has-filter' : ''}`}
-            aria-label="Filter" aria-haspopup="dialog" onClick={() => setSheet(true)}>
+            aria-label="Filter" aria-haspopup="dialog" onClick={() => { sheetDrag.reset(); setSheet(true) }}>
             <HugeiconsIcon icon={FilterHorizontalIcon} size={22} aria-hidden="true" />
           </button>
           </div>
@@ -359,9 +361,9 @@ const refreshTimer = useRef(null)
 
       {sheet && (
         <div className="ap-sheet-wrap">
-          <div className="ap-sheet-scrim" onClick={() => setSheet(false)} />
-          <div className="ap-sheet ap-sheet--pick" role="dialog" aria-modal="true" aria-labelledby="pl-filter-t">
-            <span className="ap-sheet__grab" aria-hidden="true" />
+          <div className={`ap-sheet-scrim${sheetDrag.cls}`} style={sheetDrag.scrimStyle} onClick={() => setSheet(false)} />
+          <div className={`ap-sheet ap-sheet--pick${sheetDrag.cls}`} style={sheetDrag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="pl-filter-t">
+            <span className="ap-sheet__grab" aria-hidden="true" {...sheetDrag.handlers} />
             <h2 id="pl-filter-t">{view === 'intake' ? 'Filter intake' : 'Filter patients'}</h2>
             <div className="ap-pick">
               {(view === 'intake' ? STAGE_OPTS : STATUS_OPTS).map((o) => {

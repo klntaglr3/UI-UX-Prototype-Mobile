@@ -18,6 +18,23 @@
   padding: 0 0 var(--safe-b);
 }
 
+/* Soft blur + fade sa likod ng nav (pati sa loob ng notch) */
+.chw-v2-root .chw-v2 .bn::before {
+  position: absolute;
+  top: -60px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -2;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / .68) 40%, rgb(255 255 255 / .9));
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 55%);
+  mask-image: linear-gradient(to bottom, transparent, #000 55%);
+  pointer-events: none;
+  content: '';
+}
+
 .chw-v2-root .chw-v2 .bn__bg {
   position: absolute;
   inset: 0;
@@ -74,8 +91,8 @@
 .chw-v2-root .chw-v2 .bn__patient-icon {
   display: block;
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 25px;
+  height: 25px;
   background-color: currentColor;
   -webkit-mask: var(--patient-icon) center / contain no-repeat;
   mask: var(--patient-icon) center / contain no-repeat;

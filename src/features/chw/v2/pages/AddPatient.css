@@ -669,6 +669,7 @@
     inset: 0;
     background: rgb(15 23 42 / .4);
     animation: chw-v2-ap-fade .25s ease both;
+    transition: opacity .32s ease;
 }
 
 .chw-v2-root .ap-sheet {
@@ -681,15 +682,21 @@
     background: var(--white);
     box-shadow: 0 -12px 32px rgb(15 23 42 / .2);
     animation: chw-v2-ap-sheet .38s var(--ease) both;
+    transition: transform .32s cubic-bezier(.32, .72, 0, 1);
 }
+
+.chw-v2-root .ap-sheet.is-dragging,
+.chw-v2-root .ap-sheet-scrim.is-dragging { transition: none; }
 
 .chw-v2-root .ap-sheet__grab {
     justify-self: center;
-    width: 36px;
+    width: 44px;
     height: 4px;
     margin-bottom: 6px;
     border-radius: 4px;
     background: var(--gray-300);
+    touch-action: none;
+    user-select: none;
 }
 
 .chw-v2-root .ap-sheet h2 {

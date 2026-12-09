@@ -1,0 +1,132 @@
+/* ===== Step 4: Add Members ===== */
+
+/* Gray canvas like the Figma; the scroller fills the space and has no bottom gap */
+.chw-v2-root .ap-screen .ap-scroll.hc-scroll--flush { display: flex; flex-direction: column; padding-bottom: 0; background: var(--gray-50); }
+.chw-v2-root .mem-step { display: flex; flex: 1 0 auto; flex-direction: column; gap: 16px; min-width: 0; padding: 16px; background: var(--gray-50); }
+
+/* Empty state */
+.chw-v2-root .mem-empty { display: grid; flex: 1; align-content: center; justify-items: center; gap: 6px; padding: 24px 0 32px; text-align: center; animation: chw-v2-pl-rise .5s var(--ease) both; }
+.chw-v2-root .mem-empty img { width: min(96px, 40%); height: auto; max-height: 96px; margin-bottom: 12px; object-fit: contain; }
+.chw-v2-root .mem-empty strong { color: var(--gray-800); font-family: var(--font-num); font-size: 16px; font-weight: 700; }
+.chw-v2-root .mem-empty p { margin: 0 0 18px; color: var(--gray-600); font-size: 15px; line-height: 1.4; }
+.chw-v2-root .mem-empty .mem-add { max-width: 420px; }
+
+/* Add button */
+.chw-v2-root .pl-screen .mem-add {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 16px;
+  border: 1px solid var(--gray-200); border-radius: 8px; background: var(--white); color: var(--cyan-700);
+  box-shadow: var(--shadow-soft); font-family: var(--font-num); font-size: 15px; font-weight: 700; text-align: center;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s var(--ease);
+}
+.chw-v2-root .pl-screen .mem-add:hover { border-color: var(--cyan-200); background: var(--cyan-50); }
+.chw-v2-root .pl-screen .mem-add:active { transform: scale(.98); }
+
+/* Member cards: same card as the Patients list */
+.chw-v2-root .mem-list > li:first-child { margin-top: 0; }
+.chw-v2-root .pl-screen .mem-card,
+.chw-v2-root .pl-screen .mem-summary {
+  background: linear-gradient(90deg, var(--white) 35%, var(--cyan-50) 100%);
+  box-shadow: 0 2px 4px rgb(15 23 42 / .06), 0 10px 20px -10px rgb(15 23 42 / .18);
+}
+.chw-v2-root .mem-card .pl-row__id strong,
+.chw-v2-root .mem-summary .pl-row__id strong { overflow-wrap: anywhere; }
+.chw-v2-root .mem-tagicon { display: inline-flex; flex: none; }
+
+.chw-v2-root .mem-tagicon svg { width: 13px; height: 13px; }
+
+.chw-v2-root .pl-screen .mem-x {
+  position: relative; display: grid; flex: none; place-items: center; width: 28px; height: 28px; margin: -2px -4px -2px 0; padding: 0;
+  border: 1px solid var(--gray-200); border-radius: 50%; background: var(--white); color: var(--gray-500);
+  transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+}
+.chw-v2-root .mem-x svg { width: 14px; height: 14px; }
+.chw-v2-root .mem-x::after { position: absolute; inset: -8px; content: ''; } /* 44px touch target */
+.chw-v2-root .pl-screen .mem-x:hover { border-color: var(--red-200); background: var(--red-50); color: var(--red-700); }
+
+/* Selection indicator: round, cyan when on */
+.chw-v2-root .mem-tick {
+  display: grid; flex: none; place-items: center; width: 24px; height: 24px;
+  border: 1.5px solid var(--gray-300); border-radius: 50%; background: var(--white); color: var(--white);
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.chw-v2-root .mem-tick.is-on { border-color: var(--cyan-600); background: var(--cyan-600); }
+.chw-v2-root .mem-tick .ap-checkmark { width: 16px; height: 16px; color: var(--white); }
+
+/* ----- Sheets ----- */
+.chw-v2-root .ap-sheet.mem-sheet { display: flex; flex-direction: column; gap: 14px; grid-template-rows: none; padding: 16px 20px 0; }
+.chw-v2-root .ap-sheet.mem-sheet.mem-sheet--details { height: auto; }
+.chw-v2-root .mem-sheet > * { min-width: 0; }
+.chw-v2-root .mem-sheet > .ap-sheet__grab { flex: none; align-self: center; }
+.chw-v2-root .mem-sheet .hc-drag,
+.chw-v2-root .mem-sheet .hc-pick__search,
+.chw-v2-root .mem-sheet .mem-count { flex: none; }
+.chw-v2-root .ap-sheet .mem-count { margin: -4px 0 0; color: var(--slate-500); font-size: 14px; font-weight: 500; }
+
+.chw-v2-root .mem-scroll { display: grid; flex: 1; align-content: start; gap: 12px; min-height: 0; margin: 0 -20px; padding: 2px 20px 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.chw-v2-root .mem-scroll > .pl-list { margin: 0; }
+
+/* Radio cards in the picker */
+.chw-v2-root .pl-screen .mem-pick { transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.chw-v2-root .pl-screen .mem-pick.is-on { border-color: var(--cyan-500); background: var(--cyan-50); box-shadow: inset 0 0 0 1px var(--cyan-500); }
+
+/* Sticky footer with the buttons */
+.chw-v2-root .mem-foot {
+  display: grid; flex: none; gap: 12px; margin: 0 -20px; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--white); box-shadow: 0 -12px 20px -14px rgb(15 23 42 / .22);
+}
+.chw-v2-root .pl-screen .mem-more {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 0; border: 0; background: transparent;
+  color: var(--slate-600); font-size: 14px; font-weight: 500;
+}
+.chw-v2-root .pl-screen .mem-foot .ap-btn--primary:disabled { background: var(--cyan-600); color: var(--white); box-shadow: none; opacity: .55; cursor: not-allowed; }
+
+/* Member details */
+.chw-v2-root .pl-screen .mem-summary { cursor: default; }
+.chw-v2-root .mem-opts { display: grid; gap: 10px; }
+
+.chw-v2-root .pl-screen .mem-cb {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 14px 0 16px;
+  border: 1px solid var(--gray-200); border-radius: 8px; background: var(--white); color: var(--gray-800);
+  box-shadow: var(--shadow-soft); font-size: 16px; font-weight: 500; text-align: left;
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+.chw-v2-root .mem-cb > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.chw-v2-root .pl-screen .mem-cb.is-on { border-color: var(--cyan-500); background: var(--cyan-50); color: var(--cyan-800); font-weight: 600; box-shadow: inset 0 0 0 1px var(--cyan-500); }
+
+/* Pick -> details: fade instead of sliding the sheet up again */
+.chw-v2-root .ap-sheet.mem-sheet.is-swap { animation: chw-v2-pl-fade .22s ease both; }
+.chw-v2-root .ap-sheet-wrap.is-out .ap-sheet.mem-sheet.is-swap { animation: chw-v2-ap-sheet-out .22s cubic-bezier(.5, 0, .75, 0) both; }
+
+/* Toast sits above the two stacked footer buttons */
+.chw-v2-root .hc-toast.hc-toast--lift { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+
+/* Member type badges */
+.chw-v2-root .pl-tag--teal { border-color: rgb(20 184 166 / .35); background: #CCFBF1; color: #115E59; }
+.chw-v2-root .pl-tag--pink { border-color: rgb(236 72 153 / .35); background: #FCE7F3; color: #9D174D; }
+.chw-v2-root .pl-tag--amber { border-color: rgb(245 158 11 / .4); background: #FEF3C7; color: #92400E; }
+.chw-v2-root .pl-tag--orange { border-color: rgb(249 115 22 / .35); background: #FFEDD5; color: #9A3412; }
+.chw-v2-root .pl-tag--indigo { border-color: rgb(99 102 241 / .35); background: #E0E7FF; color: #3730A3; }
+.chw-v2-root .pl-tag--gray { border-color: rgb(107 114 128 / .35); background: var(--gray-100); color: var(--gray-900); }
+
+/* Type list sheet: room at the bottom, no footer */
+.chw-v2-root .mem-sheet--types .mem-scroll { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+/* Small phones */
+@media (max-width: 360px) {
+  .chw-v2-root .mem-step { padding: 12px; }
+  .chw-v2-root .ap-sheet.mem-sheet { padding-right: 16px; padding-left: 16px; }
+  .chw-v2-root .mem-scroll, .chw-v2-root .mem-foot { margin-right: -16px; margin-left: -16px; padding-right: 16px; padding-left: 16px; }
+  .chw-v2-root .pl-screen .mem-card .pl-avatar,
+  .chw-v2-root .pl-screen .mem-pick .pl-avatar,
+  .chw-v2-root .pl-screen .mem-summary .pl-avatar { width: 48px; height: 48px; }
+  .chw-v2-root .mem-card .pl-row__id strong,
+  .chw-v2-root .mem-pick .pl-row__id strong,
+  .chw-v2-root .mem-summary .pl-row__id strong { font-size: 15px; }
+}
+/* Short screens (landscape / keyboard open): tighter empty state */
+@media (max-height: 640px) {
+  .chw-v2-root .mem-empty img { width: min(80px, 32%); max-height: 80px; margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .mem-empty, .chw-v2-root .ap-sheet.mem-sheet.is-swap { animation: none; }
+}

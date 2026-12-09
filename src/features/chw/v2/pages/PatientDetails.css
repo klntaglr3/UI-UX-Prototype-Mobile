@@ -135,7 +135,7 @@
 
 .chw-v2-root .pd-sheet__grabber {
   flex: none;
-  width: 40px;
+  width: 44px;
   height: 5px;
   margin: 10px auto 0;
   border-radius: 3px;
@@ -809,7 +809,7 @@
 }
 
 .chw-v2-root .pd-sheet__grabber {
-  width: 68px;
+  width: 72px;
   height: 3px;
 }
 
@@ -1391,7 +1391,7 @@
   margin: 0;
   color: var(--gray-900);
   font-family: var(--font-num);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -2107,4 +2107,79 @@
 
 .chw-v2-root .pd-skel__cover {
   background: linear-gradient(135deg, var(--white), var(--cyan-100) 50%, var(--cyan-200));
+}
+/* Floating topbar: transparent sa taas, solid pag nag-scroll */
+.chw-v2-root .pd-topbar {
+  position: absolute; top: 0; right: 0; left: 0;
+  background: transparent;
+  border-bottom-color: transparent;
+  transition: background-color .3s ease;
+}
+.chw-v2-root .pd-topbar.is-stuck { background: var(--white); }
+.chw-v2-root .pd-topbar .pd-round { box-shadow: 0 1px 2px rgb(15 23 42 / .08), 0 4px 12px -4px rgb(15 23 42 / .18); }
+
+/* Tabs dumidikit sa ilalim ng bar */
+.chw-v2-root .pd-tabs { top: 61px; }
+.chw-v2-root .pd-hero { padding-top: 56px; }
+/* ===== Scroll-linked floating topbar (--p: 0 → 1) ===== */
+.chw-v2-root .pd-topbar {
+  --p: 0;
+  position: absolute; top: 0; right: 0; left: 0; z-index: 6;
+  background: rgb(255 255 255 / calc(var(--p) * .96));
+  border-bottom: 1px solid rgb(226 232 240 / var(--p));
+  box-shadow: 0 10px 18px -12px rgb(15 23 42 / calc(var(--p) * .2));
+  -webkit-backdrop-filter: blur(calc(var(--p) * 14px)) saturate(1.2);
+  backdrop-filter: blur(calc(var(--p) * 14px)) saturate(1.2);
+  transition: none;
+  pointer-events: none; /* hindi hinaharangan ang hero */
+}
+.chw-v2-root .pd-topbar > * { pointer-events: auto; }
+.chw-v2-root .pd-topbar.is-stuck { border-bottom-color: rgb(226 232 240 / var(--p)); background: rgb(255 255 255 / calc(var(--p) * .96)); }
+
+/* Title: fade + roll paakyat, sumusunod sa --p */
+.chw-v2-root .pd-topbar__title { overflow: hidden; }
+.chw-v2-root .pd-topbar__title span {
+  opacity: clamp(0, calc((var(--p) - .45) * 1.82), 1);
+  transform: translateY(calc((1 - var(--p)) * 12px));
+  filter: blur(calc((1 - var(--p)) * 3px));
+  transition: none;
+  will-change: opacity, transform;
+}
+.chw-v2-root .pd-topbar__title span:first-child,
+.chw-v2-root .pd-topbar__title span:last-child {
+  opacity: clamp(0, calc((var(--p) - .45) * 1.82), 1);
+  transform: translateY(calc((1 - var(--p)) * 12px));
+}
+.chw-v2-root .pd-topbar__title.is-compact span:first-child,
+.chw-v2-root .pd-topbar__title.is-compact span:last-child {
+  opacity: clamp(0, calc((var(--p) - .45) * 1.82), 1);
+  transform: translateY(calc((1 - var(--p)) * 12px));
+}
+
+/* Mga button: dumidiin nang kaunti ang shadow habang nagiging solid ang bar */
+.chw-v2-root .pd-topbar .pd-round {
+  box-shadow: 0 1px 2px rgb(15 23 42 / .08), 0 4px 12px -4px rgb(15 23 42 / calc(.18 - var(--p) * .12));
+}
+
+/* Tabs: shadow lang kapag nakadikit */
+.chw-v2-root .pd-tabs { transition: box-shadow .35s var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .pd-topbar__title span { filter: none; }
+}/* Topbar + tabs = isang header: iisang shadow sa ilalim ng tabs */
+.chw-v2-root .pd-topbar {
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+.chw-v2-root .pd-topbar.is-stuck { border-bottom-color: transparent; }
+
+.chw-v2-root .pd-tabs,
+.chw-v2-root .pd-tabs.is-stuck {
+  box-shadow: none;
+  transition: none;
+}
+.chw-v2-root .pd-tabs {
+  --p: 0;
+  border-bottom: 1px solid rgb(226 232 240 / var(--p, 0));
+  box-shadow: 0 10px 18px -12px rgb(15 23 42 / calc(var(--p, 0) * .22));
 }

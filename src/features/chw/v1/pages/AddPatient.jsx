@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from 'react-router-dom'
 import { versionPath } from '../../../../versionPath'
 import SOLAR from '../components/solarIcons'
 import CheckGrid from '../components/CheckGrid'
+import useSheetDrag from '../components/useSheetDrag'
 import './AddPatient.css'
 
 const art = (m) => Object.values(m)[0]
@@ -222,13 +223,14 @@ export default function AddPatient() {
   const reg = (id) => (el) => { secs.current[id] = el }
   const muted = (n) => v[n] === '' || v[n] === 'Unknown'
 
-  const openPicker = (cfg, el) => { trigger.current = el; setPicker(cfg) }
   const closePicker = () => {
     if (pickerOut) return
     setPickerOut(true)
     timers.current.push(setTimeout(() => { setPicker(null); setPickerOut(false) }, reduce() ? 0 : 220))
     trigger.current?.focus({ preventScroll: true })
   }
+  const pickerDrag = useSheetDrag(closePicker)
+  const openPicker = (cfg, el) => { pickerDrag.reset(); trigger.current = el; setPicker(cfg) }
   const choose = (o) => { setV((s) => ({ ...s, [picker.name]: o })); closePicker() }
   const sel = (name, label) => (
     <Select name={name} label={label} value={v[name]} options={OPTIONS[name]} muted={muted(name)} onOpen={openPicker} />
@@ -261,7 +263,7 @@ export default function AddPatient() {
                 {sel('referral', 'Referral source')}
               </Field>
 
-              <Field name="sss" label="SSS number" required={!v.sssNA} error={show('sss')} hint="Format: 00-0000000-0">
+              <Field name="sss" label="SSS number" required={!v.sssNA} error={show('sss')}>
                 <input className={ic('sss')} inputMode="numeric" autoComplete="off" placeholder="Enter SSS number" required={!v.sssNA} disabled={v.sssNA} {...bind('sss')} />
                 <label className="ap-switch">
                   <input type="checkbox" role="switch" id="ap-sssNA" checked={v.sssNA} onChange={(e) => setV((s) => ({ ...s, sssNA: e.target.checked }))} />
@@ -284,9 +286,12 @@ export default function AddPatient() {
               </Field>
 
               <div className="ap-row ap-row--dob">
-                <Field name="dob" label="Date of birth" error={show('dob')}>
-                  <input type="date" className={ic('dob')} max={todayISO()} autoComplete="bday" {...bind('dob')} />
-                </Field>
+<Field name="dob" label="Date of birth" error={show('dob')}>
+  <span className={`ap-date${v.dob ? '' : ' is-empty'}`}>
+    <input type="date" className={ic('dob')} max={todayISO()} autoComplete="bday" {...bind('dob')} />
+    <span className="ap-date__ph" aria-hidden="true">mm/dd/yyyy</span>
+  </span>
+</Field>
                 <Field name="age" label="Age" tag="Auto">
                   <input id="ap-age" className="ap-input" readOnly tabIndex={-1} value={age} placeholder="—" aria-describedby="ap-age-msg" />
                 </Field>
@@ -392,9 +397,9 @@ export default function AddPatient() {
 
         {picker && (
           <div className={`ap-sheet-wrap${pickerOut ? ' is-out' : ''}`}>
-            <div className="ap-sheet-scrim" onClick={closePicker} />
-            <div className="ap-sheet ap-sheet--pick" role="dialog" aria-modal="true" aria-labelledby="ap-pick-t">
-              <span className="ap-sheet__grab" aria-hidden="true" />
+            <div className={`ap-sheet-scrim${pickerDrag.cls}`} style={pickerDrag.scrimStyle} onClick={closePicker} />
+            <div className={`ap-sheet ap-sheet--pick${pickerDrag.cls}`} style={pickerDrag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="ap-pick-t">
+              <span className="ap-sheet__grab" aria-hidden="true" {...pickerDrag.handlers} />
               <h2 id="ap-pick-t">{picker.label}</h2>
               <div className="ap-pick">
                 {picker.options.map((o) => {
@@ -444,11 +449,12 @@ function Card({ s, i, reg, children }) {
 }
 
 export function Dialog({ kind, title, text, ok, okTone = 'primary', cancel, busy, busyLabel = 'Saving…', out, okRef, onOk, onCancel, closeOnScrim = true }) {
+  const drag = useSheetDrag(onCancel)
   return (
     <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
-      <div className="ap-sheet-scrim" onClick={closeOnScrim ? onCancel : undefined} />
-      <div className="ap-sheet ap-sheet--dialog" role="alertdialog" aria-modal="true" aria-labelledby="ap-dlg-t" aria-describedby="ap-dlg-d">
-        <span className="ap-sheet__grab" aria-hidden="true" />
+      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={closeOnScrim ? onCancel : undefined} />
+      <div className={`ap-sheet ap-sheet--dialog${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="ap-dlg-t" aria-describedby="ap-dlg-d">
+        <span className="ap-sheet__grab" aria-hidden="true" {...(!busy ? drag.handlers : {})} />
         {ART[kind] && <img className="ap-dlg__art" src={ART[kind]} alt="" />}
         <h2 id="ap-dlg-t">{title}</h2>
         <p id="ap-dlg-d">{text}</p>

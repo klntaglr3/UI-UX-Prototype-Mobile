@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckMark } from '../pages/AddPatient'
+import { useSheetDrag } from './sheetKit'
 
 const MAX = { history: 500, notes: 300, other: 60 }
 
@@ -28,6 +29,7 @@ function PickSheet({ field, selected, onChange, onClose }) {
     const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220
     timer.current = setTimeout(() => { onClose(); trigger?.focus({ preventScroll: true }) }, wait)
   }
+  const drag = useSheetDrag(close)
 
   useEffect(() => { focusRef.current?.focus({ preventScroll: true }) }, [])
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -50,9 +52,9 @@ function PickSheet({ field, selected, onChange, onClose }) {
 
   return (
     <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
-      <div className="ap-sheet-scrim" onClick={close} />
-      <div className="ap-sheet ap-sheet--pick as-sheet" role="dialog" aria-modal="true" aria-labelledby="as-pick-t">
-        <span className="ap-sheet__grab" aria-hidden="true" />
+      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={close} />
+      <div className={`ap-sheet ap-sheet--pick as-sheet${drag.cls}`} style={drag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="as-pick-t">
+        <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
         <h2 id="as-pick-t">{field.label}</h2>
 
         <div className="ap-pick">

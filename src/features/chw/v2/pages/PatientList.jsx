@@ -20,7 +20,7 @@ const phIcon = Object.values(import.meta.glob('../../../../assets/ph.svg', { eag
 
 /* ==================== DATA ==================== */
 // Si Dizon lang ang may totoong detail screen. Mock data ang iba (galing sa Figma).
-const PATIENTS = [
+export const PATIENTS = [
   { mrn: 'MR-00128', name: 'Dizon, Ryza Mae', sex: 'Female', age: 43, status: 'Active', photo, detail: true, more: 0,
     tags: [{ label: 'Philhealth', color: 'lime' }, { label: 'PWD', color: 'sky' }, { label: 'Admitted', color: 'emerald' }, { label: 'Dengue', color: 'yellow' }, { label: 'Braces', color: 'purple' }, { label: "Jam's Patient", color: 'red' }] },
   { mrn: 'MR-00443', name: 'Nagaki, Shin', sex: 'Male', age: 24, status: 'Active', photo: shinPhoto, detail: true, more: 0,
@@ -128,7 +128,7 @@ const Icon = ({ name, size = 18, className }) => (
   <svg className={className} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
 )
 
-function TagIcon({ label }) {
+export function TagIcon({ label }) {
   if (label === 'Philhealth') return phIcon ? <img className="pl-tagicon" src={phIcon} alt="" /> : null
   if (label === 'PWD') return <FaWheelchair className="pl-tagicon" aria-hidden="true" />
   if (label === 'Senior') return <FaPersonCane className="pl-tagicon" aria-hidden="true" />
@@ -136,7 +136,7 @@ function TagIcon({ label }) {
   return null
 }
 
-function Avatar({ patient }) {
+export function Avatar({ patient }) {
   return patient.photo
     ? <img className="pl-avatar" src={patient.photo} alt="" />
     : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><i className="fi fi-rs-user" /></span>
@@ -184,7 +184,7 @@ function Row({ patient, index, compact, onOpen }) {
   )
 }
 
-function RowSkeleton() {
+export function RowSkeleton() {
   return (
     <li className="pl-skel" aria-hidden="true">
       <i className="sk pl-skel__avatar" />
@@ -387,6 +387,7 @@ export default function PatientList() {
       <button className="pl-fab" aria-label="Add patient" onClick={() => navigate(versionPath('/patients/new'))}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
       <BottomNav active="Patients" onPress={(label) => {
         if (label === 'Home') return goHome()
+        if (label === 'Households') return navigate(versionPath('/households'))
         if (label !== 'Patients') say(`${label}: not connected yet`)
       }} />
 
