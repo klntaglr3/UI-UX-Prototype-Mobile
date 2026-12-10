@@ -4,7 +4,8 @@ import { versionPath } from '@/registry'
 import { Icon, XIcon, HomeGlyph, LockIcon, useSheetDrag } from '../components/sheetKit'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CameraAdd01Icon } from '@hugeicons/core-free-icons'
-import { Dialog, CheckMark } from './AddPatient'
+import { CheckMark } from './AddPatient'
+import ConfirmSheet from '@/shared/mobile/v2/ConfirmSheet/ConfirmSheet'
 import { MembersStep, MemberSheets, MemberSummary, HeadSheet, ROLE, TYPE_TAG } from './HouseholdMembers'
 import './PatientList.css'
 import './AddPatient.css'
@@ -718,7 +719,7 @@ export default function HouseholdCreate() {
           onSave={saveMember} />
 
         {blocked && (
-          <Dialog kind="discard" out={blockedOut} title="Household Head Can’t Be Removed"
+          <ConfirmSheet kind="discard" out={blockedOut} title="Household Head Can’t Be Removed"
             text="A household needs a head. Choose a new Household Head first, then you can remove this person."
             ok="Choose New Head" cancel="Keep Head"
             onOk={() => closeBlocked(() => setHeadPick(true))} onCancel={() => closeBlocked()} />
@@ -731,20 +732,20 @@ export default function HouseholdCreate() {
         )}
 
         {removing && (
-          <Dialog kind="discard" out={rmOut} title="Remove Member?"
+          <ConfirmSheet kind="discard" out={rmOut} title="Remove Member?"
             text={<><b>{removing.patient.name}</b> will be removed from this household.</>}
             ok="Yes, Remove" okTone="danger-solid" cancel="Keep Member"
             onOk={removeMember} onCancel={() => closeRm()} />
         )}
 
         {dlg && (
-          <Dialog kind="discard" out={dlgOut} title="Leave Without Saving?" text="Your changes will be lost if you leave this page."
+          <ConfirmSheet kind="discard" out={dlgOut} title="Leave Without Saving?" text="Your changes will be lost if you leave this page."
             ok="Yes, Leave" okTone="danger-solid" cancel="No, Stay"
             onOk={() => closeDlg(leave)} onCancel={() => closeDlg()} />
         )}
 
         {submitDlg && (
-          <Dialog key={submitDlg} kind={submitDlg} out={submitOut}
+          <ConfirmSheet key={submitDlg} kind={submitDlg} out={submitOut}
             busy={submitDlg === 'confirm' && saving} busyLabel="Creating…"
             closeOnScrim={submitDlg === 'confirm' && !saving}
             {...SUBMIT_DLG[submitDlg]}

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { usePpg } from '@/features/chw/_shared/components/vitals/ppg'
 import SOLAR from '@/shared/assets/solarIcons'
-import { Dialog } from '../../pages/AddPatient'
+import ConfirmSheet from '@/shared/mobile/v2/ConfirmSheet/ConfirmSheet'
 import { TemperatureIcon } from '@solar-icons/react/linear/temperature'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { HandHelpingIcon } from '@hugeicons/core-free-icons'
@@ -149,7 +149,7 @@ export default function VitalsIntake({ onDone }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [stopPrompt, closeStopPrompt])
   const stopDialog = stopPrompt && (
-    <Dialog
+    <ConfirmSheet
       kind="discard"
       title="Stop measuring vitals?"
       text="This will end the current scan. You can start again when you’re ready."
