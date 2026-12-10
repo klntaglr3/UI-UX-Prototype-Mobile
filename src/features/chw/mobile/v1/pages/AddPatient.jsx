@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { versionPath } from '@/registry'
 import SolarIcon from '@/shared/ui/Icon/Icon'
+import Field from '@/shared/mobile/v1/Field/Field'
 import ConfirmSheet from '@/shared/mobile/v1/ConfirmSheet/ConfirmSheet'
 import CheckGrid from '@/shared/mobile/v1/CheckGrid/CheckGrid'
 import useSheetDrag from '../components/useSheetDrag'
@@ -88,21 +89,6 @@ const toPatient = (v) => {
 
 /* ==================== SMALL PIECES ==================== */
 const Icon = (props) => <SolarIcon focusable={false} {...props} />
-
-function Field({ name, label, required, tag = 'Optional', error, hint, className = '', children }) {
-  return (
-    <div className={`ap-field ${className}`}>
-      <label className="ap-label" htmlFor={`ap-${name}`}>
-        {label}
-        {required ? <span className="ap-req" aria-hidden="true">*</span> : <span className="ap-opt">{tag}</span>}
-      </label>
-      {children}
-      <div className="ap-msg" id={`ap-${name}-msg`} aria-live="polite">
-        {error ? <span className="ap-msg__err">{error}</span> : hint ? <span className="ap-msg__hint">{hint}</span> : null}
-      </div>
-    </div>
-  )
-}
 
 function Select({ name, label, value, options, muted, onOpen }) {
   return (
