@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { features } from '@/features/registry'
+import { Suspense } from 'react'
+import { features } from '@/registry'
 import AssistiveTouch from '@/shared/AssistiveTouch/AssistiveTouch'
 import '@/shared/AssistiveTouch/AssistiveTouch.css'
 
@@ -14,7 +15,17 @@ export default function App() {
           {features.flatMap((feature) =>
             feature.versions.map((version) => {
               const Screen = version.component
-              return <Route key={version.path} path={`${version.path}/*`} element={<Screen />} />
+              return (
+                <Route
+                  key={version.path}
+                  path={`${version.path}/*`}
+                  element={
+                    <Suspense fallback={null}>
+                      <Screen />
+                    </Suspense>
+                  }
+                />
+              )
             }),
           )}
           <Route path="*" element={<Navigate to="/" replace />} />
