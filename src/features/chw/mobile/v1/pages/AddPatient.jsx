@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from 'react-router-dom'
 import { versionPath } from '@/registry'
 import SolarIcon from '@/shared/ui/Icon/Icon'
 import Field from '@/shared/mobile/v1/Field/Field'
+import FieldSelect from '@/shared/mobile/v1/FieldSelect/FieldSelect'
 import ConfirmSheet from '@/shared/mobile/v1/ConfirmSheet/ConfirmSheet'
 import CheckGrid from '@/shared/mobile/v1/CheckGrid/CheckGrid'
 import useSheetDrag from '../components/useSheetDrag'
@@ -89,22 +90,6 @@ const toPatient = (v) => {
 
 /* ==================== SMALL PIECES ==================== */
 const Icon = (props) => <SolarIcon focusable={false} {...props} />
-
-function Select({ name, label, value, options, muted, onOpen }) {
-  return (
-    <button
-      type="button"
-      id={`ap-${name}`}
-      className={`ap-input ap-select${muted ? ' is-placeholder' : ''}`}
-      aria-haspopup="dialog"
-      aria-describedby={`ap-${name}-msg`}
-      onClick={(e) => onOpen({ name, label, options }, e.currentTarget)}
-    >
-      <span>{value || 'None'}</span>
-      <Icon name="down" size={20} />
-    </button>
-  )
-}
 
 /* ==================== SCREEN ==================== */
 export default function AddPatient() {
@@ -211,7 +196,7 @@ export default function AddPatient() {
   const openPicker = (cfg, el) => { pickerDrag.reset(); trigger.current = el; setPicker(cfg) }
   const choose = (o) => { setV((s) => ({ ...s, [picker.name]: o })); closePicker() }
   const sel = (name, label) => (
-    <Select name={name} label={label} value={v[name]} options={OPTIONS[name]} muted={muted(name)} onOpen={openPicker} />
+    <FieldSelect name={name} label={label} value={v[name]} options={OPTIONS[name]} muted={muted(name)} onOpen={openPicker} />
   )
 
   return (
