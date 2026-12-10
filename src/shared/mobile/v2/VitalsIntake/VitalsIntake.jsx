@@ -6,7 +6,7 @@ import { TemperatureIcon } from '@solar-icons/react/linear/temperature'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { HandHelpingIcon } from '@hugeicons/core-free-icons'
 import { History2Icon } from '@solar-icons/react/linear/history-2'
-import './vitals.css'
+import './VitalsIntake.css'
 
 const HandScene = lazy(() => import('@/features/chw/_shared/components/vitals/HandScene'))
 const GentleIcon = (props) => <HugeiconsIcon icon={HandHelpingIcon} {...props} />
