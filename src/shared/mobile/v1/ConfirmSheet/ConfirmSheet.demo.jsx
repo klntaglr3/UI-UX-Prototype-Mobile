@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import ConfirmSheet from './ConfirmSheet'
 
 export const metadata = {
@@ -21,15 +22,20 @@ export const metadata = {
 }
 
 export default function ConfirmSheetDemo() {
+  const [open, setOpen] = useState(true)
   return (
-    <ConfirmSheet
-      kind="confirm"
-      title="Save changes?"
-      text="Are you sure you want to continue?"
-      ok="Continue"
-      cancel="Cancel"
-      onOk={() => {}}
-      onCancel={() => {}}
-    />
+    <div className="chw-v1">
+      {open ? (
+        <ConfirmSheet
+          kind="confirm"
+          title="Save changes?"
+          text="Are you sure you want to continue?"
+          ok="Continue"
+          cancel="Cancel"
+          onOk={() => setOpen(false)}
+          onCancel={() => setOpen(false)}
+        />
+      ) : <button type="button" className="ap-btn ap-btn--primary" onClick={() => setOpen(true)}>Open confirmation</button>}
+    </div>
   )
 }

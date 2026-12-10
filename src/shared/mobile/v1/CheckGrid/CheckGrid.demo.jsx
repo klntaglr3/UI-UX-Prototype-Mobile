@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import CheckGrid from './CheckGrid'
 
 export const metadata = {
@@ -17,12 +18,13 @@ export const metadata = {
 }
 
 export default function CheckGridDemo() {
+  const [value, setValue] = useState(['Option two'])
   return (
     <div className="chw-v1">
       <CheckGrid
         options={['Option one', 'Option two', 'Option three']}
-        value={['Option two']}
-        onChange={() => {}}
+        value={value}
+        onChange={setValue}
         selectAll
         label="Example choices"
       />

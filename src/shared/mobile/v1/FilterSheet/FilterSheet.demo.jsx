@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import FilterSheet from './FilterSheet'
 
 export const metadata = {
@@ -18,17 +19,26 @@ export const metadata = {
 }
 
 export default function FilterSheetDemo() {
+  const [open, setOpen] = useState(true)
+  const [filter, setFilter] = useState('Active')
   return (
     <div className="chw-v1">
-      <FilterSheet
-        view="patients"
-        stage="All"
-        filter="Active"
-        stageOptions={['All', 'In Progress', 'Completed']}
-        statusOptions={['Active', 'Inactive']}
-        onSelect={() => {}}
-        onClose={() => {}}
-      />
+      {open ? (
+        <FilterSheet
+          view="patients"
+          stage="All"
+          filter={filter}
+          stageOptions={['All', 'In Progress', 'Completed']}
+          statusOptions={['Active', 'Inactive']}
+          onSelect={(next) => { setFilter(next); setOpen(false) }}
+          onClose={() => setOpen(false)}
+        />
+      ) : (
+        <div>
+          <p role="status">Selected filter: {filter}</p>
+          <button type="button" className="ap-btn ap-btn--primary" onClick={() => setOpen(true)}>Open filters</button>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import VitalsIntake from './VitalsIntake'
 
 export const metadata = {
@@ -12,5 +13,11 @@ export const metadata = {
 }
 
 export default function VitalsIntakeDemo() {
-  return <VitalsIntake onDone={() => {}} />
+  const [result, setResult] = useState('')
+  return (
+    <div className="chw-v1">
+      <VitalsIntake onDone={() => setResult('Measurement flow completed.')} />
+      {result && <p role="status">{result}</p>}
+    </div>
+  )
 }

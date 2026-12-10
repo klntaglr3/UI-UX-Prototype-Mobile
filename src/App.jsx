@@ -5,6 +5,7 @@ import AssistiveTouch from '@/shared/AssistiveTouch/AssistiveTouch'
 import '@/shared/AssistiveTouch/AssistiveTouch.css'
 
 import Home from '@/pages/Home'
+import Components from '@/pages/Components'
 
 export default function App() {
   return (
@@ -12,6 +13,7 @@ export default function App() {
       <>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/components" element={<Components />} />
           {features.flatMap((feature) =>
             feature.versions.map((version) => {
               const Screen = version.component

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import FilterSheet from './FilterSheet'
 
 const groups = [
@@ -24,13 +25,24 @@ export const metadata = {
 }
 
 export default function FilterSheetDemo() {
+  const [open, setOpen] = useState(true)
+  const [applied, setApplied] = useState(value)
   return (
-    <FilterSheet
-      groups={groups}
-      value={value}
-      countFor={() => 12}
-      onApply={() => {}}
-      onClose={() => {}}
-    />
+    <div className="chw-v2-root">
+      {open ? (
+        <FilterSheet
+          groups={groups}
+          value={applied}
+          countFor={(draft) => Math.max(1, 12 - Object.values(draft).flat().length * 2)}
+          onApply={(next) => { setApplied(next); setOpen(false) }}
+          onClose={() => setOpen(false)}
+        />
+      ) : (
+        <div>
+          <p role="status">Filters applied.</p>
+          <button type="button" className="ap-btn ap-btn--primary" onClick={() => setOpen(true)}>Open filters</button>
+        </div>
+      )}
+    </div>
   )
 }

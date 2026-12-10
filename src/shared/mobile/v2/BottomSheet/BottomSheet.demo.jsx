@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import BottomSheet from './BottomSheet'
 
 export const metadata = {
@@ -15,5 +16,12 @@ export const metadata = {
 }
 
 export default function BottomSheetDemo() {
-  return <div className="chw-v2-root"><BottomSheet title="Example sheet" onClose={() => {}}>Sheet content</BottomSheet></div>
+  const [open, setOpen] = useState(true)
+  return (
+    <div className="chw-v2-root">
+      {open
+        ? <BottomSheet title="Example sheet" onClose={() => setOpen(false)}>Sheet content</BottomSheet>
+        : <button type="button" className="ap-btn ap-btn--primary" onClick={() => setOpen(true)}>Open sheet</button>}
+    </div>
+  )
 }

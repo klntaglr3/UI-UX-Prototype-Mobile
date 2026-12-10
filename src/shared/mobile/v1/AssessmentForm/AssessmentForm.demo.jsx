@@ -25,12 +25,16 @@ export const metadata = {
 
 export default function AssessmentFormDemo() {
   const [values, setValues] = useState(initialValues)
+  const [notice, setNotice] = useState('')
   return (
-    <AssessmentForm
-      values={values}
-      onChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
-      onBack={() => {}}
-      onProceed={() => {}}
-    />
+    <div className="chw-v1">
+      <AssessmentForm
+        values={values}
+        onChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
+        onBack={() => setNotice('Back action selected.')}
+        onProceed={() => setNotice('Assessment is ready to continue.')}
+      />
+      {notice && <p role="status">{notice}</p>}
+    </div>
   )
 }

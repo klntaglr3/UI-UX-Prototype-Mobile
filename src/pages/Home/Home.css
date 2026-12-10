@@ -57,6 +57,26 @@
   animation: hub-rise .7s .08s var(--ease) both;
 }
 
+.hub-library-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  margin: -12px 0 20px;
+  padding: 0 12px;
+  border: 1px solid var(--cyan-200);
+  border-radius: 8px;
+  background: var(--cyan-50);
+  color: var(--cyan-700);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.hub-library-link:hover { border-color: var(--cyan-400); background: var(--white); }
+.hub-library-link:focus-visible { outline: 2px solid var(--cyan-700); outline-offset: 2px; }
+
 /* ---------- Toolbar ---------- */
 .hub-toolbar {
   position: relative;
@@ -822,6 +842,8 @@
     font-size: 14px;
     white-space: normal;
   }
+
+  .hub-library-link { margin-top: -8px; margin-bottom: 18px; }
 
   /* Toolbar: mas malalaking tap targets */
   .hub-toolbar { gap: 12px; margin-bottom: 16px; }

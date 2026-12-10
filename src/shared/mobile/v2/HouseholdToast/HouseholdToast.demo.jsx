@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import HouseholdToast from './HouseholdToast'
 
 export const metadata = {
@@ -14,5 +15,12 @@ export const metadata = {
 }
 
 export default function HouseholdToastDemo() {
-  return <div className="chw-v2-root"><HouseholdToast message="Household saved." lifted onDismiss={() => {}} /></div>
+  const [visible, setVisible] = useState(true)
+  return (
+    <div className="chw-v2-root">
+      {visible
+        ? <HouseholdToast message="Household saved." lifted onDismiss={() => setVisible(false)} />
+        : <button type="button" className="ap-btn ap-btn--primary" onClick={() => setVisible(true)}>Show toast</button>}
+    </div>
+  )
 }

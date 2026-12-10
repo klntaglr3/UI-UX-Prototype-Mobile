@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import DetailToast from './DetailToast'
 
 export const metadata = {
@@ -13,5 +14,12 @@ export const metadata = {
 }
 
 export default function DetailToastDemo() {
-  return <div className="chw-v1"><DetailToast message="Changes saved." onDismiss={() => {}} /></div>
+  const [visible, setVisible] = useState(true)
+  return (
+    <div className="chw-v1">
+      {visible
+        ? <DetailToast message="Changes saved." onDismiss={() => setVisible(false)} />
+        : <button type="button" className="ap-btn ap-btn--primary" onClick={() => setVisible(true)}>Show toast</button>}
+    </div>
+  )
 }
