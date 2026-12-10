@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FiArrowUpRight, FiCheck, FiChevronDown, FiGrid, FiSearch, FiX } from 'react-icons/fi'
+import { FiCheck, FiChevronDown, FiSearch, FiX } from 'react-icons/fi'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
 import { WindowFrameIcon } from '@solar-icons/react/linear/window-frame'
@@ -296,12 +296,6 @@ function PreviewHub() {
         <p className="hub-intro">
           Work-in-progress prototypes from the Velocity team.
         </p>
-        <Link className="hub-library-link" to="/components">
-          <FiGrid aria-hidden="true" size={16} />
-          Explore component library
-          <FiArrowUpRight aria-hidden="true" size={15} />
-        </Link>
-
         <div className="hub-toolbar">
           <div className="hub-searchrow">
           <label className="hub-search">
