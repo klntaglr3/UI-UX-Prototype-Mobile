@@ -1,5 +1,5 @@
 import useSheetDrag from '@/shared/hooks/useSheetDrag'
-import { CheckMark } from '@/features/chw/mobile/v1/pages/AddPatient'
+import CheckMark from '@/shared/mobile/v1/CheckMark/CheckMark'
 import '@/features/chw/mobile/v1/pages/AddPatient.css'
 
 export default function FilterSheet({ view, stage, filter, stageOptions, statusOptions, onSelect, onClose }) {

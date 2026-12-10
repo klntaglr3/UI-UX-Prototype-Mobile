@@ -5,6 +5,7 @@ import SolarIcon from '@/shared/ui/Icon/Icon'
 import Field from '@/shared/mobile/v1/Field/Field'
 import FieldSelect from '@/shared/mobile/v1/FieldSelect/FieldSelect'
 import FormSection from '@/shared/mobile/v1/FormSection/FormSection'
+import CheckMark from '@/shared/mobile/v1/CheckMark/CheckMark'
 import ConfirmSheet from '@/shared/mobile/v1/ConfirmSheet/ConfirmSheet'
 import CheckGrid from '@/shared/mobile/v1/CheckGrid/CheckGrid'
 import useSheetDrag from '../components/useSheetDrag'
@@ -395,13 +396,5 @@ export default function AddPatient() {
         )}
       </section>
     </div>
-  )
-}
-
-export function CheckMark({ small }) {
-  return (
-    <svg className={`ap-checkmark${small ? ' ap-checkmark--sm' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
   )
 }
