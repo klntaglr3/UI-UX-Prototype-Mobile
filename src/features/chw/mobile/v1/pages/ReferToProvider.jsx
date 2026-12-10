@@ -7,7 +7,7 @@ import { CheckMark, Dialog } from './AddPatient'
 import { mockProviders } from '@/features/chw/_shared/mockData/providers'
 import ProviderSearch from '@/features/chw/_shared/components/ProviderSearch/ProviderSearch'
 import VitalsIntake from '@/shared/mobile/v1/VitalsIntake/VitalsIntake'
-import AssessmentForm from '../components/AssessmentForm'
+import AssessmentForm from '@/shared/mobile/v1/AssessmentForm/AssessmentForm'
 import './AddPatient.css'
 import './ReferToProvider.css'
 

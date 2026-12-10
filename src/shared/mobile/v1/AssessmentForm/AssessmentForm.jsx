@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckMark } from '../pages/AddPatient'
-import useSheetDrag from './useSheetDrag'
+import { CheckMark } from '@/features/chw/mobile/v1/pages/AddPatient'
+import useSheetDrag from '@/shared/hooks/useSheetDrag'
 const MAX = { history: 500, notes: 300, other: 60 }
 
 /* Sample lists lang. Palitan ng listahan ng clinical team. */
