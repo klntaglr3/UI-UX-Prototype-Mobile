@@ -5,13 +5,13 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
 import { WindowFrameIcon } from '@solar-icons/react/linear/window-frame'
 import { SquareBottomUpIcon } from '@solar-icons/react/linear/square-bottom-up'
-import VelocityBolt from './components/VelocityBolt'
+import VelocityBolt from '@/shared/VelocityBolt'
 import { features } from './features/registry'
 import { solutionLogo, solutionAlt } from './features/solutions'
-import AssistiveTouch from './components/AssistiveTouch'
+import AssistiveTouch from '@/shared/AssistiveTouch/AssistiveTouch'
 import './responsive.css'
 import './App.css'
-import './components/AssistiveTouch.css'
+import '@/shared/AssistiveTouch/AssistiveTouch.css'
 
 const PLATFORM_LABEL = { mobile: 'Mobile', desktop: 'Desktop', both: 'Mobile + Desktop' }
 const PLATFORM_FILTERS = [
