@@ -8,6 +8,7 @@ import FilterSheet from '@/shared/mobile/v2/FilterSheet/FilterSheet'
 import BottomNav from '@/shared/mobile/v2/BottomNav/BottomNav'
 import OrbLoader from '@/shared/mobile/OrbLoader/OrbLoader'
 import Toast from '@/shared/mobile/v2/Toast/Toast'
+import Avatar from '@/shared/mobile/v2/Avatar/Avatar'
 import { versionPath } from '@/registry'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -131,12 +132,6 @@ export function TagIcon({ label }) {
   if (label === 'Senior') return <FaPersonCane className="pl-tagicon" aria-hidden="true" />
   if (label === 'Pregnant') return <FaPersonPregnant className="pl-tagicon" aria-hidden="true" />
   return null
-}
-
-export function Avatar({ patient }) {
-  return patient.photo
-    ? <img className="pl-avatar" src={patient.photo} alt="" />
-    : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><i className="fi fi-rs-user" /></span>
 }
 
 function Row({ patient, index, compact, onOpen }) {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckMark } from './AddPatient'
-import { PATIENTS, Avatar, TagIcon, RowSkeleton } from './PatientList'
+import { PATIENTS, TagIcon, RowSkeleton } from './PatientList'
+import Avatar from '@/shared/mobile/v2/Avatar/Avatar'
 import { HomeGlyph, Icon, LockIcon, useSheetDrag, XIcon } from '../components/sheetKit'
 import './PatientList.css'
 import './AddPatient.css'
