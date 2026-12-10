@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from 'react-router-dom'
 import { versionPath } from '@/registry'
 import Field from '@/shared/mobile/v2/Field/Field'
 import FieldSelect from '@/shared/mobile/v2/FieldSelect/FieldSelect'
+import FormSection from '@/shared/mobile/v2/FormSection/FormSection'
 import ConfirmSheet from '@/shared/mobile/v2/ConfirmSheet/ConfirmSheet'
 import { useSheetDrag } from '../components/sheetKit'
 import './AddPatient.css'
@@ -222,7 +223,7 @@ export default function AddPatient() {
             )}
 
             {/* ===== Personal ===== */}
-            <Card s={SECTIONS[0]} i={0} reg={reg}>
+            <FormSection section={SECTIONS[0]} index={0} register={reg}>
               <Field name="referral" label="Referral source">
                 {sel('referral', 'Referral source')}
               </Field>
@@ -282,10 +283,10 @@ export default function AddPatient() {
               <Field name="pronouns" label="Pronouns">
                 {sel('pronouns', 'Pronouns')}
               </Field>
-            </Card>
+            </FormSection>
 
             {/* ===== Contact ===== */}
-            <Card s={SECTIONS[1]} i={1} reg={reg}>
+            <FormSection section={SECTIONS[1]} index={1} register={reg}>
               <Field name="phone" label="Home number" error={show('phone')}>
                 <input type="tel" inputMode="tel" className={ic('phone')} autoComplete="tel" placeholder="e.g. 0917 123 4567" {...bind('phone')} />
               </Field>
@@ -298,10 +299,10 @@ export default function AddPatient() {
               <Field name="type" label="Type">
                 {sel('type', 'Type')}
               </Field>
-            </Card>
+            </FormSection>
 
             {/* ===== Address ===== */}
-            <Card s={SECTIONS[2]} i={2} reg={reg}>
+            <FormSection section={SECTIONS[2]} index={2} register={reg}>
               <Field name="address" label="Address">
                 <input className="ap-input" autoComplete="street-address" placeholder="House no., street, subdivision" {...bind('address')} />
               </Field>
@@ -317,10 +318,10 @@ export default function AddPatient() {
               <Field name="zip" label="Zip code" error={show('zip')} hint="4-digit postal code">
                 <input inputMode="numeric" className={ic('zip')} autoComplete="postal-code" placeholder="e.g. 1550" {...bind('zip')} />
               </Field>
-            </Card>
+            </FormSection>
 
             {/* ===== Body ===== */}
-            <Card s={SECTIONS[3]} i={3} reg={reg}>
+            <FormSection section={SECTIONS[3]} index={3} register={reg}>
               <div className="ap-row ap-row--stack">
                 <Field name="height" label="Height (cm)" error={show('height')}>
                   <span className="ap-unit">
@@ -348,7 +349,7 @@ export default function AddPatient() {
                   ))}
                 </div>
               </fieldset>
-            </Card>
+            </FormSection>
           </div>
 
           <footer className="ap-actions">
@@ -395,20 +396,6 @@ export default function AddPatient() {
         )}
       </section>
     </div>
-  )
-}
-
-function Card({ s, i, reg, children }) {
-  return (
-    <section className="ap-card" ref={reg(s.id)} aria-labelledby={`ap-h-${s.id}`} style={{ '--i': i }}>
-      <header className="ap-card__head">
-        <div>
-          <h2 id={`ap-h-${s.id}`}>{s.title}</h2>
-          <p>{s.desc}</p>
-        </div>
-      </header>
-      <div className="ap-fields">{children}</div>
-    </section>
   )
 }
 
