@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import '@/features/chw/mobile/v1/pages/AddPatient.css'
 
 export default function MultiSelect({
   id, options, value, onChange, placeholder = 'Search...',
