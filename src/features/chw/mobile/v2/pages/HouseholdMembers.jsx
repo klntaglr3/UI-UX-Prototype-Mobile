@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import CheckMark from '@/shared/mobile/v2/CheckMark/CheckMark'
-import { PATIENTS, TagIcon, RowSkeleton } from './PatientList'
+import { PATIENTS, TagIcon } from './PatientList'
 import Avatar from '@/shared/mobile/v2/Avatar/Avatar'
+import ListRowSkeleton from '@/shared/mobile/v2/ListRowSkeleton/ListRowSkeleton'
 import { HomeGlyph, Icon, LockIcon, useSheetDrag, XIcon } from '../components/sheetKit'
 import './PatientList.css'
 import './AddPatient.css'
@@ -215,7 +216,7 @@ function PickSheet({ role, current, taken, swap, drag, onPick, onClose }) {
 
       <div className="mem-scroll" ref={list}>
         {loading ? (
-          <ul className="pl-list mem-list" aria-busy="true" aria-label="Loading patients">{[0, 1, 2, 3].map((i) => <RowSkeleton key={i} />)}</ul>
+          <ul className="pl-list mem-list" aria-busy="true" aria-label="Loading patients">{[0, 1, 2, 3].map((i) => <ListRowSkeleton key={i} />)}</ul>
         ) : matches.length ? (
           <>
             <ul className="pl-list mem-list" role="radiogroup" aria-label="Patients">
@@ -236,7 +237,7 @@ function PickSheet({ role, current, taken, swap, drag, onPick, onClose }) {
               })}
             </ul>
             {left > 0 && (
-              <ul className="pl-list mem-list" ref={sentinel} aria-busy="true" aria-label="Loading more"><RowSkeleton /><RowSkeleton /></ul>
+              <ul className="pl-list mem-list" ref={sentinel} aria-busy="true" aria-label="Loading more"><ListRowSkeleton /><ListRowSkeleton /></ul>
             )}
           </>
         ) : (

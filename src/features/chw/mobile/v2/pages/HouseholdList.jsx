@@ -6,6 +6,7 @@ import OrbLoader from '@/shared/mobile/OrbLoader/OrbLoader'
 import Toast from '@/shared/mobile/v2/Toast/Toast'
 import { versionPath } from '@/registry'
 import CheckMark from '@/shared/mobile/v2/CheckMark/CheckMark'
+import ListRowSkeleton from '@/shared/mobile/v2/ListRowSkeleton/ListRowSkeleton'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { LayoutListIcon, FilterHorizontalIcon } from '@hugeicons/core-free-icons'
@@ -65,19 +66,6 @@ function Row({ h, index, compact, onOpen }) {
           <span className="hl-addr"><Icon name="pin" size={16} />{h.place}</span>
         )}
       </button>
-    </li>
-  )
-}
-
-function RowSkeleton() {
-  return (
-    <li className="pl-skel" aria-hidden="true">
-      <i className="sk pl-skel__avatar" />
-      <div className="pl-skel__lines">
-        <i className="sk" style={{ width: '100%', height: 20 }} />
-        <div className="pl-skel__pills"><i className="sk" style={{ width: 54, height: 14 }} /><i className="sk" style={{ width: 54, height: 14 }} /></div>
-        <i className="sk" style={{ width: 96, height: 14 }} />
-      </div>
     </li>
   )
 }
@@ -235,7 +223,7 @@ export default function HouseholdList() {
 
             {loading ? (
               <>
-                <ul className="pl-list" aria-busy="true">{[0, 1, 2, 3, 4].map((i) => <RowSkeleton key={i} />)}</ul>
+                <ul className="pl-list" aria-busy="true">{[0, 1, 2, 3, 4].map((i) => <ListRowSkeleton key={i} />)}</ul>
               </>
             ) : results.length ? (
               <>
@@ -243,7 +231,7 @@ export default function HouseholdList() {
                   {shown.map((h, i) => <Row key={h.id} h={h} index={i} compact={view === 'compact'} onOpen={openHousehold} />)}
                 </ul>
                 {hasMore && (
-                  <ul className="pl-list" ref={sentinel} aria-busy="true" aria-label="Loading more"><RowSkeleton /><RowSkeleton /></ul>
+                  <ul className="pl-list" ref={sentinel} aria-busy="true" aria-label="Loading more"><ListRowSkeleton /><ListRowSkeleton /></ul>
                 )}
               </>
             ) : (
