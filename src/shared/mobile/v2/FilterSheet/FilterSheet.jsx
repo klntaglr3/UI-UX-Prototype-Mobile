@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckMark } from '../pages/AddPatient'
-import { useSheetDrag } from './sheetKit'
-import '../pages/AddPatient.css'
+import { CheckMark } from '@/features/chw/mobile/v2/pages/AddPatient'
+import useSheetDrag from '@/shared/hooks/useSheetDrag'
+import '@/features/chw/mobile/v2/pages/AddPatient.css'
 
 export default function FilterSheet({ groups, value, countFor, onApply, onClose }) {
   const [draft, setDraft] = useState(value)
