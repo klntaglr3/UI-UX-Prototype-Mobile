@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import Icon from '@/shared/ui/Icon/Icon'
-import BottomNav from '../components/BottomNav'
+import BottomNav from '@/shared/mobile/v2/BottomNav/BottomNav'
 import OrbLoader from '@/shared/mobile/OrbLoader/OrbLoader'
 import { versionPath } from '@/registry'
 import { CheckMark } from './AddPatient'

@@ -4,7 +4,7 @@ import { MagnifierIcon } from '@solar-icons/react/linear/magnifier'
 import { BellIcon } from '@solar-icons/react/linear/bell'
 import { RefreshIcon } from '@solar-icons/react/linear/refresh'
 import { versionPath } from '@/registry'
-import BottomNav from '../components/BottomNav'
+import BottomNav from '@/shared/mobile/v2/BottomNav/BottomNav'
 import './PatientList.css'
 import './Home.css'
 

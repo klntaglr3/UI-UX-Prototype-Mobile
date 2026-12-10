@@ -2,7 +2,7 @@ import { HouseIcon as HouseLinear } from '@solar-icons/react/linear/house'
 import { HouseIcon as HouseBold } from '@solar-icons/react/bold/house'
 import { HeartPulse2Icon as PulseLinear } from '@solar-icons/react/linear/heart-pulse-2'
 import { HeartPulse2Icon as PulseBold } from '@solar-icons/react/bold/heart-pulse-2'
-import '../pages/PatientList.css'
+import '@/features/chw/mobile/v2/pages/PatientList.css'
 import './BottomNav.css'
 
 const asset = (m) => Object.values(m)[0]
