@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from 'react-router-dom'
 import Icon from '@/shared/ui/Icon/Icon'
 import BottomNav from '@/shared/mobile/v2/BottomNav/BottomNav'
 import OrbLoader from '@/shared/mobile/OrbLoader/OrbLoader'
+import Toast from '@/shared/mobile/v2/Toast/Toast'
 import { versionPath } from '@/registry'
 import { CheckMark } from './AddPatient'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
@@ -288,7 +289,7 @@ export default function HouseholdList() {
             </div>
           )}
 <Outlet context={{ addHousehold }} />
-          {toast && <div className="pl-toast" role="status" key={toast.id}>{toast.message}</div>}
+          {toast && <Toast key={toast.id} message={toast.message} />}
         </div>
       </div>
     </div>
