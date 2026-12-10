@@ -4,6 +4,7 @@ import photo from '@/features/chw/_shared/assets/patient-photo.jpg'
 import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
 import Icon from '@/shared/ui/Icon/Icon'
 import BottomNav from '@/shared/mobile/v1/BottomNav/BottomNav'
+import Toast from '@/shared/mobile/v1/Toast/Toast'
 import { versionPath } from '@/registry'
 import { CheckMark } from './AddPatient'
 import useSheetDrag from '../components/useSheetDrag'
@@ -378,7 +379,7 @@ const refreshTimer = useRef(null)
 
       <Outlet context={{ addPatient }} />
 
-      {toast && <div className="pl-toast" role="status" key={toast.id}>{toast.message}</div>}
+      {toast && <Toast key={toast.id} message={toast.message} />}
     </div>
   )
 }

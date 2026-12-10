@@ -4,6 +4,7 @@ import SOLAR from '@/shared/assets/solarIcons'
 import { BellIcon } from '@solar-icons/react/linear/bell'
 import { RefreshIcon } from '@solar-icons/react/bold/refresh'
 import BottomNav from '@/shared/mobile/v1/BottomNav/BottomNav'
+import Toast from '@/shared/mobile/v1/Toast/Toast'
 import { versionPath } from '@/registry'
 import '@flaticon/flaticon-uicons/css/solid/rounded.css'
 import './PatientList.css'
@@ -113,7 +114,7 @@ export default function Home({ overlay }) {
       </main>
 
       <BottomNav active="Home" onPress={onNav} />
-      {toast && <div className="pl-toast" role="status" key={toast.id}>{toast.message}</div>}
+      {toast && <Toast key={toast.id} message={toast.message} />}
       {overlay}
     </div>
   )
