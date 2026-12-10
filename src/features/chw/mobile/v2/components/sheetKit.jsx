@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
 import SolarIcon from '@/shared/ui/Icon/Icon'
+export { default as useSheetDrag } from '@/shared/hooks/useSheetDrag'
 
 /* Small pieces shared by the Create Household screen and its sheets */
 export const Icon = (props) => <SolarIcon focusable={false} {...props} />
@@ -14,43 +14,3 @@ export const HomeGlyph = () => (
 export const LockIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
 )
-
-/* Drag a sheet down to close it (same behavior as the Patient Details sheets) */
-export function useSheetDrag(onDismiss) {
-  const drag = useRef(null)
-  const [dragging, setDragging] = useState(false)
-  const [offset, setOffset] = useState(0)
-
-  const onPointerDown = (e) => {
-    if (e.target.closest('button')) return
-    drag.current = { startY: e.clientY, lastY: 0, lastT: performance.now(), v: 0 }
-    setDragging(true)
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
-  const onPointerMove = (e) => {
-    const d = drag.current
-    if (!d) return
-    const dy = Math.max(0, e.clientY - d.startY)
-    const now = performance.now()
-    d.v = (dy - d.lastY) / Math.max(1, now - d.lastT) // px/ms
-    d.lastY = dy
-    d.lastT = now
-    setOffset(dy)
-  }
-  const onPointerUp = () => {
-    const d = drag.current
-    if (!d) return
-    drag.current = null
-    setDragging(false)
-    if (d.lastY > 120 || d.v > 0.6) onDismiss()
-    else setOffset(0)
-  }
-
-  return {
-    handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp },
-    reset: () => { drag.current = null; setDragging(false); setOffset(0) },
-    cls: dragging ? ' is-dragging' : '',
-    sheetStyle: offset ? { transform: `translateY(${offset}px)` } : undefined,
-    scrimStyle: offset ? { opacity: Math.max(0, 1 - offset / 360) } : undefined,
-  }
-}
