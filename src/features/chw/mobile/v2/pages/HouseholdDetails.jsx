@@ -12,6 +12,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { CameraAdd01Icon, LayoutListIcon } from '@hugeicons/core-free-icons'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
 import useScrollBar from '@/shared/mobile/v2/hooks/useScrollBar'
+import DetailToast from '@/shared/mobile/v2/DetailToast/DetailToast'
 import { XIcon } from '../components/sheetKit'
 const hhProfile = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
 const Icon = ({ size = 20, ...props }) => <SolarIcon size={size} {...props} />
@@ -409,14 +410,7 @@ export default function HouseholdDetails() {
     : <PenNewSquareIcon size={26} aria-hidden="true" />}
 </button>
 
-        {toast && (
-          <div className="pd-toast" role="status" key={toast.id}>
-            <span className="pd-toast__icon"><Icon name="check" size={26} /></span>
-            <span className="pd-toast__text">{toast.message}</span>
-            <button className="pd-toast__close" aria-label="Dismiss" onClick={() => setToast(null)}><XIcon /></button>
-            <span className="pd-toast__bar" />
-          </div>
-        )}
+        {toast && <DetailToast key={toast.id} message={toast.message} onDismiss={() => setToast(null)} />}
       </div>
     </div>
   )

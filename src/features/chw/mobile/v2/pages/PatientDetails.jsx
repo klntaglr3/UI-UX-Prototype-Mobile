@@ -5,6 +5,7 @@ import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
 import SolarIcon from '@/shared/ui/Icon/Icon'
 import { versionPath } from '@/registry'
 import BottomSheet from '@/shared/mobile/v2/BottomSheet/BottomSheet'
+import DetailToast from '@/shared/mobile/v2/DetailToast/DetailToast'
 import './PatientDetails.css'
 import './AddPatient.css'
 import useScrollBar from '@/shared/mobile/v2/hooks/useScrollBar'
@@ -452,14 +453,7 @@ const { bar, stuck, onScroll } = useScrollBar()
         )}
       </main>
 
-      {toast && (
-        <div className="pd-toast" role="status" key={toast.id}>
-          <span className="pd-toast__icon"><Icon name="check" size={26} /></span>
-          <span className="pd-toast__text">{toast.message}</span>
-          <button className="pd-toast__close" aria-label="Dismiss" onClick={() => setToast(null)}><XIcon /></button>
-          <span className="pd-toast__bar" />
-        </div>
-      )}
+      {toast && <DetailToast key={toast.id} message={toast.message} onDismiss={() => setToast(null)} />}
 
       {sheet === 'records' && <RecordsSheet selected={tab} onConfirm={confirmRecords} onClose={close} />}
       </div>
