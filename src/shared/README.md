@@ -6,6 +6,7 @@ Reusable UI lives here when it is intended for use beyond one page. Keep platfor
 
 - `ui/` contains primitives shared across platforms and versions.
 - `hooks/` contains behavior shared across platforms and versions.
+- `mobile/` contains components shared across mobile versions when their implementations match exactly.
 - `mobile/v1/` and `mobile/v2/` contain mobile components reusable within that design version.
 - Version-specific mobile hooks live under the corresponding version folder's `hooks/`.
 - `desktop/v1/` and `desktop/v2/` are reserved for desktop components in those design versions.

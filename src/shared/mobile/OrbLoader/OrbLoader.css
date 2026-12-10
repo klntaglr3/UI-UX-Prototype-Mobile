@@ -1,0 +1,12 @@
+.vx-orb-loader { position: relative; display: block; flex: none; }
+.vx-orb-loader img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.vx-orb-loader__gray { filter: grayscale(1); opacity: .35; }
+.vx-orb-loader__color { clip-path: inset(100% 0 0 0); transition: clip-path .25s ease; }
+.vx-orb-loader.is-hold .vx-orb-loader__color { clip-path: inset(0 0 0 0); transition: clip-path .9s linear; }
+.vx-orb-loader.is-loading .vx-orb-loader__color { animation: vx-orb-fill 1.2s ease-in-out infinite; }
+
+@keyframes vx-orb-fill {
+  0% { clip-path: inset(100% 0 0 0); opacity: 1; }
+  70%, 85% { clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}

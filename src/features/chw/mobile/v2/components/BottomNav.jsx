@@ -6,7 +6,7 @@ import '../pages/PatientList.css'
 import './BottomNav.css'
 
 const asset = (m) => Object.values(m)[0]
-const orb = asset(import.meta.glob('@/features/chw/_shared/assets/orb.svg', { eager: true, query: '?url', import: 'default' }))
+const orb = asset(import.meta.glob('@/shared/assets/orb.svg', { eager: true, query: '?url', import: 'default' }))
 const brand = asset(import.meta.glob('@/features/chw/_shared/assets/CI.svg', { eager: true, query: '?url', import: 'default' }))
 const patient = asset(import.meta.glob('@/features/chw/mobile/v2/assets/patient.svg', { eager: true, query: '?url', import: 'default' }))
 const patientActive = asset(import.meta.glob('@/features/chw/mobile/v2/assets/patient1.svg', { eager: true, query: '?url', import: 'default' }))
