@@ -4,6 +4,7 @@ import { versionPath } from '@/registry'
 import Field from '@/shared/mobile/v2/Field/Field'
 import FieldSelect from '@/shared/mobile/v2/FieldSelect/FieldSelect'
 import FormSection from '@/shared/mobile/v2/FormSection/FormSection'
+import CheckMark from '@/shared/mobile/v2/CheckMark/CheckMark'
 import ConfirmSheet from '@/shared/mobile/v2/ConfirmSheet/ConfirmSheet'
 import { useSheetDrag } from '../components/sheetKit'
 import './AddPatient.css'
@@ -396,13 +397,5 @@ export default function AddPatient() {
         )}
       </section>
     </div>
-  )
-}
-
-export function CheckMark({ small }) {
-  return (
-    <svg className={`ap-checkmark${small ? ' ap-checkmark--sm' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
   )
 }

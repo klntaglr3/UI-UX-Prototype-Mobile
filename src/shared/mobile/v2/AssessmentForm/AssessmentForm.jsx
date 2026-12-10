@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckMark } from '@/features/chw/mobile/v2/pages/AddPatient'
+import CheckMark from '@/shared/mobile/v2/CheckMark/CheckMark'
 import useSheetDrag from '@/shared/hooks/useSheetDrag'
 
 const MAX = { history: 500, notes: 300, other: 60 }
