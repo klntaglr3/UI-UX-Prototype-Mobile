@@ -4,8 +4,8 @@ import { MagnifierIcon } from '@solar-icons/react/linear/magnifier'
 import { BellIcon } from '@solar-icons/react/linear/bell'
 import { RefreshIcon } from '@solar-icons/react/linear/refresh'
 import { versionPath } from '@/registry'
-import BottomNav from '@/shared/mobile/v2/BottomNav/BottomNav'
-import './PatientList.css'
+import BottomNav from '@/features/chw/mobile/v2/components/BottomNav/BottomNav'
+import '@/features/chw/mobile/v2/pages/CHW/PatientList.css'
 import './Home.css'
 
 const asset = (m) => Object.values(m)[0]
@@ -25,7 +25,7 @@ const CARDS = [
   { key: 'Analytics', title: 'Business Analytics', text: 'for Community Intelligence', img: ASSET.ciba },
 ]
 
-const ROUTES = { Patients: '/patients', Households: '/households', Home: '/home' }
+const ROUTES = { Patients: '/patients', Households: '/households', Surveys: '/surveys', Home: '/home' }
 
 const SEARCH_HINTS = [
   'a patient’s name',

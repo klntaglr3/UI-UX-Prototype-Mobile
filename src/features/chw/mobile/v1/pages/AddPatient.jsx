@@ -1,20 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { versionPath } from '@/registry'
-import SolarIcon from '@/shared/ui/Icon/Icon'
-import Field from '@/shared/mobile/v1/Field/Field'
-import FieldSelect from '@/shared/mobile/v1/FieldSelect/FieldSelect'
-import FormSection from '@/shared/mobile/v1/FormSection/FormSection'
-import CheckMark from '@/shared/mobile/v1/CheckMark/CheckMark'
-import ConfirmSheet from '@/shared/mobile/v1/ConfirmSheet/ConfirmSheet'
-import CheckGrid from '@/shared/mobile/v1/CheckGrid/CheckGrid'
-import useSheetDrag from '../components/useSheetDrag'
+import SolarIcon from '@/features/chw/_shared/components/Icon/Icon'
+import confirmArt from '@/features/chw/_shared/assets/confirm.svg'
+import errorArt from '@/features/chw/_shared/assets/error.svg'
+import successArt from '@/features/chw/_shared/assets/success.svg'
+import useSheetDrag from '../useSheetDrag'
 import './AddPatient.css'
 
 const DLG = {
   confirm: { title: 'Save Patient?', text: 'Are you sure you want to add this patient? Patient information will be added to the list.', ok: 'Yes, Save patient', cancel: 'Cancel' },
   discard: { title: 'Leave Without Saving?', text: 'Your changes will be lost if you leave this page.', ok: 'Yes, Leave', okTone: 'danger-solid', cancel: 'No, Stay' },
-  success: { title: 'Patient Added!', text: 'Patient details are saved. Continue to measure vitals or view the new patient’s details.', ok: 'Measure Vitals', cancel: 'Go to Patient Details' },
+  success: { title: 'Patient Added!', text: 'Patient details are saved. Continue to enter vitals or view the new patient’s details.', ok: 'Enter Vitals', cancel: 'Go to Patient Details' },
 }
 
 /* ==================== OPTIONS (placeholder lists — palitan ng totoong listahan ninyo) ==================== */
@@ -92,6 +89,103 @@ const toPatient = (v) => {
 
 /* ==================== SMALL PIECES ==================== */
 const Icon = (props) => <SolarIcon focusable={false} {...props} />
+const ART = { confirm: confirmArt, discard: errorArt, success: successArt }
+
+function Field({ name, label, required, tag = 'Optional', error, hint, className = '', children }) {
+  return (
+    <div className={`ap-field ${className}`}>
+      <label className="ap-label" htmlFor={`ap-${name}`}>
+        {label}
+        {required ? <span className="ap-req" aria-hidden="true">*</span> : <span className="ap-opt">{tag}</span>}
+      </label>
+      {children}
+      <div className="ap-msg" id={`ap-${name}-msg`} aria-live="polite">
+        {error ? <span className="ap-msg__err">{error}</span> : hint ? <span className="ap-msg__hint">{hint}</span> : null}
+      </div>
+    </div>
+  )
+}
+
+function FieldSelect({ name, label, value, options, muted, onOpen }) {
+  return (
+    <button
+      type="button"
+      id={`ap-${name}`}
+      className={`ap-input ap-select${muted ? ' is-placeholder' : ''}`}
+      aria-haspopup="dialog"
+      aria-describedby={`ap-${name}-msg`}
+      onClick={(e) => onOpen({ name, label, options }, e.currentTarget)}
+    >
+      <span>{value || 'None'}</span>
+      <Icon name="down" size={20} />
+    </button>
+  )
+}
+
+function FormSection({ section, index, register, children }) {
+  return (
+    <section className="ap-card" ref={register(section.id)} aria-labelledby={`ap-h-${section.id}`} style={{ '--i': index }}>
+      <header className="ap-card__head">
+        <div>
+          <h2 id={`ap-h-${section.id}`}>{section.title}</h2>
+          <p>{section.desc}</p>
+        </div>
+      </header>
+      <div className="ap-fields">{children}</div>
+    </section>
+  )
+}
+
+function CheckMark({ small }) {
+  return (
+    <svg className={`ap-checkmark${small ? ' ap-checkmark--sm' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  )
+}
+
+function ConfirmSheet({ kind, title, text, ok, okTone = 'primary', cancel, busy, busyLabel = 'Saving…', out, okRef, onOk, onCancel, closeOnScrim = true }) {
+  const drag = useSheetDrag(onCancel)
+  return (
+    <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
+      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={closeOnScrim ? onCancel : undefined} />
+      <div className={`ap-sheet ap-sheet--dialog${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="ap-dlg-t" aria-describedby="ap-dlg-d">
+        <span className="ap-sheet__grab" aria-hidden="true" {...(!busy ? drag.handlers : {})} />
+        {ART[kind] && <img className="ap-dlg__art" src={ART[kind]} alt="" />}
+        <h2 id="ap-dlg-t">{title}</h2>
+        <p id="ap-dlg-d">{text}</p>
+        <button ref={okRef} type="button" className={`ap-btn ap-btn--${okTone}`} disabled={busy} aria-busy={busy} onClick={onOk}>
+          {busy ? <><i className="ap-spin" />{busyLabel}</> : ok}
+        </button>
+        {cancel && <button type="button" className="ap-btn ap-btn--ghost" disabled={busy} onClick={onCancel}>{cancel}</button>}
+      </div>
+    </div>
+  )
+}
+
+function CheckGrid({ options, value, onChange, selectAll = false, columns = 2, label }) {
+  const allOn = options.length > 0 && options.every((option) => value.includes(option))
+  const toggle = (option) => onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option])
+
+  return (
+    <div className="cg" role="group" aria-label={label} style={{ '--cols': columns }}>
+      {selectAll && (
+        <label className={`cg__opt cg__opt--all${allOn ? ' is-on' : ''}`}>
+          <input type="checkbox" checked={allOn} onChange={() => onChange(allOn ? [] : [...options])} />
+          <span className="cg__txt"><i className="fi fi-rs-list" aria-hidden="true" />Select all that applies</span>
+          <span className="cg__box" aria-hidden="true" />
+        </label>
+      )}
+      {options.map((option) => (
+        <label key={option} className={`cg__opt${value.includes(option) ? ' is-on' : ''}`}>
+          <input type="checkbox" checked={value.includes(option)} onChange={() => toggle(option)} />
+          <span className="cg__txt">{option}</span>
+          <span className="cg__box" aria-hidden="true" />
+        </label>
+      ))}
+    </div>
+  )
+}
 
 /* ==================== SCREEN ==================== */
 export default function AddPatient() {
@@ -123,11 +217,6 @@ export default function AddPatient() {
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   useEffect(() => { if (dlg) keep.current?.focus({ preventScroll: true }) }, [dlg])
   useEffect(() => { if (picker) pickRef.current?.focus({ preventScroll: true }) }, [picker])
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') (picker ? closePicker() : dlg ? (dlg !== 'success' && !saving && closeDlg()) : requestClose()) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
 
   /* ----- handlers ----- */
   const set = (e) => {
@@ -200,6 +289,12 @@ export default function AddPatient() {
   const sel = (name, label) => (
     <FieldSelect name={name} label={label} value={v[name]} options={OPTIONS[name]} muted={muted(name)} onOpen={openPicker} />
   )
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') (picker ? closePicker() : dlg ? (dlg !== 'success' && !saving && closeDlg()) : requestClose()) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   return (
     <div className={`ap-layer${leaving ? ' is-leaving' : ''}`}>

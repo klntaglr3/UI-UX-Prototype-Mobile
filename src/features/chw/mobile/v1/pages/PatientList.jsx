@@ -2,18 +2,38 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import photo from '@/features/chw/_shared/assets/patient-photo.jpg'
 import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
-import Icon from '@/shared/ui/Icon/Icon'
-import BottomNav from '@/shared/mobile/v1/BottomNav/BottomNav'
-import Toast from '@/shared/mobile/v1/Toast/Toast'
+import Icon from '@/features/chw/_shared/components/Icon/Icon'
+import BottomNav from '@/features/chw/mobile/v1/components/BottomNav/BottomNav'
 import { versionPath } from '@/registry'
-import FilterSheet from '@/shared/mobile/v1/FilterSheet/FilterSheet'
-import OrbLoader from '@/shared/mobile/OrbLoader/OrbLoader'
-import Avatar from '@/shared/mobile/v1/Avatar/Avatar'
-import ListRowSkeleton from '@/shared/mobile/v1/ListRowSkeleton/ListRowSkeleton'
+import FilterSheet from '@/features/chw/mobile/v1/pages/FilterSheet'
+import OrbLoader from '@/features/chw/_shared/components/OrbLoader/OrbLoader'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
 import '@flaticon/flaticon-uicons/css/regular/straight.css'
 import './PatientList.css'
+
+function Toast({ message }) {
+  return <div className="pl-toast" role="status">{message}</div>
+}
+
+function Avatar({ patient }) {
+  return patient.photo
+    ? <img className="pl-avatar" src={patient.photo} alt="" />
+    : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><i className="fi fi-rs-user" /></span>
+}
+
+function ListRowSkeleton() {
+  return (
+    <li className="pl-skel" aria-hidden="true">
+      <i className="sk pl-skel__avatar" />
+      <div className="pl-skel__lines">
+        <i className="sk" style={{ width: '100%', height: 20 }} />
+        <div className="pl-skel__pills"><i className="sk" style={{ width: 54, height: 14 }} /><i className="sk" style={{ width: 54, height: 14 }} /></div>
+        <i className="sk" style={{ width: 96, height: 14 }} />
+      </div>
+    </li>
+  )
+}
 
 // Ilagay ang PhilHealth icon sa features/chw/_shared/assets/ph.svg (pareho sa Patient Details)
 const phIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]

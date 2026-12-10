@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { MagnifierIcon } from '@solar-icons/react/linear/magnifier'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
+import useSheetDrag from '@/features/chw/_shared/hooks/useSheetDrag'
 import './ProviderSearch.css'
 
 export default function ProviderSearch({ query, onQueryChange, location, onLocationChange, locations }) {
@@ -20,6 +22,7 @@ export default function ProviderSearch({ query, onQueryChange, location, onLocat
       setClosing(false)
     }, delay)
   }, [open, closing])
+  const drag = useSheetDrag(closeFilter)
 
   useEffect(() => {
     if (!open) return undefined
@@ -40,6 +43,7 @@ export default function ProviderSearch({ query, onQueryChange, location, onLocat
   const openFilter = () => {
     const screen = filterButtonRef.current?.closest('.ap-screen')
     if (!screen) throw new Error('ProviderSearch must be rendered inside an .ap-screen.')
+    drag.reset()
     setSheetHost(screen)
     setClosing(false)
     setOpen(true)
@@ -48,10 +52,7 @@ export default function ProviderSearch({ query, onQueryChange, location, onLocat
   return (
     <div className="rp-search-tools">
       <label className="pl-search rp-search">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" />
-        </svg>
+        <MagnifierIcon size={20} aria-hidden="true" />
         <input
           type="search"
           value={query}
@@ -76,9 +77,9 @@ export default function ProviderSearch({ query, onQueryChange, location, onLocat
       </button>
       {open && sheetHost && createPortal(
         <div className={`ap-sheet-wrap${closing ? ' is-out' : ''}`}>
-          <div className="ap-sheet-scrim" onClick={closeFilter} />
-          <div className="ap-sheet ap-sheet--pick rp-filter-sheet" id="rp-provider-filter-sheet" role="dialog" aria-modal="true" aria-labelledby="rp-filter-title">
-            <span className="ap-sheet__grab" aria-hidden="true" />
+          <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={closeFilter} />
+          <div className={`ap-sheet ap-sheet--pick rp-filter-sheet${drag.cls}`} style={drag.sheetStyle} id="rp-provider-filter-sheet" role="dialog" aria-modal="true" aria-labelledby="rp-filter-title">
+            <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
             <h2 id="rp-filter-title">Filter by location</h2>
             <div className="ap-pick" role="group" aria-label="Provider locations">
               <button type="button" className="ap-pick__row" aria-current={!location ? 'true' : undefined} onClick={() => chooseLocation('')}>

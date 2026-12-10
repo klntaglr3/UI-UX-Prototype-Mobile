@@ -3,7 +3,7 @@ import { lazy } from 'react'
 const Version1App = lazy(() => import('./features/chw/mobile/v1/index.jsx'))
 const Version2App = lazy(() => import('./features/chw/mobile/v2/index.jsx'))
 
-const files = import.meta.glob('./shared/assets/solutions/e8*.svg', {
+const files = import.meta.glob('./assets/solutions/e8*.svg', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -19,7 +19,7 @@ export const solutionLogo = Object.fromEntries(
 export const solutionAlt = (id) => (id ? `enov8tive${id.toUpperCase()}` : '')
 
 export const solutions = [
-  { id: 'ci', name: 'CI', group: 'Community Intelligence', desc: 'Community Intelligence' },
+  { id: 'ci', slug: 'community-intelligence', name: 'CI', group: 'Community Intelligence', desc: 'Community Intelligence' },
   { id: 'md', name: 'MD', group: 'Mobile Apps' },
   { id: 'health', name: 'HEALTH', group: 'Mobile Apps' },
   { id: 'care', name: 'CARE', group: 'Mobile Apps' },
@@ -41,6 +41,13 @@ export const solutions = [
 
 export const solutionById = Object.fromEntries(solutions.map((solution) => [solution.id, solution]))
 export const solutionLabel = (id) => (solutionById[id] ? `enov8tive${solutionById[id].name}` : '')
+const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+export const solutionSlug = (id) => solutionById[id]?.slug || slugify(solutionById[id]?.name || id)
+
+export function solutionVersionPath(solutionId, versionId, path = '') {
+  const base = `/${solutionSlug(solutionId)}/${versionId}`
+  return path ? `${base}/${path.replace(/^\/+/, '')}` : base
+}
 
 export const solutionGroups = solutions.reduce((groups, solution) => {
   const group = groups.find((item) => item.label === solution.group)
@@ -48,12 +55,6 @@ export const solutionGroups = solutions.reduce((groups, solution) => {
   else groups.push({ label: solution.group, items: [solution] })
   return groups
 }, [])
-
-export function versionPath(path) {
-  const match = window.location.pathname.match(/^\/(v1|v2)(?:\/|$)/)
-  const version = match ? match[1] : 'v1'
-  return `/${version}${path.startsWith('/') ? path : `/${path}`}`
-}
 
 export const features = [
   {
@@ -68,16 +69,29 @@ export const features = [
         id: 'v1',
         label: 'Version 1',
         description: 'Patient list, patient details, intake forms, and referral flow.',
-        path: '/v1',
+        path: solutionVersionPath('ci', 'v1'),
         component: Version1App,
       },
       {
         id: 'v2',
         label: 'Version 2',
         description: 'Refreshed patient list and detail screens.',
-        path: '/v2',
+        path: solutionVersionPath('ci', 'v2'),
         component: Version2App,
       },
     ],
   },
 ]
+
+export function versionPath(path) {
+  const match = window.location.pathname.match(/^\/(?:([^/]+)\/)?(v1|v2)(?:\/|$)/)
+  const routeFeature = match?.[1]
+    ? features.find((feature) => solutionSlug(feature.solution) === match[1])
+    : null
+  const feature = routeFeature || features.find((item) => item.solution === 'ci') || features[0]
+  const version = match?.[2] || 'v1'
+  const base = feature?.versions.find((item) => item.id === version)?.path
+    || solutionVersionPath(feature?.solution || 'ci', version)
+  const suffix = path ? (path.startsWith('/') ? path : `/${path}`) : ''
+  return `${base}${suffix}`
+}

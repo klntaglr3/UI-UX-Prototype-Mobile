@@ -1,11 +1,23 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Suspense } from 'react'
-import { features } from '@/registry'
-import AssistiveTouch from '@/shared/AssistiveTouch/AssistiveTouch'
-import '@/shared/AssistiveTouch/AssistiveTouch.css'
+import { features, solutionVersionPath } from '@/registry'
+import AssistiveTouch from '@/features/chw/_shared/components/AssistiveTouch/AssistiveTouch'
+import '@/features/chw/_shared/components/AssistiveTouch/AssistiveTouch.css'
 
 import Home from '@/pages/Home'
-import Components from '@/pages/Components'
+
+function LegacyVersionRedirect({ version }) {
+  const { pathname, search, hash } = useLocation()
+  const target = features
+    .find((feature) => feature.solution === 'ci')
+    ?.versions.find((item) => item.id === version)
+
+  if (!target) return <Navigate to="/" replace />
+
+  const suffix = pathname.slice(`/${version}`.length)
+  const destination = `${solutionVersionPath('ci', version)}${suffix}${search}${hash}`
+  return <Navigate to={destination} replace />
+}
 
 export default function App() {
   return (
@@ -13,7 +25,8 @@ export default function App() {
       <>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/components" element={<Components />} />
+          <Route path="/v1/*" element={<LegacyVersionRedirect version="v1" />} />
+          <Route path="/v2/*" element={<LegacyVersionRedirect version="v2" />} />
           {features.flatMap((feature) =>
             feature.versions.map((version) => {
               const Screen = version.component

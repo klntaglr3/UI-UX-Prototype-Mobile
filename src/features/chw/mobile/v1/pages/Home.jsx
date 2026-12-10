@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import SOLAR from '@/shared/assets/solarIcons'
+import SOLAR from '@/assets/solarIcons'
 import { BellIcon } from '@solar-icons/react/linear/bell'
 import { RefreshIcon } from '@solar-icons/react/bold/refresh'
-import BottomNav from '@/shared/mobile/v1/BottomNav/BottomNav'
-import Toast from '@/shared/mobile/v1/Toast/Toast'
+import BottomNav from '@/features/chw/mobile/v1/components/BottomNav/BottomNav'
 import { versionPath } from '@/registry'
 import '@flaticon/flaticon-uicons/css/solid/rounded.css'
 import './PatientList.css'
 import './Home.css'
+
+function Toast({ message }) {
+  return <div className="pl-toast" role="status">{message}</div>
+}
 
 const asset = (m) => Object.values(m)[0]
 const A = {

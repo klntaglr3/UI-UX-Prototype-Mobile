@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
-@import './shared/tokens.css';
+@import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--gray-200); color: var(--gray-900); font-family: var(--font-ui); font-size: 14px; -webkit-font-smoothing: antialiased; }

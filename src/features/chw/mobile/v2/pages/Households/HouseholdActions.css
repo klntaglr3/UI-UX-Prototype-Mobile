@@ -1,0 +1,58 @@
+/* ===== FAB speed dial ===== */
+.chw-v2-root .hd-dial__scrim {
+  position: absolute; inset: 0; z-index: 7;
+  background: rgb(15 23 42 / .45);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  opacity: 0; visibility: hidden;
+  transition: opacity .25s ease, visibility 0s .25s;
+}
+.chw-v2-root .hd-dial__list {
+  position: absolute; z-index: 8;
+  right: 18px; bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  display: grid; justify-items: end; gap: 14px;
+  margin: 0; padding: 0; list-style: none;
+  visibility: hidden; transition: visibility 0s .25s;
+}
+.chw-v2-root .hd-dial__list li {
+  opacity: 0; transform: translateY(14px) scale(.92); transform-origin: right center;
+  transition: opacity .18s ease, transform .25s var(--ease);
+}
+.chw-v2-root .pd-screen .hd-dial__item {
+  display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent;
+}
+.chw-v2-root .hd-dial__label {
+  padding: 10px 14px; border-radius: 8px; background: var(--white);
+  box-shadow: 0 6px 16px -6px rgb(15 23 42 / .3);
+  font-family: var(--font-num); font-size: 14px; font-weight: 700; white-space: nowrap;
+}
+.chw-v2-root .hd-dial__icon {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  color: var(--white); box-shadow: 0 8px 18px -8px rgb(15 23 42 / .5);
+}
+.chw-v2-root .hd-dial__icon img { width: 24px; height: 24px; filter: brightness(0) invert(1); }
+.chw-v2-root .hd-dial__item--primary .hd-dial__label { color: var(--cyan-700); }
+.chw-v2-root .hd-dial__item--primary .hd-dial__icon { background: var(--cyan-600); }
+.chw-v2-root .hd-dial__item--danger .hd-dial__label { color: var(--red-600); }
+.chw-v2-root .hd-dial__item--danger .hd-dial__icon { background: var(--red-600); }
+.chw-v2-root .hd-dial__item--success .hd-dial__label { color: var(--emerald-700); }
+.chw-v2-root .hd-dial__item--success .hd-dial__icon { background: var(--emerald-600); }
+
+.chw-v2-root .hd-deactivation__notes { min-height: 112px; padding: 12px 14px; line-height: 1.45; resize: vertical; }
+.chw-v2-root .hd-deactivation__count { margin-top: 6px; color: var(--gray-500); font-size: 12px; text-align: right; }
+/* Open: stagger mula sa pinakamalapit sa FAB */
+.chw-v2-root .hd-dial.is-open .hd-dial__scrim { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+.chw-v2-root .hd-dial.is-open .hd-dial__list { visibility: visible; transition: none; }
+.chw-v2-root .hd-dial.is-open .hd-dial__list li {
+  opacity: 1; transform: none;
+  transition: opacity .25s ease, transform .4s var(--ease);
+  transition-delay: calc(var(--i) * 60ms);
+}
+
+/* Main FAB: pen -> X */
+.chw-v2-root .pl-screen .hd-dial .pl-fab.is-open { background: var(--slate-700); }
+.chw-v2-root .hd-fab__icon {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  transition: opacity .2s ease, transform .35s var(--ease);
+}
+.chw-v2-root .hd-fab__icon--x, .chw-v2-root .hd-fab.is-open .hd-fab__icon--pen { opacity: 0; transform: rotate(-90deg) scale(.6); }
+.chw-v2-root .hd-fab.is-open .hd-fab__icon--x { opacity: 1; transform: none; }

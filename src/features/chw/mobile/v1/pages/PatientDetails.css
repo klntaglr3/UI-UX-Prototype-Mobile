@@ -1156,12 +1156,22 @@
 
 .chw-v1 .pd-sheet__drag {
   flex: none;
+}
+
+.chw-v1 .pd-sheet__grabber {
+  position: relative;
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
 
-.chw-v1 .pd-sheet__drag:active {
+.chw-v1 .pd-sheet__grabber::before {
+  position: absolute;
+  inset: -10px -8px;
+  content: '';
+}
+
+.chw-v1 .pd-sheet__grabber:active {
   cursor: grabbing;
 }
 

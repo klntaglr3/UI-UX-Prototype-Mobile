@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { versionPath } from '@/registry'
-import SolarIcon from '@/shared/ui/Icon/Icon'
+import SolarIcon from '@/features/chw/_shared/components/Icon/Icon'
 import { StethoscopeIcon } from '@solar-icons/react/linear/stethoscope'
-import CheckMark from '@/shared/mobile/v1/CheckMark/CheckMark'
-import ConfirmSheet from '@/shared/mobile/v1/ConfirmSheet/ConfirmSheet'
+import confirmArt from '@/features/chw/_shared/assets/confirm.svg'
+import errorArt from '@/features/chw/_shared/assets/error.svg'
+import successArt from '@/features/chw/_shared/assets/success.svg'
+import useSheetDrag from '@/features/chw/_shared/hooks/useSheetDrag'
 import { mockProviders } from '@/features/chw/_shared/mockData/providers'
 import ProviderSearch from '@/features/chw/_shared/components/ProviderSearch/ProviderSearch'
-import VitalsIntake from '@/shared/mobile/v1/VitalsIntake/VitalsIntake'
-import AssessmentForm from '@/shared/mobile/v1/AssessmentForm/AssessmentForm'
+import VitalsIntake from '@/features/chw/mobile/v1/components/VitalsIntake/VitalsIntake'
+import AssessmentForm from '@/features/chw/mobile/v1/pages/AssessmentForm'
 import './AddPatient.css'
 import './ReferToProvider.css'
 
@@ -24,7 +26,35 @@ const TIPS = [
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const Icon = (props) => <SolarIcon focusable={false} {...props} />
+const ART = { confirm: confirmArt, discard: errorArt, success: successArt }
 const TITLES = { vitals: 'Vitals Intake', select: 'Refer to Provider', assess: 'Assessment' }
+
+function CheckMark() {
+  return (
+    <svg className="ap-checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  )
+}
+
+function ConfirmSheet({ kind, title, text, ok, okTone = 'primary', cancel, busy, busyLabel = 'Saving…', out, okRef, onOk, onCancel, closeOnScrim = true }) {
+  const drag = useSheetDrag(onCancel)
+  return (
+    <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
+      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={closeOnScrim ? onCancel : undefined} />
+      <div className={`ap-sheet ap-sheet--dialog${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="ap-dlg-t" aria-describedby="ap-dlg-d">
+        <span className="ap-sheet__grab" aria-hidden="true" {...(!busy ? drag.handlers : {})} />
+        {ART[kind] && <img className="ap-dlg__art" src={ART[kind]} alt="" />}
+        <h2 id="ap-dlg-t">{title}</h2>
+        <p id="ap-dlg-d">{text}</p>
+        <button ref={okRef} type="button" className={`ap-btn ap-btn--${okTone}`} disabled={busy} aria-busy={busy} onClick={onOk}>
+          {busy ? <><i className="ap-spin" />{busyLabel}</> : ok}
+        </button>
+        {cancel && <button type="button" className="ap-btn ap-btn--ghost" disabled={busy} onClick={onCancel}>{cancel}</button>}
+      </div>
+    </div>
+  )
+}
 
 export default function ReferToProvider() {
   const navigate = useNavigate()

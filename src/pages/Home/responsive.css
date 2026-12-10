@@ -1,6 +1,6 @@
 /* ===== Phones (portrait at landscape) ===== */
 @media (max-width: 599px), (pointer: coarse) and (max-height: 599px) {
-  #root .pl-screen {
+  #root .pl-screen:not(.chw-v2) {
     position: fixed;
     inset: 0;
     width: auto;
@@ -13,12 +13,14 @@
     padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   }
 
+  #root .chw-v2-root .v2-stack .pl-screen { zoom: 1.06; }
   #root .chw-v1 .pl-screen { zoom: 1; }
 }
 
 /* Maliliit na phone: huwag nang palakihin */
 @media (max-width: 359px) {
   #root .pl-screen { zoom: 1; }
+  #root .chw-v2-root .v2-stack .pl-screen { zoom: 1; }
 }
 
 /* ===== Landscape ===== */
