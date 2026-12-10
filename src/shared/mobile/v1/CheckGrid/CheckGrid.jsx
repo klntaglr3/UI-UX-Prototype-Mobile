@@ -1,3 +1,5 @@
+import '@/features/chw/mobile/v1/pages/AddPatient.css'
+
 export default function CheckGrid({ options, value, onChange, selectAll = false, columns = 2, label }) {
   const allOn = options.length > 0 && options.every((o) => value.includes(o))
   const toggle = (o) => onChange(value.includes(o) ? value.filter((v) => v !== o) : [...value, o])

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { versionPath } from '@/registry'
 import SolarIcon from '@/shared/ui/Icon/Icon'
-import CheckGrid from '../components/CheckGrid'
+import CheckGrid from '@/shared/mobile/v1/CheckGrid/CheckGrid'
 import useSheetDrag from '../components/useSheetDrag'
 import './AddPatient.css'
 
