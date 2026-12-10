@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-const emptyArt = Object.values(import.meta.glob('../../../../../assets/search.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const emptyArt = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/search.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 const SCOPES = ['All', 'Active', 'Inactive']
 const inScope = (h, scope) => scope === 'All' || h.status === scope

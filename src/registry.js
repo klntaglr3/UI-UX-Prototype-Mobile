@@ -3,7 +3,7 @@ import { lazy } from 'react'
 const Version1App = lazy(() => import('./features/chw/mobile/v1/index.jsx'))
 const Version2App = lazy(() => import('./features/chw/mobile/v2/index.jsx'))
 
-const files = import.meta.glob('./assets/solutions/e8*.svg', {
+const files = import.meta.glob('./shared/assets/solutions/e8*.svg', {
   eager: true,
   query: '?url',
   import: 'default',

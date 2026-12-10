@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import photo from '../../../../../assets/patient-photo.jpg'
-import SOLAR from '../components/solarIcons'
+import photo from '@/features/chw/_shared/assets/patient-photo.jpg'
+import SOLAR from '@/features/chw/_shared/components/solarIcons'
 import { versionPath } from '@/registry'
 import './PatientDetails.css'
 import './AddPatient.css'
 
-// Ilagay ang PhilHealth icon sa src/assets/ph.svg
-const phIcon = Object.values(import.meta.glob('../../../../../assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
+// Ilagay ang PhilHealth icon sa features/chw/_shared/assets/ph.svg
+const phIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
 const MRN = 'MR-00128'
 
 const initialPatient = {

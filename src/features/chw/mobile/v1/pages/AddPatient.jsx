@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { versionPath } from '@/registry'
-import SOLAR from '../components/solarIcons'
+import SOLAR from '@/features/chw/_shared/components/solarIcons'
 import CheckGrid from '../components/CheckGrid'
 import useSheetDrag from '../components/useSheetDrag'
 import './AddPatient.css'
 
 const art = (m) => Object.values(m)[0]
 const ART = {
-  confirm: art(import.meta.glob('../../../../../assets/confirm.svg', { eager: true, query: '?url', import: 'default' })),
-  discard: art(import.meta.glob('../../../../../assets/error.svg', { eager: true, query: '?url', import: 'default' })),
-  success: art(import.meta.glob('../../../../../assets/success.svg', { eager: true, query: '?url', import: 'default' })),
+  confirm: art(import.meta.glob('@/features/chw/_shared/assets/confirm.svg', { eager: true, query: '?url', import: 'default' })),
+  discard: art(import.meta.glob('@/features/chw/_shared/assets/error.svg', { eager: true, query: '?url', import: 'default' })),
+  success: art(import.meta.glob('@/features/chw/_shared/assets/success.svg', { eager: true, query: '?url', import: 'default' })),
 }
 
 const DLG = {

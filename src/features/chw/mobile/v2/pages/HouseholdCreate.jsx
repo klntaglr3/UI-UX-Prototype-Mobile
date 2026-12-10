@@ -10,7 +10,7 @@ import './PatientList.css'
 import './AddPatient.css'
 import './HouseholdCreate.css'
 
-const emptyArt = Object.values(import.meta.glob('../../../../../assets/search.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const emptyArt = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/search.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 const STEPS = ['Household', 'Address', 'Living', 'Add Members', 'Review'] // name of step 5 is a placeholder
 const NAME_MAX = 32

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import photo from '../../../../../assets/patient-photo.jpg'
-import shinPhoto from '../../../../../assets/Shin.jpg'
+import photo from '@/features/chw/_shared/assets/patient-photo.jpg'
+import shinPhoto from '@/features/chw/mobile/v2/assets/Shin.jpg'
 import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
-import SOLAR from '../components/solarIcons'
+import SOLAR from '@/features/chw/_shared/components/solarIcons'
 import FilterSheet from '../components/FilterSheet'
 import BottomNav from '../components/BottomNav'
-import OrbLoader from '../../v1/components/OrbLoader'
+import OrbLoader from '@/features/chw/_shared/components/OrbLoader/OrbLoader'
 import { versionPath } from '@/registry'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -15,8 +15,8 @@ import PatientSearch from './PatientSearch'
 import '@flaticon/flaticon-uicons/css/regular/straight.css'
 import './PatientList.css'
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
-// Ilagay ang PhilHealth icon sa src/assets/ph.svg (pareho sa Patient Details)
-const phIcon = Object.values(import.meta.glob('../../../../../assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
+// Ilagay ang PhilHealth icon sa features/chw/_shared/assets/ph.svg (pareho sa Patient Details)
+const phIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 /* ==================== DATA ==================== */
 // Si Dizon lang ang may totoong detail screen. Mock data ang iba (galing sa Figma).

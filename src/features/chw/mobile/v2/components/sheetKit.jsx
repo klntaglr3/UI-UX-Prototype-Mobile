@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import SOLAR from './solarIcons'
+import SOLAR from '@/features/chw/_shared/components/solarIcons'
 
 /* Small pieces shared by the Create Household screen and its sheets */
 export const Icon = ({ name, size = 18, className }) => (

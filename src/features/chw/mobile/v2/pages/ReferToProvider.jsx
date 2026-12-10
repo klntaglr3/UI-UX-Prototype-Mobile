@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { versionPath } from '@/registry'
-import SOLAR from '../components/solarIcons'
+import SOLAR from '@/features/chw/_shared/components/solarIcons'
 import { StethoscopeIcon } from '@solar-icons/react/linear/stethoscope'
 import { CheckMark, Dialog } from './AddPatient'
 import { mockProviders } from '@/features/chw/_shared/mockData/providers'
@@ -11,7 +11,7 @@ import AssessmentForm from '../components/AssessmentForm'
 import './AddPatient.css'
 import './ReferToProvider.css'
 
-const docIcon = Object.values(import.meta.glob('../../../../../assets/doc.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const docIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/doc.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 const TIPS = [
   'Cover the camera lens and flash completely.',

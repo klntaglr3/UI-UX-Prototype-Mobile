@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
-import SOLAR from '../components/solarIcons'
+import SOLAR from '@/features/chw/_shared/components/solarIcons'
 import BottomNav from '../components/BottomNav'
-import OrbLoader from '../../v1/components/OrbLoader'
+import OrbLoader from '@/features/chw/_shared/components/OrbLoader/OrbLoader'
 import { versionPath } from '@/registry'
 import { CheckMark } from './AddPatient'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
@@ -13,7 +13,7 @@ import { useSheetDrag } from '../components/sheetKit'
 import './PatientList.css'
 import './AddPatient.css'
 import './HouseholdList.css'
-const hhProfile = Object.values(import.meta.glob('../../../../../assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const hhProfile = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
 /* ==================== DATA (mock) ==================== */
 const PLACES = [
   'Addition Hills, Mandaluyong City, NCR',

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useMemo  } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import SOLAR from '../components/solarIcons'
+import SOLAR from '@/features/chw/_shared/components/solarIcons'
 import { versionPath } from '@/registry'
 import { TagIcon } from './PatientList'
 import { PenNewSquareIcon } from '@solar-icons/react/linear/pen-new-square'
@@ -13,7 +13,7 @@ import { CameraAdd01Icon, LayoutListIcon } from '@hugeicons/core-free-icons'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
 import useScrollBar from '../components/useScrollBar'
 import { XIcon } from '../components/sheetKit'
-const hhProfile = Object.values(import.meta.glob('../../../../../assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const hhProfile = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
 function Icon({ name, size = 20, className }) {
   return (
     <svg className={className} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24"
@@ -51,7 +51,7 @@ const FALLBACK = {
     { id: 'm5', name: 'Lola Rosa', role: 'Relative' },
   ],
 }
-const emptyArt = Object.values(import.meta.glob('../../../../../assets/search.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const emptyArt = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/search.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 function EmptyState({ title, text, action, onAction }) {
   return (

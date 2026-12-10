@@ -10,12 +10,12 @@ import './Home.css'
 
 const asset = (m) => Object.values(m)[0]
 const ASSET = {
-  avatar: asset(import.meta.glob('../../../../../assets/doc.svg', { eager: true, query: '?url', import: 'default' })),
-  logo: asset(import.meta.glob('../../../../../assets/facility.svg', { eager: true, query: '?url', import: 'default' })),
-  household: asset(import.meta.glob('../../../../../assets/household.svg', { eager: true, query: '?url', import: 'default' })),
-  surveys: asset(import.meta.glob('../../../../../assets/surveys.svg', { eager: true, query: '?url', import: 'default' })),
-  analytics: asset(import.meta.glob('../../../../../assets/cwh.svg', { eager: true, query: '?url', import: 'default' })),
-  ciba: asset(import.meta.glob('../../../../../assets/CIBA.svg', { eager: true, query: '?url', import: 'default' })),
+  avatar: asset(import.meta.glob('@/features/chw/_shared/assets/doc.svg', { eager: true, query: '?url', import: 'default' })),
+  logo: asset(import.meta.glob('@/features/chw/_shared/assets/facility.svg', { eager: true, query: '?url', import: 'default' })),
+  household: asset(import.meta.glob('@/features/chw/_shared/assets/household.svg', { eager: true, query: '?url', import: 'default' })),
+  surveys: asset(import.meta.glob('@/features/chw/_shared/assets/surveys.svg', { eager: true, query: '?url', import: 'default' })),
+  analytics: asset(import.meta.glob('@/features/chw/_shared/assets/cwh.svg', { eager: true, query: '?url', import: 'default' })),
+  ciba: asset(import.meta.glob('@/features/chw/_shared/assets/CIBA.svg', { eager: true, query: '?url', import: 'default' })),
 }
 
 const CARDS = [

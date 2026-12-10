@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
-import vectorRaw from '../../../../../assets/Vector.svg?raw'
-import dnaRaw from '../../../../../assets/8.svg?raw'
+import vectorRaw from '@/features/chw/mobile/v2/assets/Vector.svg?raw'
+import dnaRaw from '@/features/chw/mobile/v2/assets/8.svg?raw'
 import './HeroBackdrop.css'
 
 const parse = (raw) => new DOMParser().parseFromString(raw, 'image/svg+xml')

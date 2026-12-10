@@ -1,6 +1,6 @@
 import './OrbLoader.css'
 
-const orb = Object.values(import.meta.glob('../../../../../assets/orb.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const orb = Object.values(import.meta.glob('../../assets/orb.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 // mode: 'idle' (gray) | 'hold' (napupuno) | 'loading' (paulit-ulit)
 export default function OrbLoader({ mode = 'loading', size = 36 }) {

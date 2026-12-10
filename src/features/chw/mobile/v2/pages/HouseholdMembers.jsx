@@ -7,8 +7,8 @@ import './AddPatient.css'
 import './HouseholdMembers.css'
 
 const art = (m) => Object.values(m)[0]
-const membersArt = art(import.meta.glob('../../../../../assets/members.svg', { eager: true, query: '?url', import: 'default' }))
-const searchArt = art(import.meta.glob('../../../../../assets/search.svg', { eager: true, query: '?url', import: 'default' }))
+const membersArt = art(import.meta.glob('@/features/chw/mobile/v2/assets/members.svg', { eager: true, query: '?url', import: 'default' }))
+const searchArt = art(import.meta.glob('@/features/chw/mobile/v2/assets/search.svg', { eager: true, query: '?url', import: 'default' }))
 
 const PAGE = 8
 const ASSIST = ['None', 'PWD', 'Senior Citizen']

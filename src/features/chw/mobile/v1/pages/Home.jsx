@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import SOLAR from '../components/solarIcons'
+import SOLAR from '@/features/chw/_shared/components/solarIcons'
 import { BellIcon } from '@solar-icons/react/linear/bell'
 import { RefreshIcon } from '@solar-icons/react/bold/refresh'
 import BottomNav from '../components/BottomNav'
@@ -11,13 +11,13 @@ import './Home.css'
 
 const asset = (m) => Object.values(m)[0]
 const A = {
-  avatar: asset(import.meta.glob('../../../../../assets/doc.svg', { eager: true, query: '?url', import: 'default' })), // user (pansamantala)
-  logo: asset(import.meta.glob('../../../../../assets/facility.svg', { eager: true, query: '?url', import: 'default' })),
-  folder: asset(import.meta.glob('../../../../../assets/folder.svg', { eager: true, query: '?url', import: 'default' })),
-  heart: asset(import.meta.glob('../../../../../assets/surveys.svg', { eager: true, query: '?url', import: 'default' })),
-  house: asset(import.meta.glob('../../../../../assets/household.svg', { eager: true, query: '?url', import: 'default' })),
-  chw: asset(import.meta.glob('../../../../../assets/cwh.svg', { eager: true, query: '?url', import: 'default' })),
-  ciba: asset(import.meta.glob('../../../../../assets/CIBA.svg', { eager: true, query: '?url', import: 'default' })),
+  avatar: asset(import.meta.glob('@/features/chw/_shared/assets/doc.svg', { eager: true, query: '?url', import: 'default' })), // user (pansamantala)
+  logo: asset(import.meta.glob('@/features/chw/_shared/assets/facility.svg', { eager: true, query: '?url', import: 'default' })),
+  folder: asset(import.meta.glob('@/features/chw/mobile/v1/assets/folder.svg', { eager: true, query: '?url', import: 'default' })),
+  heart: asset(import.meta.glob('@/features/chw/_shared/assets/surveys.svg', { eager: true, query: '?url', import: 'default' })),
+  house: asset(import.meta.glob('@/features/chw/_shared/assets/household.svg', { eager: true, query: '?url', import: 'default' })),
+  chw: asset(import.meta.glob('@/features/chw/_shared/assets/cwh.svg', { eager: true, query: '?url', import: 'default' })),
+  ciba: asset(import.meta.glob('@/features/chw/_shared/assets/CIBA.svg', { eager: true, query: '?url', import: 'default' })),
 }
 
 const USER = { name: 'David' }
