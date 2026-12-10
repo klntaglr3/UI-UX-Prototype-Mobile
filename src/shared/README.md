@@ -13,3 +13,5 @@ Reusable UI lives here when it is intended for use beyond one page. Keep platfor
 - `tokens.css` is the token source. Map a value to a token only when the token is an exact match.
 
 Each promoted component should have its own folder with its implementation, CSS, and demo. Preserve existing behavior and visual values. Keep domain-specific data and logic in its feature unless it is genuinely platform- and feature-agnostic.
+
+Version-scoped components may retain their existing version-root selectors and feature stylesheet dependencies to preserve parity. They are reusable within that version, not automatically solution-agnostic.

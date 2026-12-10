@@ -1,4 +1,4 @@
-import '../pages/PatientList.css'
+import '@/features/chw/mobile/v1/pages/PatientList.css'
 import './BottomNav.css'
 
 const asset = (m) => Object.values(m)[0]
