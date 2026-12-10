@@ -6,7 +6,7 @@ import SolarIcon from '@/shared/ui/Icon/Icon'
 import { versionPath } from '@/registry'
 import './PatientDetails.css'
 import './AddPatient.css'
-import useScrollBar from '../components/useScrollBar'
+import useScrollBar from '@/shared/mobile/v2/hooks/useScrollBar'
 import { XIcon } from '../components/sheetKit'
 // Ilagay ang PhilHealth icon sa features/chw/_shared/assets/ph.svg
 const phIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]

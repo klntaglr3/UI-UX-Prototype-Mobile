@@ -11,7 +11,7 @@ import './HouseholdDetails.css'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CameraAdd01Icon, LayoutListIcon } from '@hugeicons/core-free-icons'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
-import useScrollBar from '../components/useScrollBar'
+import useScrollBar from '@/shared/mobile/v2/hooks/useScrollBar'
 import { XIcon } from '../components/sheetKit'
 const hhProfile = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
 const Icon = ({ size = 20, ...props }) => <SolarIcon size={size} {...props} />
