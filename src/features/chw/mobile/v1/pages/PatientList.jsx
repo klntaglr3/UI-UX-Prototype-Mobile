@@ -8,6 +8,7 @@ import Toast from '@/shared/mobile/v1/Toast/Toast'
 import { versionPath } from '@/registry'
 import FilterSheet from '@/shared/mobile/v1/FilterSheet/FilterSheet'
 import OrbLoader from '@/shared/mobile/OrbLoader/OrbLoader'
+import Avatar from '@/shared/mobile/v1/Avatar/Avatar'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
 import '@flaticon/flaticon-uicons/css/regular/straight.css'
@@ -101,11 +102,6 @@ function TagIcon({ label }) {
   return null
 }
 
-function Avatar({ patient }) {
-  return patient.photo
-    ? <img className="pl-avatar" src={patient.photo} alt="" />
-    : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><i className="fi fi-rs-user" /></span>
-}
 const HOUSE_TAGS = ['Spouse', 'Household Head']
 
 function CardTag({ tag }) {
