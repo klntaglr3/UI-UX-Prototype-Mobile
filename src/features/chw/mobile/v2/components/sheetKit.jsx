@@ -1,10 +1,8 @@
 import { useRef, useState } from 'react'
-import SOLAR from '@/features/chw/_shared/components/solarIcons'
+import SolarIcon from '@/shared/ui/Icon/Icon'
 
 /* Small pieces shared by the Create Household screen and its sheets */
-export const Icon = ({ name, size = 18, className }) => (
-  <svg className={className} aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
-)
+export const Icon = (props) => <SolarIcon focusable={false} {...props} />
 export const XIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
 )

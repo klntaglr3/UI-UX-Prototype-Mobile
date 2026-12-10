@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import photo from '@/features/chw/_shared/assets/patient-photo.jpg'
-import SOLAR from '@/features/chw/_shared/components/solarIcons'
+import SolarIcon from '@/shared/ui/Icon/Icon'
 import { versionPath } from '@/registry'
 import './PatientDetails.css'
 import './AddPatient.css'
@@ -65,12 +65,7 @@ const fromSavedPatient = (saved) => {
 
 /* ==================== ICONS ==================== */
 
-function Icon({ name, size = 20, className }) {
-  return (
-    <svg className={className} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24"
-      dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
-  )
-}
+const Icon = ({ size = 20, ...props }) => <SolarIcon size={size} {...props} />
 
 function TagIcon({ label }) {
   if (label === 'Philhealth') {

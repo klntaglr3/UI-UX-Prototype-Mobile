@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import SOLAR from '@/features/chw/_shared/components/solarIcons'
+import SOLAR from '@/shared/assets/solarIcons'
 import { BellIcon } from '@solar-icons/react/linear/bell'
 import { RefreshIcon } from '@solar-icons/react/bold/refresh'
 import BottomNav from '../components/BottomNav'

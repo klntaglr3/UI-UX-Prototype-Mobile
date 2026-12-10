@@ -3,7 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import photo from '@/features/chw/_shared/assets/patient-photo.jpg'
 import shinPhoto from '@/features/chw/mobile/v2/assets/Shin.jpg'
 import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
-import SOLAR from '@/features/chw/_shared/components/solarIcons'
+import Icon from '@/shared/ui/Icon/Icon'
 import FilterSheet from '../components/FilterSheet'
 import BottomNav from '../components/BottomNav'
 import OrbLoader from '@/features/chw/_shared/components/OrbLoader/OrbLoader'
@@ -124,10 +124,6 @@ const INTAKES = [
 const matchStatus = (p, f) => f === 'All' || (p.stage || p.status) === f
 
 /* ==================== SMALL PIECES ==================== */
-const Icon = ({ name, size = 18, className }) => (
-  <svg className={className} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
-)
-
 export function TagIcon({ label }) {
   if (label === 'Philhealth') return phIcon ? <img className="pl-tagicon" src={phIcon} alt="" /> : null
   if (label === 'PWD') return <FaWheelchair className="pl-tagicon" aria-hidden="true" />

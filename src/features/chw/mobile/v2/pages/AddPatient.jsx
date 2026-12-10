@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { versionPath } from '@/registry'
-import SOLAR from '@/features/chw/_shared/components/solarIcons'
+import SolarIcon from '@/shared/ui/Icon/Icon'
 import { useSheetDrag } from '../components/sheetKit'
 import './AddPatient.css'
 
@@ -93,9 +93,7 @@ const toPatient = (v) => {
 }
 
 /* ==================== SMALL PIECES ==================== */
-const Icon = ({ name, size = 18, className }) => (
-  <svg className={className} aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
-)
+const Icon = (props) => <SolarIcon focusable={false} {...props} />
 
 function Field({ name, label, required, tag = 'Optional', error, hint, className = '', children }) {
   return (

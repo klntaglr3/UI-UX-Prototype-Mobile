@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { versionPath } from '@/registry'
-import SOLAR from '@/features/chw/_shared/components/solarIcons'
+import SolarIcon from '@/shared/ui/Icon/Icon'
 import { StethoscopeIcon } from '@solar-icons/react/linear/stethoscope'
 import { CheckMark, Dialog } from './AddPatient'
 import { mockProviders } from '@/features/chw/_shared/mockData/providers'
@@ -22,9 +22,7 @@ const TIPS = [
 
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const Icon = ({ name, size = 18, className }) => (
-  <svg className={className} aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
-)
+const Icon = (props) => <SolarIcon focusable={false} {...props} />
 const TITLES = { vitals: 'Vitals Intake', select: 'Refer to Provider', assess: 'Assessment' }
 
 export default function ReferToProvider() {

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { usePpg } from '@/features/chw/_shared/components/vitals/ppg'
-import SOLAR from '@/features/chw/_shared/components/solarIcons'
+import SOLAR from '@/shared/assets/solarIcons'
 import { Dialog } from '../../pages/AddPatient'
 import { TemperatureIcon } from '@solar-icons/react/linear/temperature'
 import { HugeiconsIcon } from '@hugeicons/react'

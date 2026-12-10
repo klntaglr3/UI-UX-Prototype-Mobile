@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import photo from '@/features/chw/_shared/assets/patient-photo.jpg'
 import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
-import SOLAR from '@/features/chw/_shared/components/solarIcons'
+import Icon from '@/shared/ui/Icon/Icon'
 import BottomNav from '../components/BottomNav'
 import { versionPath } from '@/registry'
 import { CheckMark } from './AddPatient'
@@ -93,10 +93,6 @@ INTAKES.push(...[
 }))
 
 /* ==================== SMALL PIECES ==================== */
-const Icon = ({ name, size = 18, className }) => (
-  <svg className={className} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
-)
-
 function TagIcon({ label }) {
   if (label === 'Philhealth') return phIcon ? <img className="pl-tagicon" src={phIcon} alt="" /> : null
   if (label === 'PWD') return <FaWheelchair className="pl-tagicon" aria-hidden="true" />

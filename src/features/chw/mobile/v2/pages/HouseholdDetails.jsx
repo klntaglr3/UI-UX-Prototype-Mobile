@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useMemo  } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import SOLAR from '@/features/chw/_shared/components/solarIcons'
+import SolarIcon from '@/shared/ui/Icon/Icon'
 import { versionPath } from '@/registry'
 import { TagIcon } from './PatientList'
 import { PenNewSquareIcon } from '@solar-icons/react/linear/pen-new-square'
@@ -14,12 +14,7 @@ import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
 import useScrollBar from '../components/useScrollBar'
 import { XIcon } from '../components/sheetKit'
 const hhProfile = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
-function Icon({ name, size = 20, className }) {
-  return (
-    <svg className={className} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24"
-      dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
-  )
-}
+const Icon = ({ size = 20, ...props }) => <SolarIcon size={size} {...props} />
 const HomeGlyph = () => (
   <svg viewBox="0 0 640 640" fill="currentColor" aria-hidden="true">
     <path d="M298.2 72.6C310.5 61.2 329.5 61.2 341.7 72.6L432 156.3L432 144C432 126.3 446.3 112 464 112L496 112C513.7 112 528 126.3 528 144L528 245.5L565.8 280.6C575.4 289.6 578.6 303.5 573.8 315.7C569 327.9 557.2 336 544 336L528 336L528 512C528 547.3 499.3 576 464 576L176 576C140.7 576 112 547.3 112 512L112 336L96 336C82.8 336 71 327.9 66.2 315.7C61.4 303.5 64.6 289.5 74.2 280.6L298.2 72.6zM304 384C277.5 384 256 405.5 256 432L256 528L384 528L384 432C384 405.5 362.5 384 336 384L304 384z" />

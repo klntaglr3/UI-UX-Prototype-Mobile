@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
-import SOLAR from '@/features/chw/_shared/components/solarIcons'
+import Icon from '@/shared/ui/Icon/Icon'
 import BottomNav from '../components/BottomNav'
 import OrbLoader from '@/features/chw/_shared/components/OrbLoader/OrbLoader'
 import { versionPath } from '@/registry'
@@ -32,9 +32,6 @@ const CHIPS = ['All', 'Active', 'Inactive']
 const PAGE = 8
 
 /* ==================== SMALL PIECES ==================== */
-const Icon = ({ name, size = 18, className }) => (
-  <svg className={className} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR[name] }} />
-)
 const searchIcon = (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
 )
