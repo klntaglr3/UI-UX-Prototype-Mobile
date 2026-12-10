@@ -6,8 +6,7 @@ import Icon from '@/shared/ui/Icon/Icon'
 import BottomNav from '@/shared/mobile/v1/BottomNav/BottomNav'
 import Toast from '@/shared/mobile/v1/Toast/Toast'
 import { versionPath } from '@/registry'
-import { CheckMark } from './AddPatient'
-import useSheetDrag from '../components/useSheetDrag'
+import FilterSheet from '@/shared/mobile/v1/FilterSheet/FilterSheet'
 import OrbLoader from '@/shared/mobile/OrbLoader/OrbLoader'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
@@ -175,7 +174,6 @@ export default function PatientList({ onBack }) {
   const [filter, setFilter] = useState('Active')
   const [stage, setStage] = useState('All')
   const [sheet, setSheet] = useState(false)
-  const sheetDrag = useSheetDrag(() => setSheet(false))
   const [visible, setVisible] = useState(PAGE)
   const [scrolled, setScrolled] = useState(false)
 const [searchHidden, setSearchHidden] = useState(false)
@@ -309,7 +307,7 @@ const refreshTimer = useRef(null)
               onChange={(e) => { setQuery(e.target.value); setVisible(PAGE) }} />
           </label>
           <button type="button" className={`pl-filterbtn${(view === 'intake' ? stage !== 'All' : filter !== 'Active') ? ' has-filter' : ''}`}
-            aria-label="Filter" aria-haspopup="dialog" onClick={() => { sheetDrag.reset(); setSheet(true) }}>
+            aria-label="Filter" aria-haspopup="dialog" onClick={() => setSheet(true)}>
             <HugeiconsIcon icon={FilterHorizontalIcon} size={22} aria-hidden="true" />
           </button>
           </div>
@@ -356,26 +354,19 @@ const refreshTimer = useRef(null)
       <button className="pl-fab" aria-label="Add patient" onClick={() => navigate(versionPath('/patients/new'))}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
       <BottomNav active="Patients" onPress={(label) => label === 'Home' && onBack ? onBack() : label === 'Patients' ? null : say(`${label}: not connected yet`)} />
 
-      {sheet && (
-        <div className="ap-sheet-wrap">
-          <div className={`ap-sheet-scrim${sheetDrag.cls}`} style={sheetDrag.scrimStyle} onClick={() => setSheet(false)} />
-          <div className={`ap-sheet ap-sheet--pick${sheetDrag.cls}`} style={sheetDrag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="pl-filter-t">
-            <span className="ap-sheet__grab" aria-hidden="true" {...sheetDrag.handlers} />
-            <h2 id="pl-filter-t">{view === 'intake' ? 'Filter intake' : 'Filter patients'}</h2>
-            <div className="ap-pick">
-              {(view === 'intake' ? STAGE_OPTS : STATUS_OPTS).map((o) => {
-                const on = (view === 'intake' ? stage : filter) === o
-                return (
-                  <button key={o} type="button" className="ap-pick__row" aria-current={on ? 'true' : undefined}
-                    onClick={() => { view === 'intake' ? setStage(o) : setFilter(o); setVisible(PAGE); setSheet(false) }}>
-                    <span>{o}</span>{on && <CheckMark />}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+      {sheet && <FilterSheet
+        view={view}
+        stage={stage}
+        filter={filter}
+        stageOptions={STAGE_OPTS}
+        statusOptions={STATUS_OPTS}
+        onSelect={(option) => {
+          view === 'intake' ? setStage(option) : setFilter(option)
+          setVisible(PAGE)
+          setSheet(false)
+        }}
+        onClose={() => setSheet(false)}
+      />}
 
       <Outlet context={{ addPatient }} />
 
