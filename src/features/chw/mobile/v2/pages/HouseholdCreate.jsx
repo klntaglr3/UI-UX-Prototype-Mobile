@@ -6,6 +6,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { CameraAdd01Icon } from '@hugeicons/core-free-icons'
 import { CheckMark } from './AddPatient'
 import ConfirmSheet from '@/shared/mobile/v2/ConfirmSheet/ConfirmSheet'
+import HouseholdToast from '@/shared/mobile/v2/HouseholdToast/HouseholdToast'
 import { MembersStep, MemberSheets, MemberSummary, HeadSheet, ROLE, TYPE_TAG } from './HouseholdMembers'
 import './PatientList.css'
 import './AddPatient.css'
@@ -754,12 +755,8 @@ export default function HouseholdCreate() {
         )}
 
         {toast && (
-          <div className={`hc-toast${step > 1 ? ' hc-toast--lift' : ''}`} role="status" key={toast.id}>
-            <span className="hc-toast__icon"><Icon name="check" size={26} /></span>
-            <span className="hc-toast__text">{toast.message}</span>
-            <button type="button" className="hc-toast__close" aria-label="Dismiss" onClick={() => { clearTimeout(toastTimer.current); setToast(null) }}><XIcon /></button>
-            <span className="hc-toast__bar" />
-          </div>
+          <HouseholdToast key={toast.id} message={toast.message} lifted={step > 1}
+            onDismiss={() => { clearTimeout(toastTimer.current); setToast(null) }} />
         )}
       </section>
     </div>
