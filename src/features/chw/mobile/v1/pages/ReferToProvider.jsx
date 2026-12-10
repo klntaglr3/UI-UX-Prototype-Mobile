@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { versionPath } from '@/registry'
 import SolarIcon from '@/shared/ui/Icon/Icon'
 import { StethoscopeIcon } from '@solar-icons/react/linear/stethoscope'
-import { CheckMark, Dialog } from './AddPatient'
+import { CheckMark } from './AddPatient'
+import ConfirmSheet from '@/shared/mobile/v1/ConfirmSheet/ConfirmSheet'
 import { mockProviders } from '@/features/chw/_shared/mockData/providers'
 import ProviderSearch from '@/features/chw/_shared/components/ProviderSearch/ProviderSearch'
 import VitalsIntake from '@/shared/mobile/v1/VitalsIntake/VitalsIntake'
@@ -156,7 +157,7 @@ export default function ReferToProvider() {
         )}
 
         {dlg && (
-          <Dialog
+          <ConfirmSheet
             key={dlg}
             kind={dlg}
             out={dlgOut}

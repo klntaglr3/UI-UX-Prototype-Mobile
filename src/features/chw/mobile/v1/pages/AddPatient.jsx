@@ -2,16 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { versionPath } from '@/registry'
 import SolarIcon from '@/shared/ui/Icon/Icon'
+import ConfirmSheet from '@/shared/mobile/v1/ConfirmSheet/ConfirmSheet'
 import CheckGrid from '@/shared/mobile/v1/CheckGrid/CheckGrid'
 import useSheetDrag from '../components/useSheetDrag'
 import './AddPatient.css'
-
-const art = (m) => Object.values(m)[0]
-const ART = {
-  confirm: art(import.meta.glob('@/features/chw/_shared/assets/confirm.svg', { eager: true, query: '?url', import: 'default' })),
-  discard: art(import.meta.glob('@/features/chw/_shared/assets/error.svg', { eager: true, query: '?url', import: 'default' })),
-  success: art(import.meta.glob('@/features/chw/_shared/assets/success.svg', { eager: true, query: '?url', import: 'default' })),
-}
 
 const DLG = {
   confirm: { title: 'Save Patient?', text: 'Are you sure you want to add this patient? Patient information will be added to the list.', ok: 'Yes, Save patient', cancel: 'Cancel' },
@@ -415,7 +409,7 @@ export default function AddPatient() {
         )}
 
         {dlg && (
-          <Dialog
+          <ConfirmSheet
             key={dlg}
             kind={dlg}
             out={dlgOut}
@@ -446,24 +440,6 @@ function Card({ s, i, reg, children }) {
   )
 }
 
-export function Dialog({ kind, title, text, ok, okTone = 'primary', cancel, busy, busyLabel = 'Saving…', out, okRef, onOk, onCancel, closeOnScrim = true }) {
-  const drag = useSheetDrag(onCancel)
-  return (
-    <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
-      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={closeOnScrim ? onCancel : undefined} />
-      <div className={`ap-sheet ap-sheet--dialog${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="ap-dlg-t" aria-describedby="ap-dlg-d">
-        <span className="ap-sheet__grab" aria-hidden="true" {...(!busy ? drag.handlers : {})} />
-        {ART[kind] && <img className="ap-dlg__art" src={ART[kind]} alt="" />}
-        <h2 id="ap-dlg-t">{title}</h2>
-        <p id="ap-dlg-d">{text}</p>
-        <button ref={okRef} type="button" className={`ap-btn ap-btn--${okTone}`} disabled={busy} aria-busy={busy} onClick={onOk}>
-          {busy ? <><i className="ap-spin" />{busyLabel}</> : ok}
-        </button>
-        {cancel && <button type="button" className="ap-btn ap-btn--ghost" disabled={busy} onClick={onCancel}>{cancel}</button>}
-      </div>
-    </div>
-  )
-}
 export function CheckMark({ small }) {
   return (
     <svg className={`ap-checkmark${small ? ' ap-checkmark--sm' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
