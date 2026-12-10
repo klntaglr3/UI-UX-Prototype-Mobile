@@ -36,12 +36,12 @@ function CheckMark({ small }) {
   )
 }
 
-export function ConfirmSheet({ kind, title, text, ok, okTone = 'primary', cancel, busy, busyLabel = 'Saving…', out, okRef, onOk, onCancel, closeOnScrim = true, art }) {
-  const drag = useSheetDrag(onCancel)
+export function ConfirmSheet({ kind, title, text, ok, okTone = 'primary', cancel, busy, busyLabel = 'Saving…', out, okRef, onOk, onCancel, onDismiss = onCancel, closeOnScrim = true, art }) {
+  const drag = useSheetDrag(onDismiss)
   const image = art || ART[kind]
   return (
     <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
-      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={closeOnScrim ? onCancel : undefined} />
+      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={closeOnScrim ? onDismiss : undefined} />
       <div className={`ap-sheet ap-sheet--dialog${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="ap-dlg-t" aria-describedby="ap-dlg-d">
         <span className="ap-sheet__grab" aria-hidden="true" {...(!busy ? drag.handlers : {})} />
         {image && <img className="ap-dlg__art" src={image} alt="" />}
@@ -296,7 +296,7 @@ const DETAIL_ASSIST_TAG = {
 }
 
 /* Shape that Household Details' Members tab expects */
-const toDetailsMember = ({ patient: p, assist = [], type }) => {
+export const toDetailsMember = ({ patient: p, assist = [], type }) => {
   const assistTags = assist.filter((a) => a !== 'None').map((a) => DETAIL_ASSIST_TAG[a]).filter(Boolean)
   const used = new Set(assistTags.map((t) => t.label))
   const rest = [...assistTags, ...(p.tags || []).filter((t) => !used.has(t.label))]

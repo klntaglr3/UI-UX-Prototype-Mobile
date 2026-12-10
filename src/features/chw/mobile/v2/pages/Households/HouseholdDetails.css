@@ -340,6 +340,7 @@
 
 /* List view (copy of the Household list compact style, scoped to .pd-screen) */
 .chw-v2-root .pd-screen .hm-list.pl-list--compact {
+  display: block;
   margin-top: 12px; border: 1px solid #ECEEF1; border-radius: 8px;
   background: var(--white); box-shadow: 0 1px 2px rgb(15 23 42 / .05); overflow: hidden;
 }
@@ -418,6 +419,15 @@
 .chw-v2-root .pl-screen .pd-screen .hm-row .pl-tag--pink {
   border-color: rgb(236 72 153 / .25); background: #FCE7F3; color: #9D174D; border-radius: 4px;
 }
+.chw-v2-root .pl-screen .pd-screen .hm-row .pl-tag--slate { border-color: rgb(100 116 139 / .2); }
+.chw-v2-root .pl-screen .pd-screen .hm-row .pl-tag--amber { border-color: rgb(245 158 11 / .25); }
+.chw-v2-root .pl-screen .pd-screen .hm-row .pl-tag--orange { border-color: rgb(249 115 22 / .25); }
+.chw-v2-root .pl-screen .pd-screen .hm-row .pl-tag--indigo { border-color: rgb(99 102 241 / .25); }
+.chw-v2-root .pl-screen .pd-screen .hm-row .pl-tag--purple { border-color: rgb(168 85 247 / .25); background: var(--purple-100); color: var(--purple-800); }
+.chw-v2-root .pl-screen .pd-screen .hm-row .pl-tag--lime { border-color: rgb(132 204 22 / .25); background: var(--lime-100); color: var(--lime-800); }
+.chw-v2-root .pl-screen .pd-screen .hm-row .pl-tag--sky { border-color: rgb(14 165 233 / .25); }
+.chw-v2-root .pl-screen .pd-screen .hm-row .pl-tag--emerald { border-color: rgb(16 185 129 / .25); }
+.chw-v2-root .pl-screen .pd-screen .hm-row .pl-tag--gray { border-color: rgb(107 114 128 / .25); }
 
 /* Three dots: horizontal, in a bordered container like the topbar buttons */
 .chw-v2-root .pl-screen .pd-screen .hm-more {
@@ -444,6 +454,9 @@
 .chw-v2-root .pd-screen .hm-row.is-off .pl-tag--mrn {
   border-color: var(--gray-200); background: var(--gray-100); color: var(--gray-500);
 }
+.chw-v2-root .pd-screen .hm-row.is-off .pl-tag--inactive {
+  border-color: var(--gray-200);
+}
 .chw-v2-root .pd-screen .hm-row.is-off .hm-more { color: var(--gray-500); }
 /* ===== Empty states (Surveys, Members) ===== */
 .chw-v2-root .hs-empty { padding: 32px 16px 24px; }
@@ -457,3 +470,22 @@
 }
 .chw-v2-root .pd-screen .hs-empty__btn:hover { background: var(--cyan-50); }
 .chw-v2-root .pd-screen .hs-empty__btn:focus-visible { outline: 2px solid var(--cyan-600); outline-offset: 2px; }
+/* ===== Bagong dagdag na member ===== */
+.chw-v2-root .pl-screen.chw-v2 .pd-screen .hm-list .hm-item.is-new > .hm-row {
+  border-color: var(--cyan-500);
+  box-shadow: inset 0 0 0 1px var(--cyan-500);
+  animation: chw-v2-hm-new 1.2s ease-in-out 3;
+}
+@keyframes chw-v2-hm-new {
+  50% { box-shadow: inset 0 0 0 2px var(--cyan-500), inset 0 0 28px var(--cyan-200); }
+}
+
+/* Na-deactivate: gray ang highlight sa Inactive tab */
+.chw-v2-root .pl-screen.chw-v2 .pd-screen .hm-list .hm-item.is-new.is-off > .hm-row {
+  border-color: var(--gray-400);
+  box-shadow: inset 0 0 0 1px var(--gray-400);
+  animation-name: chw-v2-hm-new-off;
+}
+@keyframes chw-v2-hm-new-off {
+  50% { box-shadow: inset 0 0 0 2px var(--gray-400), inset 0 0 28px var(--gray-300); }
+}

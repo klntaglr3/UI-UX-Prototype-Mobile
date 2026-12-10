@@ -6,6 +6,7 @@ import { PATIENTS, TagIcon } from '../CHW/PatientList'
 import '../CHW/PatientList.css'
 import '../CHW/AddPatient.css'
 import './HouseholdMembers.css'
+import './MemberRoleTags.css'
 
 const Icon = (props) => <SolarIcon focusable={false} {...props} />
 const XIcon = () => (
@@ -16,7 +17,7 @@ const HomeGlyph = () => (
     <path d="M298.2 72.6C310.5 61.2 329.5 61.2 341.7 72.6L432 156.3L432 144C432 126.3 446.3 112 464 112L496 112C513.7 112 528 126.3 528 144L528 245.5L565.8 280.6C575.4 289.6 578.6 303.5 573.8 315.7C569 327.9 557.2 336 544 336L528 336L528 512C528 547.3 499.3 576 464 576L176 576C140.7 576 112 547.3 112 512L112 336L96 336C82.8 336 71 327.9 66.2 315.7C61.4 303.5 64.6 289.5 74.2 280.6L298.2 72.6zM304 384C277.5 384 256 405.5 256 432L256 528L384 528L384 432C384 405.5 362.5 384 336 384L304 384z" />
   </svg>
 )
-const LockIcon = () => (
+export const LockIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
 )
 
@@ -28,13 +29,13 @@ function CheckMark({ small }) {
   )
 }
 
-function Avatar({ patient }) {
+export function Avatar({ patient }) {
   return patient.photo
     ? <img className="pl-avatar" src={patient.photo} alt="" />
     : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><i className="fi fi-rs-user" /></span>
 }
 
-function ListRowSkeleton() {
+export function ListRowSkeleton() {
   return (
     <li className="pl-skel" aria-hidden="true">
       <i className="sk pl-skel__avatar" />
@@ -52,9 +53,9 @@ const membersArt = art(import.meta.glob('@/features/chw/mobile/v2/assets/members
 const searchArt = art(import.meta.glob('@/features/chw/mobile/v2/assets/search.svg', { eager: true, query: '?url', import: 'default' }))
 
 const PAGE = 8
-const ASSIST = ['None', 'PWD', 'Senior Citizen']
-const ASSIST_FEMALE = ['Pregnant'] // only offered for female members
-const ASSIST_FROM_TAG = { PWD: 'PWD', Senior: 'Senior Citizen', Pregnant: 'Pregnant' }
+export const ASSIST = ['None', 'PWD', 'Senior Citizen']
+export const ASSIST_FEMALE = ['Pregnant'] // only offered for female members
+export const ASSIST_FROM_TAG = { PWD: 'PWD', Senior: 'Senior Citizen', Pregnant: 'Pregnant' }
 const ASSIST_TAG = {
   PWD: { label: 'PWD', color: 'sky' },
   'Senior Citizen': { label: 'Senior', color: 'slate' },
@@ -66,13 +67,16 @@ export const TYPE_TAG = {
   'Household Head': { label: 'Household Head', color: 'teal' },
   'Spouse / Partner': { label: 'Spouse', color: 'pink' },
   Child: { label: 'Child', color: 'amber' },
-  Sibling: { label: 'Sibling', color: 'orange' },
   Parent: { label: 'Parent', color: 'indigo' },
+  Grandparent: { label: 'Grandparent', color: 'purple' },
+  Grandchild: { label: 'Grandchild', color: 'lime' },
+  Sibling: { label: 'Sibling', color: 'orange' },
   'Other Relative': { label: 'Other Relative', color: 'sky' },
   'Non-Relative': { label: 'Non-Relative', color: 'emerald' },
   Other: { label: 'Other', color: 'gray' },
+  'Not sure yet': { label: 'Relationship not set', color: 'gray' },
 }
-const TYPE_OPTIONS = ['Spouse / Partner', 'Child', 'Parent', 'Other Relative', 'Non-Relative']
+export const TYPE_OPTIONS = ['Spouse / Partner', 'Child', 'Parent', 'Grandparent', 'Grandchild', 'Sibling', 'Other Relative', 'Non-Relative']
 
 export const ROLE = {
   head: {
@@ -94,11 +98,11 @@ const ChevronDown = () => (
 )
 
 /* Same checkbox look as the filter chips / record rows: cyan when selected, draw-in check */
-function Tick({ on, square }) {
+export function Tick({ on, square }) {
   return <span className={`mem-tick${square ? ' mem-tick--sq' : ''}${on ? ' is-on' : ''}`} aria-hidden="true">{on && <CheckMark small />}</span>
 }
 
-function Demo({ p }) {
+export function Demo({ p }) {
   const female = p.sex === 'Female'
   return (
     <span className={`pl-row__demo pl-row__demo--${female ? 'female' : 'male'}`}>
@@ -110,13 +114,20 @@ function Demo({ p }) {
 }
 
 /* MRN, first tag, +N (same as the Patients list) */
-function PatientTags({ p }) {
-  const [tag] = p.tags
-  const extra = p.tags.length + p.more - (tag ? 1 : 0)
+export function PatientTags({ p }) {
+  const isRole = (t) => Object.values(TYPE_TAG).some((r) => r.label === t.label)
+  // May role (member na ng household): hanggang 3 badge, gaya ng Members list
+  const shown = p.tags.slice(0, p.tags.some(isRole) ? 3 : 1)
+  const extra = p.tags.length + (p.more || 0) - shown.length
   return (
     <span className="pl-row__tags">
       <span className="pl-tag pl-tag--mrn">{p.mrn}</span>
-      {tag && <span className={`pl-tag pl-tag--${tag.color}`}><TagIcon label={tag.label} />{tag.label}</span>}
+      {shown.map((t) => (
+        <span key={t.label} className={`pl-tag pl-tag--${t.color}`}>
+          {isRole(t) ? <span className="mem-tagicon" aria-hidden="true"><HomeGlyph /></span> : <TagIcon label={t.label} />}
+          {t.label}
+        </span>
+      ))}
       {extra > 0 && <span className="pl-tag pl-tag--more">+{extra}</span>}
     </span>
   )

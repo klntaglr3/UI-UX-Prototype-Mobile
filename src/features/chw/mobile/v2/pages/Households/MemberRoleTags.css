@@ -1,0 +1,18 @@
+/* ===== Iisang kulay, hugis at icon ng role badge sa lahat ng member screens ===== */
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pl-tag, .pd-badge, .pd-chip).pl-tag--teal,
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pd-badge--teal, .pd-chip--teal) { border-color: rgb(20 184 166 / .25); background: #CCFBF1; color: #115E59; }
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pl-tag--pink, .pd-badge--pink, .pd-chip--pink) { border-color: rgb(236 72 153 / .25); background: #FCE7F3; color: #9D174D; }
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pl-tag--amber, .pd-badge--amber, .pd-chip--amber) { border-color: rgb(245 158 11 / .25); background: #FEF3C7; color: #92400E; }
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pl-tag--indigo, .pd-badge--indigo, .pd-chip--indigo) { border-color: rgb(99 102 241 / .25); background: #E0E7FF; color: #3730A3; }
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pl-tag--purple, .pd-badge--purple, .pd-chip--purple) { border-color: rgb(168 85 247 / .25); background: var(--purple-100); color: var(--purple-800); }
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pl-tag--lime, .pd-badge--lime, .pd-chip--lime) { border-color: rgb(132 204 22 / .25); background: var(--lime-100); color: var(--lime-800); }
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pl-tag--orange, .pd-badge--orange, .pd-chip--orange) { border-color: rgb(249 115 22 / .25); background: var(--orange-100); color: var(--orange-800); }
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pl-tag--sky, .pd-badge--sky, .pd-chip--sky) { border-color: rgb(14 165 233 / .25); background: var(--sky-100); color: var(--sky-800); }
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pl-tag--emerald, .pd-badge--emerald, .pd-chip--emerald) { border-color: rgb(16 185 129 / .25); background: var(--emerald-100); color: var(--emerald-800); }
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.pl-tag--gray, .pd-badge--gray, .pd-chip--gray) { border-color: rgb(107 114 128 / .25); background: var(--gray-100); color: var(--gray-700); }
+
+.chw-v2-root.chw-v2-root.chw-v2-root .pl-screen :is(.hm-row, .mem-card, .mem-pick, .mem-summary, .ma-chips, .md-rel__row) .pl-tag {
+  display: inline-flex; align-items: center; gap: 4px; border-radius: 4px;
+}
+.chw-v2-root.chw-v2-root .pl-screen :is(.hm-tagicon, .mem-tagicon) { display: inline-flex; flex: none; }
+.chw-v2-root.chw-v2-root .pl-screen :is(.hm-tagicon, .mem-tagicon) svg { display: block; width: 13px; height: 13px; }

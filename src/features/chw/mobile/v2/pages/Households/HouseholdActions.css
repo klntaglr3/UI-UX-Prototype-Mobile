@@ -56,3 +56,19 @@
 }
 .chw-v2-root .hd-fab__icon--x, .chw-v2-root .hd-fab.is-open .hd-fab__icon--pen { opacity: 0; transform: rotate(-90deg) scale(.6); }
 .chw-v2-root .hd-fab.is-open .hd-fab__icon--x { opacity: 1; transform: none; }
+
+/* Confirmation button spinner, scoped to household deactivate/restore sheets */
+.chw-v2-root .pl-screen .pd-screen .ap-sheet--dialog .ap-spin {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgb(255 255 255 / .4);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: chw-v2-household-spin .8s linear infinite;
+}
+
+@keyframes chw-v2-household-spin {
+  to { transform: rotate(360deg); }
+}

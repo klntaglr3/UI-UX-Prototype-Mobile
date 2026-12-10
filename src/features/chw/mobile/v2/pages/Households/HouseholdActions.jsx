@@ -374,7 +374,7 @@ const short = (r) => r.split(' (')[0]
 const householdBaseName = (name) => String(name || '').trim().replace(/\s+households?$/i, '').trim()
 const LEVELS = ORDER.slice(0, 4) // region, province, city, barangay
 
-function OptionSheet({ title, items, value, onChoose, onClose }) {
+export function OptionSheet({ title, items, value, onChoose, onClose }) {
   const [out, setOut] = useState(false)
   const timer = useRef(null)
   const close = (after) => {

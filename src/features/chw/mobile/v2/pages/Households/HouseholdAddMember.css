@@ -1,0 +1,49 @@
+/* ===== Add / Deactivate / Restore Member ===== */
+.chw-v2-root .am-stepper .hc-step__bars { grid-template-columns: repeat(2, 1fr); }
+
+/* Listahan (pagpili ng member) */
+.chw-v2-root .am-tools { display: grid; flex: none; gap: 10px; padding: 16px 16px 10px; background: var(--gray-50); }
+.chw-v2-root .am-count, .chw-v2-root .am-loading { margin: 0; color: var(--slate-500); font-size: 13px; font-weight: 500; }
+.chw-v2-root .am-loading { display: flex; align-items: center; gap: 8px; }
+.chw-v2-root .am-spin { width: 14px; height: 14px; border: 2px solid var(--cyan-200); border-top-color: var(--cyan-600); border-radius: 50%; animation: chw-v2-am-spin .8s linear infinite; }
+.chw-v2-root .am-body { display: grid; flex: 1; align-content: start; gap: 16px; min-height: 0; padding: 4px 16px 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; background: var(--gray-50); animation: chw-v2-pl-fade .22s ease both; }
+.chw-v2-root .am-body > * { min-width: 0; }
+.chw-v2-root .am-body > .pl-list { margin: 0; }
+
+/* Form: parehong .ap-card at .ap-actions ng Create Household.
+   Ang member summary ay naka-.ap-card din para pantay ang gilid, walang sariling frame. */
+.chw-v2-root .pl-screen .ap-screen .ap-card.am-summary { margin-top: 16px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.chw-v2-root .pl-screen .ap-screen .am-summary + .ap-card { margin-top: 16px; }
+
+.chw-v2-root .ap-sheet--dialog .ap-btn--ghost svg { margin-right: 8px; vertical-align: -4px; }
+
+/* Confirm Relationships */
+.chw-v2-root .am-hint { margin: 12px 0 0; color: var(--gray-600); font-size: 14px; line-height: 1.45; }
+.chw-v2-root .am-hint b { color: var(--slate-800); font-weight: 600; }
+.chw-v2-root .am-rel { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.chw-v2-root .am-rel__card { overflow: hidden; border: 1px solid var(--gray-200); border-radius: 8px; background: var(--white); box-shadow: var(--shadow-soft); }
+.chw-v2-root .am-rel__card.is-empty { border-color: rgb(245 158 11 / .45); }
+.chw-v2-root .am-rel__who { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: linear-gradient(90deg, var(--white) 35%, var(--cyan-50) 100%); }
+.chw-v2-root .pl-screen .am-rel__who .pl-avatar { width: 44px; height: 44px; }
+.chw-v2-root .am-rel__txt { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.chw-v2-root .am-rel__txt strong { color: var(--slate-800); font-family: var(--font-num); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.chw-v2-root .am-rel__txt small { color: var(--gray-500); font-size: 12.5px; }
+.chw-v2-root .am-rel__field { display: grid; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--gray-100); }
+.chw-v2-root .am-rel__label { display: flex; align-items: center; justify-content: space-between; min-height: 22px; color: var(--slate-600); font-size: 12.5px; font-weight: 600; }
+.chw-v2-root .am-rel__label em { font-style: normal; }
+
+/* Household Details: soft warning */
+.chw-v2-root .hd-resolve { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; padding: 12px 14px; border: 1px solid rgb(245 158 11 / .35); border-radius: 8px; background: var(--yellow-50); }
+.chw-v2-root .hd-resolve span { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.chw-v2-root .hd-resolve b { color: var(--slate-800); font-family: var(--font-num); font-size: 14px; font-weight: 700; }
+.chw-v2-root .hd-resolve small { color: var(--yellow-800); font-size: 12.5px; }
+.chw-v2-root .pl-screen .hd-resolve button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--gray-200); border-radius: 8px; background: var(--white); color: var(--cyan-700); box-shadow: var(--shadow-soft); font-family: var(--font-num); font-size: 13px; font-weight: 700; }
+.chw-v2-root .am-pending { flex-basis: 100%; grid-column: 1 / -1; margin: 0; color: var(--slate-500); font-size: 13px; font-weight: 500; text-align: center; }
+
+@keyframes chw-v2-am-spin { to { transform: rotate(360deg); } }
+@media (max-width: 360px) {
+  .chw-v2-root .am-tools, .chw-v2-root .am-body { padding-right: 12px; padding-left: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .am-body, .chw-v2-root .am-spin { animation: none; }
+}
