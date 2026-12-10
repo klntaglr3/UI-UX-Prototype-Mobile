@@ -9,6 +9,7 @@ import { versionPath } from '@/registry'
 import FilterSheet from '@/shared/mobile/v1/FilterSheet/FilterSheet'
 import OrbLoader from '@/shared/mobile/OrbLoader/OrbLoader'
 import Avatar from '@/shared/mobile/v1/Avatar/Avatar'
+import ListRowSkeleton from '@/shared/mobile/v1/ListRowSkeleton/ListRowSkeleton'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
 import '@flaticon/flaticon-uicons/css/regular/straight.css'
@@ -143,19 +144,6 @@ function Row({ patient, index, compact, onOpen }) {
           {compact && <Icon name="right" size={16} className="pl-row__chev" />}
         </span>
       </button>
-    </li>
-  )
-}
-
-function RowSkeleton() {
-  return (
-    <li className="pl-skel" aria-hidden="true">
-      <i className="sk pl-skel__avatar" />
-      <div className="pl-skel__lines">
-        <i className="sk" style={{ width: '100%', height: 20 }} />
-        <div className="pl-skel__pills"><i className="sk" style={{ width: 54, height: 14 }} /><i className="sk" style={{ width: 54, height: 14 }} /></div>
-        <i className="sk" style={{ width: 96, height: 14 }} />
-      </div>
     </li>
   )
 }
@@ -331,14 +319,14 @@ const refreshTimer = useRef(null)
         {loading ? (
           <div aria-busy="true">
             
-            <ul className="pl-list">{[0, 1, 2, 3, 4].map((i) => <RowSkeleton key={i} />)}</ul>
+            <ul className="pl-list">{[0, 1, 2, 3, 4].map((i) => <ListRowSkeleton key={i} />)}</ul>
           </div>
         ) : results.length ? (
           <>
             <ul key={filter} className="pl-list">{shown.map((p, i) => <Row key={p.mrn} patient={p} index={i} onOpen={view === 'intake' ? (x) => say(`${x.name.split(',')[0]}: intake details not connected yet`) : open} />)}</ul>
             {hasMore && (
               <ul className="pl-list" ref={sentinel} aria-busy="true" aria-label="Loading more">
-                <RowSkeleton /><RowSkeleton />
+                <ListRowSkeleton /><ListRowSkeleton />
               </ul>
             )}
           </>
