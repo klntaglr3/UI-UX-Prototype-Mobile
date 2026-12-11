@@ -66,7 +66,7 @@ function Chips({ m }) {
   )
 }
 
-export default function MemberActionSheet({ member, onAction, onClose }) {
+export default function MemberActionSheet({ member, viewOnly, onAction, onClose }) {
   const [out, setOut] = useState(false)
   const timer = useRef(null)
 
@@ -84,7 +84,7 @@ export default function MemberActionSheet({ member, onAction, onClose }) {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const actions = (BY_STATUS[member.status] || ['view']).map((k) => ACTIONS[k])
+  const actions = ((!viewOnly && BY_STATUS[member.status]) || ['view']).map((k) => ACTIONS[k])
 
   return (
     <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>

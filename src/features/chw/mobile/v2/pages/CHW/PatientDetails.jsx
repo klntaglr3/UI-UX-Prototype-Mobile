@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import photo from '@/features/chw/_shared/assets/patient-photo.jpg'
 import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'  
 import SolarIcon from '@/features/chw/_shared/components/Icon/Icon'
+import LiquidBg from '@/features/chw/mobile/v2/pages/Households/LiquidBg'
 import { versionPath } from '@/registry'
 import './PatientDetails.css'
 import './AddPatient.css'
@@ -199,7 +200,8 @@ function PatientHero({ patient, onCopyMrn, onAction }) {
   const active = patient.status === 'Active'
   const hasPhilhealth = patient.tags.some((t) => t.label === 'Philhealth')
   return (
-    <section className="pd-hero" aria-label="Patient profile">
+    <section className="pd-hero pd-hero--liquid" aria-label="Patient profile">
+      <LiquidBg muted={!active} />
       <div className="pd-hero__avatar">
         <img src={patient.photo || photo} alt={`Photo of ${patient.name}`} />
       </div>

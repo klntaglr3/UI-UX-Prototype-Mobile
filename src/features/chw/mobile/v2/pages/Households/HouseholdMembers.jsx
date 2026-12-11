@@ -74,7 +74,7 @@ export const TYPE_TAG = {
   'Other Relative': { label: 'Other Relative', color: 'sky' },
   'Non-Relative': { label: 'Non-Relative', color: 'emerald' },
   Other: { label: 'Other', color: 'gray' },
-  'Not sure yet': { label: 'Relationship not set', color: 'gray' },
+  'Not sure yet': { label: 'No role yet', color: 'gray' },
 }
 export const TYPE_OPTIONS = ['Spouse / Partner', 'Child', 'Parent', 'Grandparent', 'Grandchild', 'Sibling', 'Other Relative', 'Non-Relative']
 

@@ -22,14 +22,19 @@ const PLACES = [
   'Santisima, Malolos, Bulacan',
   'Bagong Silang, Caloocan City, NCR',
 ]
-const HOUSEHOLDS = Array.from({ length: 34 }, (_, i) => ({
+export const HOUSEHOLDS = Array.from({ length: 34 }, (_, i) => ({
   id: `HH-${String(27 + i).padStart(5, '0')}`,
   name: `${['Dela Cruz', 'Santos', 'Reyes', 'Garcia', 'Mendoza', 'Ramos', 'Aquino'][i % 7]} Household`,
   place: PLACES[i % PLACES.length],
   status: i % 6 === 5 ? 'Inactive' : 'Active',
+  memberList: i === 0 ? undefined : [{
+    id: `m-${i}-head`, name: `Head, Mock ${i}`, sex: 'Male', age: 40, mrn: `MR-9${String(i).padStart(4, '0')}`, status: 'Active',
+    tags: [{ label: 'Household Head', color: 'teal' }], more: 0,
+    log: [{ type: 'added', date: 'Mar 4, 2024', role: 'Household Head', by: 'CHW Reyes' }],
+  }],
 }))
 const CHIPS = ['All', 'Active', 'Inactive']
-const PAGE = 8
+export const PAGE = 8
 
 /* ==================== SMALL PIECES ==================== */
 function Toast({ message }) {
@@ -44,7 +49,7 @@ function CheckMark({ small }) {
   )
 }
 
-function ListRowSkeleton() {
+export function ListRowSkeleton() {
   return (
     <li className="pl-skel" aria-hidden="true">
       <i className="sk pl-skel__avatar" />
@@ -64,7 +69,7 @@ const HomeGlyph = () => (
   </svg>
 )
 
-function Row({ h, index, compact, onOpen }) {
+export function Row({ h, index, compact, onOpen }) {
   const tone = h.status === 'Active' ? 'active' : 'inactive'
   const photo = h.photo || (h.id === HOUSEHOLDS[0].id ? hhProfile : null)
   return (
@@ -275,6 +280,7 @@ export default function HouseholdList() {
           <BottomNav active="Households" onPress={(key) => {
             if (key === 'Home') return goHome()
             if (key === 'Patients') return navigate(versionPath('/patients'))
+            if (key === 'Surveys') return navigate(versionPath('/surveys'))
             if (key !== 'Households') say(`${key}: not connected yet`)
           }} />
 
@@ -306,7 +312,7 @@ export default function HouseholdList() {
               </div>
             </div>
           )}
-<Outlet context={{ addHousehold, updateHousehold }} />
+<Outlet context={{ addHousehold, updateHousehold, households }} />
           {toast && <Toast key={toast.id} message={toast.message} />}
         </div>
       </div>

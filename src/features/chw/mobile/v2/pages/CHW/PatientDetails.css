@@ -2193,3 +2193,24 @@
   border-bottom: 1px solid rgb(226 232 240 / var(--p, 0));
   box-shadow: 0 10px 18px -12px rgb(15 23 42 / calc(var(--p, 0) * .22));
 }
+
+/* Tabs: laging may soft na linya, may shadow pag nag-scroll */
+.chw-v2-root .pd-screen .pd-tabs:has([aria-label="Patient records"]) {
+  border-bottom: 1px solid var(--gray-200);
+  box-shadow: 0 10px 18px -12px rgb(15 23 42 / calc(var(--p, 0) * .22));
+}
+/* ===== Liquid hero (Patient, Member, Household) ===== */
+.chw-v2-root.chw-v2-root .pd-screen .pd-hero--liquid {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--white), var(--cyan-100));
+}
+.chw-v2-root.chw-v2-root .pd-screen.is-inactive .pd-hero--liquid {
+  background: linear-gradient(160deg, var(--white), var(--gray-200));
+}
+.chw-v2-root.chw-v2-root .pd-screen .pd-hero--liquid::before,
+.chw-v2-root.chw-v2-root .pd-screen .pd-hero--liquid::after { display: none; }
+
+.chw-v2-root .hh-liquid { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.chw-v2-root .hh-liquid canvas { display: block; width: 100%; height: 100%; }

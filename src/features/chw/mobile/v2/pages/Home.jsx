@@ -21,7 +21,7 @@ const ASSET = {
 const CARDS = [
   { key: 'Households', title: 'My Households', text: 'Find & manage your households', img: ASSET.household },
   { key: 'Surveys', title: 'Pulso ng Masa', text: 'Member & Household Surveys', img: ASSET.surveys },
-  { key: 'Patients', title: 'Community Health Worker', text: 'Patients, vitals & check-ups', img: ASSET.analytics },
+  { key: 'Patients', title: 'My Intakes', text: 'Patients, vitals & check-ups', img: ASSET.analytics },
   { key: 'Analytics', title: 'Business Analytics', text: 'for Community Intelligence', img: ASSET.ciba },
 ]
 
@@ -41,6 +41,32 @@ const greeting = () => {
   return h < 12 ? 'Good morning,' : h < 18 ? 'Good afternoon,' : 'Good evening,'
 }
 
+function HomeSkeleton() {
+  return (
+    <div aria-hidden="true">
+      <span className="hm-sk hm-sk--search" />
+      <div className="hm-sk-hero">
+        <span className="hm-sk hm-sk--h" />
+        <span className="hm-sk hm-sk--p" />
+        <span className="hm-sk hm-sk--btn" />
+      </div>
+      <ul className="hm-list">
+        {CARDS.map((c) => (
+          <li key={c.key}>
+            <div className="hm-sk-card">
+              <span className="hm-sk hm-sk--img" />
+              <span className="hm-sk-lines">
+                <span className="hm-sk hm-sk--t" />
+                <span className="hm-sk hm-sk--s" />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export default function Home({ user = { name: 'David Dalisay' } }) {
   const navigate = useNavigate()
   const go = (key) => ROUTES[key] && navigate(versionPath(ROUTES[key]))
@@ -48,6 +74,11 @@ export default function Home({ user = { name: 'David Dalisay' } }) {
   useEffect(() => {
     const t = setInterval(() => setHint((i) => (i + 1) % SEARCH_HINTS.length), 3200)
     return () => clearInterval(t)
+  }, [])
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 900) // palitan ng totoong data fetch
+    return () => clearTimeout(t)
   }, [])
   const [syncing, setSyncing] = useState(false)
   const syncTimer = useRef(null)
@@ -84,7 +115,8 @@ export default function Home({ user = { name: 'David Dalisay' } }) {
         </div>
       </header>
 
-      <main className="pl-content hm-body">
+      <main className="pl-content hm-body" aria-busy={loading}>
+        {loading ? <HomeSkeleton /> : (<>
         <button type="button" className="hm-search" onClick={() => navigate(versionPath('/patients'), { state: { search: true } })}>
           <span className="hm-search__in">
             <MagnifierIcon size={20} aria-hidden="true" />
@@ -120,6 +152,7 @@ export default function Home({ user = { name: 'David Dalisay' } }) {
             </li>
           ))}
         </ul>
+        </>)}
       </main>
 
       <BottomNav active="Home" onPress={go} />

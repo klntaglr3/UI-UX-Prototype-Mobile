@@ -13,7 +13,7 @@ import { MembersStep, MemberSheets, MemberSummary, HeadSheet, ROLE, TYPE_TAG } f
 import '../CHW/PatientList.css'
 import '../CHW/AddPatient.css'
 import './HouseholdCreate.css'
-
+import { CURRENT_STAFF } from './MemberDetails'
 const Icon = (props) => <SolarIcon focusable={false} {...props} />
 const XIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -535,8 +535,13 @@ export default function HouseholdCreate() {
         region: shortRegion(addr.region), province: addr.province, city: addr.city, barangay: addr.barangay,
         purok: '', street: streetText, zip: addr.zip,
         living: livingRows,
+        log: [{ type: 'created', date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), by: CURRENT_STAFF }],
         members: members.map((m) => m.patient),
-        memberList: members.map(toDetailsMember),
+        memberList: members.map((m) => {
+          const member = toDetailsMember(m)
+          const date = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+          return { ...member, joined: date, log: [{ type: 'added', date, role: member.tags[0].label, by: CURRENT_STAFF }] }
+        }),
       }
       savedPhoto.current = photo
       setCreated(ctx?.addHousehold?.(data) ?? data)

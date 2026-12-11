@@ -3,11 +3,12 @@
 }
 
 .chw-v2-root .sv-header {
-  display: flex;
-  align-items: center;
+  display: grid;
   flex: none;
-  min-height: 64px;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
   border-bottom: 1px solid var(--gray-200);
   background: var(--white);
 }
@@ -16,50 +17,1013 @@
   margin: 0;
   color: var(--gray-900);
   font-family: var(--font-num);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
-}
-
-.chw-v2-root .sv-main {
-  display: grid;
-  flex: 1;
-  place-items: center;
-  overflow-y: auto;
-  padding: 24px 20px;
-}
-
-.chw-v2-root .sv-placeholder {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 28px 20px;
-  border: 1px solid var(--gray-100);
-  border-radius: 12px;
-  background: var(--white);
-  box-shadow: var(--shadow-soft);
   text-align: center;
 }
 
-.chw-v2-root .sv-eyebrow {
+.chw-v2-root .sv-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 20px 16px calc(var(--nav-h) + 16px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.chw-v2-root .sv-title {
+  margin: 0;
   color: var(--cyan-700);
-  font-size: 12px;
+  font-family: var(--font-num);
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  text-align: center;
 }
 
-.chw-v2-root .sv-placeholder h2 {
-  margin: 0;
-  color: var(--gray-900);
+.chw-v2-root .pl-screen .sv-pref,
+.chw-v2-root .pl-screen.sv-screen .sv-pref,
+.chw-v2-root .pl-screen.sv-screen .sv-target {
+  flex: none;
+  width: 100%;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--white) 35%, var(--cyan-50) 100%);
+  box-shadow: 0 2px 4px rgb(15 23 42 / .06), 0 10px 20px -10px rgb(15 23 42 / .18);
+}
+
+.chw-v2-root .pl-screen.sv-screen .sv-pref {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 64px;
+  padding: 10px 16px;
+  text-align: left;
+}
+
+.chw-v2-root .sv-pref__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  color: var(--cyan-600);
+}
+
+.chw-v2-root .sv-pref__txt {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chw-v2-root .sv-pref__txt strong {
+  color: var(--slate-900);
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chw-v2-root .sv-pref__txt small {
+  color: var(--gray-500);
+  font-size: 13px;
+}
+
+.chw-v2-root .sv-flag {
+  display: block;
+  flex: none;
+  width: 25px;
+  height: 22px;
+  border-radius: 2px;
+}
+
+.chw-v2-root .pl-screen.sv-screen .sv-target {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px;
+  text-align: center;
+  animation: chw-v2-pl-rise .5s var(--ease) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.chw-v2-root .sv-target img {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 6px;
+  object-fit: contain;
+}
+
+.chw-v2-root .sv-target strong {
+  color: var(--slate-900);
+  font-family: var(--font-num);
+  font-size: 16px;
+  font-weight: 700;
+
+}
+
+.chw-v2-root .sv-target small {
+  color: var(--gray-500);
+  font-size: 13px;
+}
+
+
+.chw-v2-root .sv-langs {
+  display: grid;
+  gap: 8px;
+}
+
+.chw-v2-root .pl-screen.sv-screen .sv-lang {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 14px 0 16px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--gray-800);
+  box-shadow: var(--shadow-soft);
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+
+.chw-v2-root .pl-screen.sv-screen .sv-lang:hover {
+  border-color: var(--cyan-200);
+  background: var(--cyan-50);
+}
+
+.chw-v2-root .sv-lang span {
+  flex: 1;
+}
+
+.chw-v2-root .pl-screen.sv-screen .sv-lang.is-on {
+  border-color: var(--cyan-500);
+  background: var(--cyan-50);
+  color: var(--cyan-800);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--cyan-500);
+}
+
+.chw-v2-root .sv-lang em {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--gray-100);
+  color: var(--gray-700);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.chw-v2-root .sv-done {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--emerald-500);
+  color: var(--white);
+}
+
+.chw-v2-root .sv-get {
+  display: flex;
+  color: var(--cyan-600);
+}
+
+
+.chw-v2-root .sv-spinner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  padding: 4px 0 8px;
+}
+
+.chw-v2-root .sv-spinner svg {
+  animation: chw-v2-sv-spin 1.1s linear infinite;
+}
+
+.chw-v2-root .sv-spinner circle {
+  fill: none;
+  stroke-width: 10;
+}
+
+.chw-v2-root .sv-spinner__track {
+  stroke: var(--cyan-100);
+}
+
+.chw-v2-root .sv-spinner__arc {
+  stroke: var(--cyan-600);
+  stroke-linecap: round;
+  stroke-dasharray: 147 180;
+}
+
+@keyframes chw-v2-sv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .pl-screen.sv-screen .sv-target {
+    animation: none;
+  }
+
+  .chw-v2-root .sv-spinner svg {
+    animation-duration: 2.4s;
+  }
+}
+
+
+/* ===== Sheets: kapareho ng Member Action Sheet ===== */
+.chw-v2-root .sv-screen>.ap-sheet-wrap {
+  z-index: 30;
+}
+
+.chw-v2-root .ap-sheet.sv-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: auto;
+  max-height: calc(100% - 16px - env(safe-area-inset-top, 0px));
+  grid-template-rows: none;
+  padding: 0 !important;
+  border-radius: 24px 24px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.chw-v2-root .sv-sheet>* {
+  flex-shrink: 0;
+}
+
+.chw-v2-root .sv-sheet>.hc-drag {
+  gap: 0;
+  margin: 0 20px;
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.chw-v2-root .sv-sheet .ap-sheet__grab {
+  margin: 0 auto 8px;
+}
+
+.chw-v2-root .sv-sheet .hc-pick__head {
+  align-items: flex-start;
+  padding: 14px 0 0;
+  border-bottom: 0;
+}
+
+.chw-v2-root .ap-sheet.sv-sheet .hc-pick__title h2 {
+  overflow: visible;
+  color: var(--slate-700);
+  font-family: var(--font-num);
+  font-size: 19px;
+  font-weight: 700;
+  white-space: normal;
+}
+
+.chw-v2-root .pl-screen.sv-screen .sv-sheet .hc-pick__head .pl-round {
+  width: 34px;
+  height: 34px;
+  color: var(--slate-700);
+}
+
+.chw-v2-root .sv-body {
+  display: grid;
+  gap: 16px;
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.chw-v2-root .sv-body>* {
+  min-width: 0;
+}
+
+.chw-v2-root .pl-screen.sv-screen .sv-body .ap-btn--primary:disabled {
+  background: var(--cyan-600);
+  color: var(--white);
+  box-shadow: none;
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.chw-v2-root .pl-screen.sv-screen .sv-btn--cancel {
+  color: var(--red-600);
+}
+
+/* Toast close: kapareho ng sa Households (nasa labas ng .ap-screen kaya kailangan dito) */
+.chw-v2-root .sv-screen .hc-toast__close {
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--gray-500);
+}
+
+.chw-v2-root .sv-screen {
+  position: relative;
+}
+
+@media (max-width: 360px) {
+  .chw-v2-root .sv-sheet>.hc-drag {
+    margin: 0 16px;
+  }
+
+  .chw-v2-root .sv-body {
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Gradient ng Household/Members cards: !important dahil may base button background na nag-o-override */
+.chw-v2-root .pl-screen.sv-screen .sv-target {
+  background-color: var(--white) !important;
+  background-image: linear-gradient(90deg, var(--white) 35%, var(--cyan-50) 100%) !important;
+}
+
+/* Choose preferred language: flat white button */
+.chw-v2-root .pl-screen.sv-screen button.sv-pref {
+  background: var(--white) !important;
+  box-shadow: var(--shadow-soft);
+}
+
+.chw-v2-root .pl-screen.sv-screen button.sv-pref:hover {
+  background: var(--gray-50) !important;
+}
+
+/* Downloading sheet: centered header, MB sa gitna ng ring, divider sa ibabaw ng buttons */
+.chw-v2-root .sv-sheet--center>.hc-drag {
+  border-bottom: 0;
+  padding-bottom: 0;
+  text-align: center;
+}
+
+.chw-v2-root .sv-sheet--center .hc-pick__head {
+  justify-content: center;
+}
+
+.chw-v2-root .sv-sheet--center .hc-pick__title {
+  flex: none;
+  max-width: 100%;
+}
+
+.chw-v2-root .sv-sheet--center .hc-pick__title p {
+  margin-top: 4px;
+}
+
+.chw-v2-root .sv-sheet--center .sv-body {
+  gap: 8px;
+  padding-top: 16px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.chw-v2-root .sv-spinner__mb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--slate-900);
+  font-family: var(--font-num);
   font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.chw-v2-root .sv-speed {
+  color: var(--gray-500);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.chw-v2-root .sv-foot {
+  display: grid;
+  gap: 12px;
+  margin: 12px -20px 0;
+  padding: 16px 20px 0;
+  border-top: 1px solid var(--gray-100);
+}
+
+@media (max-width: 360px) {
+  .chw-v2-root .sv-foot {
+    margin-right: -16px;
+    margin-left: -16px;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+/* ===== Household picker: slide-in screen sa ibabaw ng Surveys ===== */
+.chw-v2-root .pl-screen.sv-picker,
+.chw-v2-root .pl-screen.sv-hh {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  height: 100%;
+  box-shadow: -16px 0 40px -14px rgb(15 23 42 / .3);
+  animation: chw-v2-ap-in .44s var(--ease, cubic-bezier(.22, 1, .36, 1)) both;
+}
+
+.chw-v2-root .pl-screen.sv-picker.is-leaving,
+.chw-v2-root .pl-screen.sv-hh.is-leaving {
+  animation: chw-v2-ap-out .34s cubic-bezier(.5, 0, .75, 0) both;
+}
+
+.chw-v2-root .sv-pick__label {
+  margin: 0 0 14px;
+  color: var(--cyan-700);
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .chw-v2-root .pl-screen.sv-picker,
+  .chw-v2-root .pl-screen.sv-hh {
+    animation: none;
+  }
+}
+
+/* Walang bottom nav sa picker: tanggalin ang puwang para sa nav */
+.chw-v2-root .pl-screen.sv-picker .pl-content {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+body:has(.v2-page.sv-picker-open) {
+  background: var(--white);
+}
+
+/* ===== Household surveys ===== */
+.chw-v2-root .pl-screen.sv-hh {
+  z-index: 45;
+}
+
+.chw-v2-root .sv-hh__body {
+  padding-top: 20px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.chw-v2-root .sv-hhwrap {
+  margin: 0;
+}
+
+.chw-v2-root .pl-screen .sv-hhcard {
+  cursor: default;
+}
+
+.chw-v2-root .sv-hh__tools {
+  margin-top: 16px;
+}
+
+/* Survey cards */
+.chw-v2-root .sv-slist {
+  margin-top: 4px;
+}
+
+.chw-v2-root .pl-screen .sv-card {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 16px 40px 18px 16px;
+  text-align: left;
+  border: 1px solid var(--gray-100);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 8px 20px -10px rgb(15 23 42 / .14);
+}
+
+.chw-v2-root .sv-card__title {
+  color: var(--slate-900);
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.chw-v2-root .sv-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--gray-500);
+  font-size: 13px;
+}
+
+.chw-v2-root .sv-card__chev {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  color: var(--gray-400);
+  transform: translateY(-50%);
+}
+
+.chw-v2-root .sv-card .sv-bar {
+  height: 6px;
+}
+
+.chw-v2-root .sv-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--gray-200);
+  border-radius: 4px;
+  background: var(--gray-100);
+  color: var(--gray-700);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.chw-v2-root .sv-st i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.chw-v2-root .sv-st--prog {
+  border-color: var(--sky-200);
+  background: var(--sky-100);
+  color: var(--sky-800);
+}
+
+.chw-v2-root .sv-st--done {
+  border-color: var(--emerald-200);
+  background: var(--emerald-100);
+  color: var(--emerald-800);
+}
+
+.chw-v2-root .sv-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--gray-200);
+}
+
+.chw-v2-root .sv-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gray-300);
+  transition: width .9s var(--ease, cubic-bezier(.22, 1, .36, 1));
+}
+
+.chw-v2-root .sv-card--prog .sv-card__title {
+  color: var(--cyan-700);
+}
+
+.chw-v2-root .sv-card--prog .sv-bar {
+  background: var(--sky-100);
+}
+
+.chw-v2-root .sv-card--prog .sv-bar i {
+  background: var(--sky-500);
+}
+
+.chw-v2-root .sv-card--done .sv-card__title {
+  color: var(--emerald-800);
+}
+
+.chw-v2-root .sv-card--done .sv-bar {
+  background: var(--emerald-100);
+}
+
+.chw-v2-root .sv-card--done .sv-bar i {
+  background: var(--emerald-500);
+}
+
+/* ===== Household surveys: iisang spacing (12px sa pagitan, 16px sa gilid) ===== */
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body>* {
+  flex: none;
+  margin: 0;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body .pl-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body .pl-list>li,
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body .pl-list>li:first-child {
+  margin: 0;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body .sv-hh__tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body .sv-hh__tools>* {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* Filter chips: may puwang para hindi maputol sa baba (mobile) */
+.chw-v2-root .pl-screen.sv-hh .sv-hh__tools .pl-filters {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hh__tools .pl-chips {
+  height: auto;
+  max-height: none;
+  align-items: center;
+  padding-top: 2px;
+  padding-bottom: 6px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hh__tools .pl-chip {
+  flex: none;
+}
+
+.chw-v2-root .pl-screen.sv-hh>.ap-sheet-wrap {
+  z-index: 30;
+}
+
+/* ===== White lang ang background ng Select Household at Household Surveys ===== */
+.chw-v2-root .pl-screen.sv-picker,
+.chw-v2-root .pl-screen.sv-hh,
+.chw-v2-root .pl-screen.sv-picker .pl-content,
+.chw-v2-root .pl-screen.sv-hh .pl-content {
+  background: var(--white);
+}
+
+/* Surveys page: mas maluwag (16px sa pagitan ng sections, 12px sa pagitan ng survey cards) */
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body {
+  gap: 16px;
+}
+
+/* Members sheet: pantay na spacing */
+.chw-v2-root .ap-sheet.hc-pick.sv-msheet {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  row-gap: 12px;
+}
+
+.chw-v2-root .sv-msheet>.pl-chips {
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0;
+}
+
+.chw-v2-root .sv-msheet .mem-scroll {
+  padding-top: 4px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.chw-v2-root .pl-screen .sv-msheet .pd-screen .hm-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.chw-v2-root .pl-screen .sv-msheet .pd-screen .hm-list>li {
+  margin: 0;
+}
+
+/* Progress sa loob ng household card */
+.chw-v2-root .pl-screen .sv-hhcard {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+.chw-v2-root .sv-hhcard__count {
+  color: var(--gray-500);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.chw-v2-root .sv-hhcard__prog {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gray-200);
+  text-align: left;
+}
+
+.chw-v2-root .sv-hhcard__prog>b {
+  color: var(--cyan-700);
+  font-family: var(--font-num);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.chw-v2-root .sv-hhcard__prog>span:not(.sv-bar) {
+  display: grid;
+  gap: 2px;
+}
+
+.chw-v2-root .sv-hhcard__prog strong {
+  color: var(--slate-900);
+  font-family: var(--font-num);
+  font-size: 14px;
   font-weight: 700;
 }
 
-.chw-v2-root .sv-placeholder p {
-  max-width: 260px;
+.chw-v2-root .sv-hhcard__prog small {
+  color: var(--gray-500);
+  font-size: 12.5px;
+}
+
+.chw-v2-root .sv-hhcard__prog .sv-bar {
+  grid-column: 1 / -1;
+}
+
+.chw-v2-root .sv-hhcard__prog .sv-bar i {
+  background: var(--cyan-600);
+}
+
+/* Puti ang buong page, kasama ang search at filter area */
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body .sv-hh__tools,
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body .sv-hh__tools .pl-filters,
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body .sv-hh__tools .pl-chips {
+  background: var(--white);
+  box-shadow: none;
+  border: 0;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hh__body .sv-hh__tools {
+  position: static;
   margin: 0;
+  padding: 0;
+}
+
+/* Mas maliit at minimal na household card, cyan gradient sa kanan */
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard {
+  padding: 12px;
+  background: linear-gradient(90deg, var(--white) 45%, var(--cyan-50) 100%);
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard .hl-avatar {
+  width: 55px;
+  height: 55px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard .pl-row__id strong {
+  font-size: 15px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard .hl-addr {
+  margin-top: 10px;
+  padding-top: 10px;
+  font-size: 12.5px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog {
+  gap: 6px 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog>b {
+  font-size: 16px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog>span:not(.sv-bar) {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog strong {
+  font-size: 13px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog small {
+  font-size: 12px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog strong {
+  display: none;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog .sv-bar {
+  height: 5px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog .sv-bar i {
+  background: var(--cyan-700);
+}
+
+/* Walang divider lines; mas malinis na progress typography; cyan 600 */
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard .hl-addr {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog>span:not(.sv-bar) {
+  order: 1;
+  flex: 1;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog small {
   color: var(--gray-600);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog>b {
+  order: 2;
+  color: var(--cyan-700);
+  font-family: var(--font-num);
   font-size: 14px;
-  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog .sv-bar {
+  order: 3;
+  flex-basis: 100%;
+  height: 6px;
+}
+
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog .sv-bar i {
+  background: var(--cyan-600);
+}
+
+/* Isang divider sa pagitan ng household info at progress */
+.chw-v2-root .pl-screen.sv-hh .sv-hhcard__prog {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gray-200);
+}
+
+.chw-v2-root .sv-hhcard__count {
+  display: none;
+}
+
+/* Topbar: pangalan ng household kapag naka-scroll */
+.chw-v2-root .pl-screen.sv-hh .pl-topbar h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chw-v2-root .sv-title-swap {
+  animation: chw-v2-pl-fade .22s ease both;
+}
+
+/* Survey list: pamagat > deskripsyon > status */
+.chw-v2-root .sv-items {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chw-v2-root .pl-screen .sv-item {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+  transition: transform .2s var(--ease), background-color .2s ease;
+}
+
+.chw-v2-root .pl-screen .sv-item:active {
+  transform: scale(.98);
+  background: var(--cyan-50);
+}
+
+.chw-v2-root .sv-item__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--gray-400);
+}
+
+.chw-v2-root .sv-item__head strong {
+  color: var(--slate-900);
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+}
+
+.chw-v2-root .sv-item__head svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.chw-v2-root .sv-item__text {
+  padding-right: 28px;
+  color: var(--gray-600);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.chw-v2-root .sv-item__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--gray-500);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.chw-v2-root .sv-item .sv-bar {
+  height: 4px;
+  margin-top: 8px;
+}
+
+.chw-v2-root .sv-item .sv-bar i {
+  background: var(--cyan-600);
+}
+
+/* Soft shadow: kapareho ng sa Household Details */
+.chw-v2-root .pl-screen.sv-hh :is(.sv-item, .sv-hhcard) {
+  box-shadow: 0 1px 3px rgb(15 23 42 / .06), 0 10px 24px -10px rgb(15 23 42 / .16);
+}
+
+/* Title: fade na sumusunod sa scroll */
+.chw-v2-root .pl-screen.sv-hh .pl-topbar h1 {
+  display: grid;
+}
+
+.chw-v2-root .sv-fade {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chw-v2-root .sv-fade--page {
+  opacity: calc(1 - var(--p, 0) * 2);
+}
+
+.chw-v2-root .sv-fade--name {
+  opacity: calc(var(--p, 0) * 2 - 1);
+}
+
+/* Survey card chevron: cyan at nakagitna */
+.chw-v2-root .pl-screen .sv-item {
+  position: relative;
+  padding-right: 44px;
+}
+
+.chw-v2-root .sv-item__head svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  margin: 0;
+  color: var(--cyan-600);
+  transform: translateY(-50%);
+}
+
+.chw-v2-root .sv-item__text {
+  padding-right: 0;
+}
+
+/* Select Household: puti ang label at search area */
+.chw-v2-root .pl-screen.sv-picker .pl-content .pl-tools,
+.chw-v2-root .pl-screen.sv-picker .pl-content .pl-searchrow {
+  background: var(--white) !important;
 }

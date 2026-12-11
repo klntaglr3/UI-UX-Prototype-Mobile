@@ -6,6 +6,7 @@ import SolarIcon from '@/features/chw/_shared/components/Icon/Icon'
 import patientPhoto from '@/features/chw/_shared/assets/patient-photo.jpg'
 import shinPhoto from '@/features/chw/mobile/v2/assets/Shin.jpg'
 import { versionPath } from '@/registry'
+import LiquidBg from '@/features/chw/mobile/v2/pages/Households/LiquidBg'
 import { TagIcon } from '../CHW/PatientList'
 import { HouseholdEdit, HouseholdFab } from './HouseholdActions'
 import '../CHW/PatientList.css'
@@ -18,7 +19,7 @@ import { LayoutListIcon } from '@hugeicons/core-free-icons'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
 import useScrollBar from '@/features/chw/mobile/v2/hooks/useScrollBar'
 import MemberActionSheet from './MemberActionSheet'
-import MemberDetails from './MemberDetails'
+import MemberDetails, { Activity, CURRENT_STAFF } from './MemberDetails'
 import MemberStatusFlow from './MemberStatusFlow'
 import HouseholdAddMember from './HouseholdAddMember'
 import { ListRowSkeleton } from './HouseholdMembers'
@@ -29,7 +30,7 @@ const HomeGlyph = () => (
     <path d="M298.2 72.6C310.5 61.2 329.5 61.2 341.7 72.6L432 156.3L432 144C432 126.3 446.3 112 464 112L496 112C513.7 112 528 126.3 528 144L528 245.5L565.8 280.6C575.4 289.6 578.6 303.5 573.8 315.7C569 327.9 557.2 336 544 336L528 336L528 512C528 547.3 499.3 576 464 576L176 576C140.7 576 112 547.3 112 512L112 336L96 336C82.8 336 71 327.9 66.2 315.7C61.4 303.5 64.6 289.5 74.2 280.6L298.2 72.6zM304 384C277.5 384 256 405.5 256 432L256 528L384 528L384 432C384 405.5 362.5 384 336 384L304 384z" />
   </svg>
 )
-const HOUSEHOLD_ROLES = new Set(['Household Head', 'Spouse', 'Child', 'Parent', 'Grandparent', 'Grandchild', 'Sibling', 'Other Relative', 'Non-Relative', 'Other', 'Relationship not set'])
+const HOUSEHOLD_ROLES = new Set(['Household Head', 'Spouse', 'Child', 'Parent', 'Grandparent', 'Grandchild', 'Sibling', 'Other Relative', 'Non-Relative', 'Other', 'No role yet'])
 const XIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
 )
@@ -70,6 +71,20 @@ const FALLBACK = {
     { id: 'm5', name: 'Lola Rosa', role: 'Relative' },
   ],
 }
+/* mock history ng household: lahat ng state */
+const CREATED = { type: 'created', date: 'Mar 4, 2024', time: '9:15 AM', by: 'CHW Reyes' }
+const UPDATED = { type: 'updated', date: 'Jan 20, 2025', time: '2:30 PM', by: 'CHW Santos' }
+const DEACTIVATED = { type: 'deactivated', date: 'Aug 2, 2025', time: '11:05 AM', reason: 'Household Local Relocation', notes: 'Lumipat pansamantala sa ibang barangay.', by: 'CHW Santos' }
+const mockHistory = (status) => (status === 'Inactive'
+  ? {
+      log: [DEACTIVATED, UPDATED, CREATED],
+      deactivation: { reason: DEACTIVATED.reason, inactiveSince: '2025-08-02', notes: DEACTIVATED.notes },
+    }
+  : {
+      log: [{ type: 'restored', date: 'Feb 14, 2026', time: '8:50 AM', by: 'CHW Cruz' }, DEACTIVATED, UPDATED, CREATED],
+    })
+const withStaff = (m) => ({ ...m, log: (m.log || []).map((e) => (e.by ? e : { ...e, by: CURRENT_STAFF })) })
+
 const emptyArt = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/search.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 function EmptyState({ title, text, action, onAction }) {
@@ -84,6 +99,7 @@ function EmptyState({ title, text, action, onAction }) {
 }
 
 const SURVEY_EMPTY = {
+  All: ['No surveys available', 'Surveys for this household will appear here.'],
   'Not Started': ['No pending surveys', 'Every survey for this household has been started.'],
   'In Progress': ['No surveys in progress', 'Surveys you start will show up here.'],
   Completed: ['No completed surveys yet', 'Finished surveys will appear here.'],
@@ -94,20 +110,28 @@ const MEMBER_EMPTY = {
   Transferred: ['No transferred members', 'Members moved to another household will appear here.'],
 }
 
-const TABS = ['Details', 'Surveys', 'Members']
+const TABS = ['Details', 'Surveys', 'Members', 'History']
 const SURVEYS = [
-  { id: 's1', title: 'Environmental Readiness Assessment', status: 'Not Started', done: 0, total: 20 },
-  { id: 's2', title: 'Household Needs Tracker', status: 'Not Started', done: 0, total: 20 },
-  { id: 's3', title: 'Disaster Readiness Assessment', status: 'In Progress', done: 7, total: 20 },
-  { id: 's4', title: 'Community Needs Assessment', status: 'Completed', done: 20, total: 20, date: 'June 10,2026' },
-  { id: 's5', title: 'Community Participation', status: 'Completed', done: 20, total: 20, date: 'June 10,2026' },
-  { id: 's6', title: 'Digital Readiness Assessment', status: 'Completed', done: 20, total: 20, date: 'June 10,2026' },
+  { id: 's1', title: 'Environmental Readiness Assessment', text: 'Check your home and surroundings', status: 'Not Started', done: 0, total: 18 },
+  { id: 's2', title: 'Household Needs Tracker', text: 'Track government services and requests', status: 'Not Started', done: 0, total: 10 },
+  { id: 's3', title: 'Disaster Readiness Assessment', text: 'Check your household’s disaster readiness', status: 'In Progress', done: 7, total: 20 },
+  { id: 's4', title: 'Community Needs Assessment', text: 'Identify your household’s needs', status: 'Completed', done: 12, total: 12, date: 'June 10, 2026' },
+  { id: 's5', title: 'Community Participation', text: 'Identify needed community support', status: 'Completed', done: 8, total: 8, date: 'June 10, 2026' },
+  { id: 's6', title: 'Digital Readiness Assessment', text: 'Check your household’s digital skills', status: 'Completed', done: 15, total: 15, date: 'June 10, 2026' },
 ]
-const SURVEY_FILTERS = ['Not Started', 'In Progress', 'Completed']
-const KEY = { 'Not Started': 'idle', 'In Progress': 'prog', Completed: 'done' }
+/* mock: palitan ng totoong member surveys galing sa backend */
+const MEMBER_SURVEYS = [
+  { id: 'ms1', title: 'Health Risk Assessment', status: 'Not Started', done: 0, total: 20 },
+  { id: 'ms2', title: 'Nutrition Assessment', status: 'In Progress', done: 7, total: 20 },
+  { id: 'ms3', title: 'Immunization Record Check', status: 'Completed', done: 20, total: 20, date: 'June 10,2026' },
+]
+const SURVEY_FILTERS = ['All', 'Not Started', 'In Progress', 'Completed']
+/* mock: household na wala pang sinisimulang survey */
+const FRESH_SURVEYS = SURVEYS.map((s) => ({ ...s, status: 'Not Started', done: 0, date: undefined }))
+const SURVEY_TONE = { 'Not Started': 'none', 'In Progress': 'prog', Completed: 'done' }
 const L_EN = 'English (spoken & written)'
 const L_TL = 'Tagalog (spoken & written)'
-const MEMBERS = [
+export const MEMBERS = [
   /* ===== ACTIVE ===== */
   { id: 'm1', name: 'Dela Cruz, Shawn C.', sex: 'Male', age: 43, mrn: 'MR-00128', status: 'Active',
     tags: [{ label: 'Household Head', color: 'teal' }], more: 5,
@@ -160,12 +184,14 @@ const MEMBERS = [
 
   /* ===== INACTIVE ===== */
   { id: 'm10', name: 'Dela Cruz, Kobe', sex: 'Male', age: 43, mrn: 'MR-00131', status: 'Inactive', reason: 'Relocated', date: 'Sep 16, 2026',
+    notes: 'Lumipat na sa Cebu para sa bagong trabaho. Hindi na babalik sa barangay. Na-inform ang household head.',
     tags: [{ label: 'Other Relative', color: 'sky' }], more: 0, birthdate: '1983-01-09', ethnicity: 'Tagalog', languages: [L_EN, L_TL], joined: 'Apr 2, 2024',
     log: [
       { type: 'deactivated', date: 'Sep 16, 2026', reason: 'Relocated', by: 'CHW Santos' },
       { type: 'added', date: 'Apr 2, 2024', role: 'Other Relative', by: 'CHW Reyes' },
     ] },
   { id: 'm11', name: 'Dela Cruz, Teresita A.', sex: 'Female', age: 78, mrn: 'MR-00139', status: 'Inactive', reason: 'Deceased', date: 'Jul 3, 2026',
+    notes: 'Pumanaw sa ospital dahil sa komplikasyon ng hypertension. Nakumpirma ng pamilya sa home visit.',
     tags: [{ label: 'Parent', color: 'indigo' }, { label: 'Senior', color: 'slate' }], more: 0, birthdate: '1948-10-15', ethnicity: 'Kapampangan', languages: [L_TL], joined: 'Mar 4, 2024',
     log: [
       { type: 'deactivated', date: 'Jul 3, 2026', reason: 'Deceased', by: 'CHW Reyes' },
@@ -174,6 +200,7 @@ const MEMBERS = [
 
   /* ===== TRANSFERRED ===== */
   { id: 'm12', name: 'Dela Cruz, Kobe R.', sex: 'Male', age: 24, mrn: 'MR-00132', status: 'Transferred', to: 'Santos Household', date: 'Sep 16, 2026', time: '10:42 AM',
+    notes: 'Lumipat sa bahay ng asawa. Kumpleto na ang transfer papers at na-update ang address.',
     tags: [{ label: 'Sibling', color: 'orange' }], more: 0, birthdate: '2002-08-22', ethnicity: 'Tagalog', languages: [L_EN, L_TL], joined: 'Mar 4, 2024',
     log: [
       { type: 'transferred_out', date: 'Sep 16, 2026', time: '10:42 AM', to: 'Santos Household', reason: 'Moved in with spouse', by: 'CHW Santos' },
@@ -191,6 +218,7 @@ const MEMBERS = [
     log: [{ type: 'added', date: 'Mar 4, 2024', role: 'Grandparent', by: 'CHW Reyes' }] },
 ]
 const MEMBER_FILTERS = ['Active', 'Inactive', 'Transferred']
+
 const MEMBER_PAGE = 8
 /* Ayos ng role: Head muna. Pangalan ang batayan kapag magkapareho ang role. */
 const ROLE_ORDER = [...HOUSEHOLD_ROLES]
@@ -265,15 +293,43 @@ const Grid = ({ items, even, onChange }) => (
     ))}
   </dl>
 )
-function SurveysTab({ onOpen }) {
+function SurveysTab({ onOpen, surveys = SURVEYS }) {
   const [q, setQ] = useState('')
-  const [filter, setFilter] = useState('Not Started')
-  const completed = SURVEYS.filter((s) => s.status === 'Completed').length
-  const pct = Math.round((completed / SURVEYS.length) * 100)
-  const list = useMemo(() => SURVEYS.filter((s) =>
-    s.status === filter && s.title.toLowerCase().includes(q.trim().toLowerCase())), [q, filter])
+  const [filter, setFilter] = useState('All')
+  const completed = surveys.filter((s) => s.status === 'Completed').length
+  const pct = Math.round((completed / (surveys.length || 1)) * 100)
+  const list = useMemo(() => surveys.filter((s) =>
+    (filter === 'All' || s.status === filter) && s.title.toLowerCase().includes(q.trim().toLowerCase())), [surveys, q, filter])
   const R = 30
   const C = 2 * Math.PI * R
+
+  const surveyCard = (s) => {
+    const tone = SURVEY_TONE[s.status]
+    return (
+      <button type="button" className={`sv-item sv-item--${tone}`} onClick={() => onOpen(s.title)}>
+        <span className="sv-item__head">
+          <strong>{s.title}</strong>
+          <Icon name="right" size={16} />
+        </span>
+        <span className="sv-item__text">{s.text}</span>
+        <span className="sv-item__foot">
+          <span className={`sv-st sv-st--${tone}`}>
+            {s.status === 'Completed' && (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12.5l3 3 5-6" /></svg>
+            )}
+            {s.status === 'In Progress' && <i aria-hidden="true" />}
+            {s.status}
+          </span>
+          <span>{s.status === 'Completed' ? s.date : s.status === 'In Progress' ? `${s.done} of ${s.total} answered` : `${s.total} questions`}</span>
+        </span>
+        {s.status === 'In Progress' && (
+          <span className="sv-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((s.done / s.total) * 100)}>
+            <i style={{ width: `${(s.done / s.total) * 100}%` }} />
+          </span>
+        )}
+      </button>
+    )
+  }
 
   return (
     <div className="hs">
@@ -286,7 +342,7 @@ function SurveysTab({ onOpen }) {
 <div className="pl-chips hs-chips" role="group" aria-label="Survey status">
   {SURVEY_FILTERS.map((f) => (
     <button key={f} type="button" aria-pressed={filter === f} className={`pl-chip${filter === f ? ' is-on' : ''}`} onClick={() => setFilter(f)}>
-      {f}<span>{SURVEYS.filter((s) => s.status === f).length}</span>
+      {f}<span>{surveys.filter((s) => f === 'All' || s.status === f).length}</span>
     </button>
   ))}
 </div>
@@ -297,39 +353,25 @@ function SurveysTab({ onOpen }) {
         </svg>
         <b className="hs-progress__pct pd-num">{pct}%</b>
         <div className="hs-progress__txt">
-          <strong>Overall progress</strong>
-          <small>{completed} of {SURVEYS.length} surveys completed</small>
+<strong>{surveys.every((s) => s.status === 'Not Started') ? 'No surveys started yet' : 'Overall progress'}</strong>
+<small>{surveys.every((s) => s.status === 'Not Started')
+  ? 'Tap a survey below to begin.'
+  : `${completed} of ${surveys.length} surveys completed`}</small>
         </div>
       </div>
 
       {list.length ? (
-        <ul className="hs-list">
+        <ul className="sv-items">
           {list.map((s, i) => (
             <li key={s.id} style={{ '--i': i }}>
-<button type="button" className={`hs-card hs-card--${KEY[s.status]}`} onClick={() => onOpen(s.title)}>
-  <span className="hs-card__main">
-    <strong>{s.title}</strong>
-    <span className="hs-card__meta">
-      <span className={`hs-tag hs-tag--${KEY[s.status]}`}>
-        {s.status === 'Completed' && (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.7 2.7L16 9.5" /></svg>
-        )}
-        {s.status === 'In Progress' && <i className="hs-dot" />}
-        {s.status}
-      </span>
-      <small className="pd-num">{s.status === 'Completed' ? s.date : `${s.done} of ${s.total} Completed`}</small>
-    </span>
-    <span className="hs-bar"><i style={{ width: `${(s.done / s.total) * 100}%` }} /></span>
-  </span>
-  <Icon name="right" size={16} className="hs-card__chev" />
-</button>
+              {surveyCard(s)}
             </li>
           ))}
         </ul>
       ) : (() => {
         const text = q.trim()
         if (!text) return <EmptyState title={SURVEY_EMPTY[filter][0]} text={SURVEY_EMPTY[filter][1]} />
-        const other = SURVEY_FILTERS.find((f) => f !== filter && SURVEYS.some((s) => s.status === f && s.title.toLowerCase().includes(text.toLowerCase())))
+        const other = SURVEY_FILTERS.find((f) => f !== 'All' && f !== filter && surveys.some((s) => s.status === f && s.title.toLowerCase().includes(text.toLowerCase())))
         return other
           ? <EmptyState title={`No “${text}” in ${filter}`} text="This survey is under a different status."
               action={`Show matches in ${other}`} onAction={() => setFilter(other)} />
@@ -342,7 +384,7 @@ function SurveysTab({ onOpen }) {
 const motionWait = (ms) => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms)
 
 /* Laman ng member card: gamit ng list row at ng action sheet para iisa ang itsura */
-function MemberBody({ m, compact, trailing }) {
+export function MemberBody({ m, compact, trailing }) {
   const female = m.sex === 'Female'
   const off = m.status !== 'Active'
   const mrn = <span className="pl-tag pl-tag--mrn">{m.mrn}</span>
@@ -399,7 +441,7 @@ function MemberBody({ m, compact, trailing }) {
   )
 }
 
-function MembersTab({ onOpen, onSay, members, onStatus, highlight, onHighlightDone }) {
+function MembersTab({ onOpen, onSay, members, onStatus, highlight, onHighlightDone, locked }) {
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState('Active')
   const [view, setView] = useState('cards') // 'cards' | 'compact'
@@ -464,7 +506,6 @@ function MembersTab({ onOpen, onSay, members, onStatus, highlight, onHighlightDo
 
   const act = (key, m) => {
     if (key === 'view') return onOpen(m)
-    if (key === 'transfer') return onSay(`Transfer ${m.name}: not connected yet`)
     onStatus({ kind: key, member: m })
   }
 
@@ -497,10 +538,10 @@ function MembersTab({ onOpen, onSay, members, onStatus, highlight, onHighlightDo
         <>
         <ul key={`${view}-${filter}`} className={`pl-list hm-list${compact ? ' pl-list--compact' : ''}`}>
           {shown.map((m, i) => {
-            const off = m.status !== 'Active'
+            const off = locked || m.status !== 'Active'
             return (
               <li key={m.id} data-member={m.id} style={{ '--i': i % MEMBER_PAGE }}
-                className={`hm-item${off ? ' is-off' : ''}${highlight?.includes(m.id) ? ' is-new' : ''}`}>
+                className={`hm-item${off ? ' is-off' : ''}${locked ? ' is-locked' : ''}${highlight?.includes(m.id) ? ' is-new' : ''}`}>
                 <button type="button" className={`pl-row hm-row${off ? ' is-off' : ''}`} onClick={() => setMenu(m)}>
                   <MemberBody m={m} compact={compact} trailing={<span className="hm-more-gap" aria-hidden="true" />} />
                 </button>
@@ -517,7 +558,7 @@ function MembersTab({ onOpen, onSay, members, onStatus, highlight, onHighlightDo
         </>
       ) : (() => {
         const text = q.trim()
-        if (!text) return <EmptyState title={MEMBER_EMPTY[filter][0]} text={MEMBER_EMPTY[filter][1]} />
+        if (!text) return <EmptyState title={MEMBER_EMPTY[filter][0]} text={locked && filter === 'Active' ? 'Restore this household to add members.' : MEMBER_EMPTY[filter][1]} />
         const other = MEMBER_FILTERS.find((f) => f !== filter && base.some((m) => m.status === f))
         return other
           ? <EmptyState title={`No “${text}” in ${filter}`} text="This member is under a different status."
@@ -527,22 +568,28 @@ function MembersTab({ onOpen, onSay, members, onStatus, highlight, onHighlightDo
       })()}
 
       {menu && layer(
-        <MemberActionSheet member={menu} onClose={() => setMenu(null)} onAction={act} />
+        <MemberActionSheet member={menu} viewOnly={locked} onClose={() => setMenu(null)} onAction={act} />
       )}
 
     </div>
   )
 }
+
 export default function HouseholdDetails() {
   const navigate = useNavigate()
   const route = useLocation()
-  const { updateHousehold } = useOutletContext() || {}
+    const { updateHousehold, households = [] } = useOutletContext() || {}
   const [savedHousehold, setSavedHousehold] = useState(null)
-  const hh = { ...FALLBACK, ...(route.state?.household || {}), ...(savedHousehold || {}) }
+  const merged = { ...FALLBACK, ...(route.state?.household || {}), ...(savedHousehold || {}) }
+  const hh = { ...mockHistory(merged.status), ...merged }
   const scroller = useRef(null)
   const timer = useRef(null)
   const [tab, setTab] = useState('Details')
-  const [roster, setRoster] = useState(() => hh.memberList || MEMBERS)
+  const [roster, setRoster] = useState(() => {
+  // ang HH-00027 na may mock head lang: gamitin ang buong MEMBERS
+  const saved = hh.memberList?.some((m) => m.id === 'm-0-head') ? null : hh.memberList
+  return (saved || MEMBERS).filter((m) => !/^m(1[5-9]|2[0-5])$/.test(m.id))
+})
   const [viewing, setViewing] = useState(null)
   const { bar, stuck, onScroll } = useScrollBar()
   const [toast, setToast] = useState(null)
@@ -552,7 +599,13 @@ export default function HouseholdDetails() {
   const [highlight, setHighlight] = useState(null) // ids ng kakadagdag lang
   const addedIds = useRef([])
   const [statusFlow, setStatusFlow] = useState(null) // { kind, member }
-
+  // i-save ang members para hindi mawala paglabas ng household
+  useEffect(() => { updateHousehold?.({ id: hh.id, memberList: roster }) }, [roster])
+  const getRoster = (h) => h.memberList || (h.id === hh.id ? roster : []) 
+  const transferIn = (moved, dest) => updateHousehold?.({
+    id: dest.id,
+    memberList: [...getRoster(dest).filter((m) => m.id !== moved.id), withStaff(moved)],
+  })
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const unresolved = roster.filter((m) => m.status === 'Active' && m.needsRole).length
@@ -568,13 +621,27 @@ export default function HouseholdDetails() {
     const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340
     setTimeout(() => navigate(versionPath('/households'), { replace: true }), wait)
   }
+
+  const logEntry = (type, extra) => {
+    const now = new Date()
+    return {
+      type,
+      date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      time: now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+      by: CURRENT_STAFF,
+      ...extra,
+    }
+  }
   const saveEdit = (updated) => {
-    setSavedHousehold(updated)
-    updateHousehold?.(updated)
+    const next = { ...updated, log: [logEntry('updated'), ...(hh.log || [])] }
+    setSavedHousehold(next)
+    updateHousehold?.(next)
   }
   const toggleStatus = (deactivation) => {
     const status = hh.status === 'Active' ? 'Inactive' : 'Active'
-    const updated = { id: hh.id, status }
+    const reason = deactivation?.reason === 'Other (specify)' ? deactivation.specify : deactivation?.reason
+    const entry = status === 'Inactive' ? logEntry('deactivated', { reason }) : logEntry('restored')
+    const updated = { id: hh.id, status, log: [entry, ...(hh.log || [])] }
     if (status === 'Inactive' && deactivation) updated.deactivation = deactivation
     setSavedHousehold((current) => ({ ...current, ...updated }))
     updateHousehold?.(updated)
@@ -583,7 +650,7 @@ export default function HouseholdDetails() {
   // Ang MembersTab na ang nag-aayos ayon sa role
   const addMember = (member) => {
     addedIds.current.push(member.id)
-    setRoster((list) => [...list, member])
+    setRoster((list) => [...list, withStaff(member)])
   }
   const closeAdd = (message) => {
     setAdding(false)
@@ -595,6 +662,7 @@ export default function HouseholdDetails() {
   const closeStatus = (result) => {
     setStatusFlow(null)
     if (!result) return
+        setViewing(null) // balik sa listahan para makita ang pagbabago
     say(result.message)
     if (result.highlight) setHighlight([result.highlight])
   }
@@ -624,6 +692,7 @@ export default function HouseholdDetails() {
 
         <main className="pd-content" ref={scroller} onScroll={onScroll}>
           <section className="pd-hero" aria-label="Household profile">
+                        <LiquidBg muted={!active} />
             <div className="pd-hero__avatar hd-avatar">
               <img src={hh.photo || hhProfile} alt={`Photo of ${hh.name}`} />
             </div>
@@ -640,12 +709,12 @@ export default function HouseholdDetails() {
           <Tabs tab={tab} stuck={stuck} count={roster.length} onTab={goTab} />
 
           <div className="pd-body" key={tab}>
-            {active && !editing && tab !== 'Surveys' && unresolved > 0 && head && (
-              <div className="hd-resolve" role="status">
-                <span><b>{unresolved} {unresolved === 1 ? 'relationship' : 'relationships'} to resolve</b>
-                  <small>Marked as “Other” for now.</small></span>
-                <button type="button" onClick={() => setStatusFlow({ kind: 'resolve', member: head })}>Resolve</button>
-              </div>
+            {active && !editing && (tab === 'Details' || tab === 'Members') && unresolved > 0 && head && (
+              <button type="button" className="hd-resolve" onClick={() => setStatusFlow({ kind: 'resolve', member: head })}>
+                <span><b>Set {unresolved} {unresolved === 1 ? 'relationship' : 'relationships'}</b>
+                  <small>Choose how they’re related to the new head.</small></span>
+                <Icon name="right" size={16} />
+              </button>
             )}
             {tab === 'Details' && (
               <>
@@ -664,8 +733,15 @@ export default function HouseholdDetails() {
                 )}
               </>
             )}
-            {tab === 'Surveys' && <SurveysTab onOpen={(t) => say(`${t}: not connected yet`)} />}
-            {tab === 'Members' && <MembersTab members={roster} onStatus={setStatusFlow} onSay={say}
+                        {tab === 'History' && (
+              <section className="pd-block">
+                <div className="pd-block__head"><h2>Household  history</h2></div>
+                <Activity m={{ log: hh.log }} subject="household" />
+              </section>
+            )}
+            {tab === 'Surveys' && <SurveysTab surveys={hh.id === 'HH-00028' ? FRESH_SURVEYS : SURVEYS}
+  onOpen={(t) => say(`${t}: not connected yet`)} />}
+            {tab === 'Members' && <MembersTab locked={!active} members={roster} onStatus={setStatusFlow} onSay={say}
               onOpen={setViewing} highlight={highlight} onHighlightDone={() => setHighlight(null)} />}
           </div>
         </main>
@@ -681,11 +757,18 @@ export default function HouseholdDetails() {
       </div>
 
       {viewing && <MemberDetails key={viewing.id} member={roster.find((x) => x.id === viewing.id) || viewing}
-        household={{ name: hh.name, id: hh.id }} members={roster} onOpenMember={setViewing}
+        household={{ name: hh.name, id: hh.id, active }}
         address={[hh.region, hh.province, hh.city, hh.barangay, hh.purok, hh.street, hh.zip]}
-        tagIcon={MemberTagIcon} onSay={say} onClose={() => setViewing(null)} />}
+                tagIcon={MemberTagIcon} onSay={say} paused={Boolean(statusFlow)}
+        toast={toast && <DetailToast key={toast.id} message={toast.message} onDismiss={() => setToast(null)} />}
+        onAction={active ? (kind) => {
+          const member = roster.find((x) => x.id === viewing.id) || viewing
+          setStatusFlow({ kind, member })
+        } : undefined}
+        renderSurveys={(m) => <SurveysTab surveys={m.surveys || MEMBER_SURVEYS} onOpen={(t) => say(`${t}: not connected yet`)} />} onClose={() => setViewing(null)} />}
       {adding && <HouseholdAddMember members={roster} onAdd={addMember} onClose={closeAdd} />}
-      {statusFlow && <MemberStatusFlow {...statusFlow} members={roster} onApply={setRoster} onClose={closeStatus} />}
+            {statusFlow && <MemberStatusFlow {...statusFlow} members={roster} household={{ id: hh.id, name: hh.name }}
+        households={households} getRoster={getRoster} onTransfer={transferIn} onApply={(update) => setRoster((list) => update(list).map(withStaff))} onClose={closeStatus} />}
       {editing && <HouseholdEdit household={hh} fallbackPhoto={hhProfile} onSave={saveEdit} onClose={() => setEditing(false)} />}
     </div>
   )

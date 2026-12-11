@@ -454,6 +454,7 @@ export default function PatientList() {
       <BottomNav active="Patients" onPress={(label) => {
         if (label === 'Home') return goHome()
         if (label === 'Households') return navigate(versionPath('/households'))
+        if (label === 'Surveys') return navigate(versionPath('/surveys'))
         if (label !== 'Patients') say(`${label}: not connected yet`)
       }} />
 

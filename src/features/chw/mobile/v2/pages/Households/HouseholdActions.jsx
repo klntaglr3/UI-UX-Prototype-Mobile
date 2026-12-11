@@ -143,12 +143,6 @@ function DeactivationForm({ onClose, onDeactivate }) {
         <form className="ap-form" noValidate onSubmit={submit}>
           <div className="ap-scroll">
             <section className="ap-card hd-deactivation__card" aria-label="Deactivation details">
-              <header className="ap-card__head">
-                <div>
-                  <h2>Deactivation details</h2>
-                  <p>Provide the reason and date this household became inactive.</p>
-                </div>
-              </header>
               <div className="ap-fields">
                 <div className="ap-field">
                   <label className="ap-label" htmlFor="hd-deactivation-reason">
@@ -702,9 +696,9 @@ export function HouseholdEdit({ household, fallbackPhoto, onSave, onClose }) {
             onDismiss={() => { clearTimeout(toastTimer.current); setToast(null) }} />
         )}
         {discard && (
-          <Confirm title="Leave Without Saving?" text="Your changes will be lost if you leave this page."
+          <ConfirmSheet kind="discard" title="Leave Without Saving?" text="Your changes will be lost if you leave this page."
             ok="Yes, Leave" okTone="danger-solid" cancel="No, Stay"
-            onOk={() => leave()} onClose={() => setDiscard(false)} />
+            onOk={() => leave()} onCancel={() => setDiscard(false)} />
         )}
         {saveSheet && (
           <ConfirmSheet

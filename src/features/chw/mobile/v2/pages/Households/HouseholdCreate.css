@@ -1,5 +1,5 @@
 /* ===== Create Household ===== */
-.chw-v2-root .hc-stepper { flex: none; padding: 32px 16px 12px; background: var(--white); border-bottom: 1px solid var(--gray-100); }
+.chw-v2-root .hc-stepper { flex: none; padding: 32px 16px 12px; background: var(--white);  }
 .chw-v2-root .hc-step__title { margin: 0 0 10px; color: var(--gray-900); font-family: var(--font-num); font-size: 16px; font-weight: 600; }
 .chw-v2-root .hc-step__title b { color: var(--cyan-600); font-weight: 700; }
 .chw-v2-root .hc-step__bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
