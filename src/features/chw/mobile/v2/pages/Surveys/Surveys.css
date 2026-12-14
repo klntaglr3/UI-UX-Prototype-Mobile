@@ -1027,3 +1027,27 @@ body:has(.v2-page.sv-picker-open) {
 .chw-v2-root .pl-screen.sv-picker .pl-content .pl-searchrow {
   background: var(--white) !important;
 }
+/* Survey card hierarchy: kulay lang sa title, badge, at chevron */
+.chw-v2-root .pl-screen .sv-item { transition: transform .2s var(--ease), background-color .2s ease, border-color .2s ease; }
+
+/* Soft gradient: puti sa kaliwa, napakahinang tint sa kanan. Neutral ang border. */
+.chw-v2-root .pl-screen .sv-item--prog { background: linear-gradient(90deg, var(--white) 55%, var(--cyan-50) 100%); }
+.chw-v2-root .pl-screen .sv-item--done { background: linear-gradient(90deg, var(--white) 55%, var(--emerald-50) 100%); }
+.chw-v2-root .pl-screen .sv-item--none { background: linear-gradient(90deg, var(--white) 55%, var(--gray-50) 100%); }
+
+/* In Progress */
+.chw-v2-root .sv-item--prog .sv-item__head strong { color: var(--cyan-700); }
+.chw-v2-root .sv-item--prog .sv-item__head svg { color: var(--cyan-600); }
+
+/* Completed */
+.chw-v2-root .sv-item--done .sv-item__head strong { color: var(--emerald-800); }
+.chw-v2-root .sv-item--done .sv-item__head svg { color: var(--emerald-600); }
+
+/* Not Started */
+.chw-v2-root .sv-item--none .sv-item__head strong { color: var(--slate-800); }
+.chw-v2-root .sv-item--none .sv-item__head svg { color: var(--gray-400); }
+.chw-v2-root .sv-item--none .sv-st {
+  border-color: var(--gray-200);
+  background: var(--gray-100);
+  color: var(--gray-700);
+}

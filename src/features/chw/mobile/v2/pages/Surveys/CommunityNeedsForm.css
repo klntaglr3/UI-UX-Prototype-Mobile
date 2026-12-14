@@ -30,7 +30,8 @@
 .chw-v2-root .ap-screen .ap-actions .ap-btn--primary:not(:disabled) { box-shadow: var(--shadow-soft); }
 
 /* ===== Ranking ===== */
-.chw-v2-root .cn { display: grid; gap: 16px; }
+.chw-v2-root .cn { display: grid; gap: 0; }
+.chw-v2-root .cn > .cn-progress--sticky { margin-bottom: 4px; }
 
 .chw-v2-root .cn-progress { display: grid; gap: 8px; color: var(--gray-600); font-size: 13px; font-weight: 500; }
 .chw-v2-root .cn-progress b { color: var(--slate-900); font-family: var(--font-num); font-weight: 700; }
@@ -85,3 +86,58 @@
   .chw-v2-root .cn-item.is-flash, .chw-v2-root .cn-item.is-flash .cn-n { animation: none; }
   .chw-v2-root .cn-progress i b { transition: none; }
 }
+/* ===== Drag to reorder ===== */
+.chw-v2-root .cn-list > li { transition: transform .2s var(--ease); }
+.chw-v2-root .cn-list.is-dragging { user-select: none; }
+
+.chw-v2-root .pl-screen .cn-ctrl .cn-grip {
+  width: 44px;
+  color: var(--cyan-700);
+  cursor: grab;
+  touch-action: none;       /* para hindi mag-scroll habang humihila */
+}
+.chw-v2-root .pl-screen .cn-ctrl .cn-grip:active { cursor: grabbing; }
+.chw-v2-root .pl-screen .cn-ctrl .cn-grip:focus-visible { outline: 2px solid var(--cyan-500); outline-offset: -2px; }
+
+/* Row na hinihila: lumulutang, sumusunod sa daliri */
+.chw-v2-root .cn-list > li.is-drag {
+  position: relative;
+  z-index: 5;
+  transition: none;
+  transform-origin: center;
+  box-shadow: 0 12px 24px -8px rgb(8 51 68 / .3);
+  border-color: var(--cyan-600);
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .cn-list > li { transition: none; }
+}
+.chw-v2-root .ap-screen .ap-actions .ap-btn--primary { flex: 1; width: 100%; }
+/* ===== Sync status ===== */
+.chw-v2-root .cn-progress__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chw-v2-root .cn-sync { display: inline-flex; align-items: center; gap: 6px; color: var(--gray-500); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.chw-v2-root .cn-sync i { width: 7px; height: 7px; border-radius: 50%; background: var(--gray-400); }
+.chw-v2-root .cn-sync--synced { color: var(--emerald-700); }
+.chw-v2-root .cn-sync--synced i { background: var(--emerald-500); }
+.chw-v2-root .cn-sync--syncing { color: var(--cyan-700); }
+.chw-v2-root .cn-sync--syncing i { background: var(--cyan-500); animation: cn-blink 1s ease-in-out infinite; }
+.chw-v2-root .cn-sync--offline { color: var(--yellow-800); }
+.chw-v2-root .cn-sync--offline i { background: var(--yellow-500); }
+@keyframes cn-blink { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .chw-v2-root .cn-sync--syncing i { animation: none; } }
+/* Sticky progress: kasama sa topbar pag nakadikit */
+.chw-v2-root .cn-progress--sticky {
+  position: sticky; top: 0; z-index: 3;
+  margin: -4px -33px 16px; padding: 12px 33px 14px; /* 33 = scroll padding 16 + card border 1 + card padding 16 */
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  transition: background-color .3s ease, box-shadow .35s var(--ease), border-color .35s var(--ease);
+}
+.chw-v2-root .cn-progress--sticky.is-stuck {
+  background: var(--white);
+  border-bottom-color: var(--gray-200);
+  box-shadow: 0 4px 12px -6px rgb(15 23 42 / .08);
+}
+.chw-v2-root .ap-screen .pl-topbar { transition: border-color .3s ease; }
+.chw-v2-root .ap-screen:has(.cn-progress--sticky.is-stuck) .pl-topbar { border-bottom-color: transparent; }

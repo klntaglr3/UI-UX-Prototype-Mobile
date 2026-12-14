@@ -21,13 +21,15 @@ const FIELDS = [
 ]
 
 const empty = (v) => !String(v || '').trim()
-function PickSheet({ field, selected, onChange, onClose }) {
+export function PickSheet({ field, selected, onChange, onClose }) {
   const [other, setOther] = useState('')
+  const [q, setQ] = useState('')
   const [out, setOut] = useState(false)
   const [trigger] = useState(() => document.activeElement)
   const focusRef = useRef(null)
   const timer = useRef(null)
   const options = [...new Set([...field.options, ...selected])]
+  const shown = options.filter((o) => o.toLowerCase().includes(q.trim().toLowerCase()))
   const target = selected[0] ?? options[0]
 
   const close = () => {
@@ -60,24 +62,36 @@ function PickSheet({ field, selected, onChange, onClose }) {
   return (
     <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
       <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={close} />
-      <div className={`ap-sheet ap-sheet--pick as-sheet${drag.cls}`} style={drag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="as-pick-t">
+      <div className={`ap-sheet ap-sheet--pick as-sheet${field.tall ? ' as-sheet--tall' : ''}${drag.cls}`} style={drag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="as-pick-t">
         <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
-        <h2 id="as-pick-t">{field.label}</h2>
-
+        {field.tall ? (
+          <div className="as-head">
+            <h2 id="as-pick-t">{field.label}</h2>
+            <button type="button" className="pl-round" aria-label="Close" onClick={close}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+        ) : <h2 id="as-pick-t">{field.label}</h2>}
         <div className="ap-pick">
-          {options.map((o) => {
+          {field.searchable && (
+            <input type="search" className="ap-input ap-pick__search" aria-label={`Search ${field.label}`} placeholder="Search…"
+              value={q} onChange={(e) => setQ(e.target.value)} />
+          )}
+          {shown.map((o) => {
             const on = selected.includes(o)
             return (
               <button key={o} ref={o === target ? focusRef : null} type="button" className="ap-pick__row"
                 aria-pressed={on} aria-current={on ? 'true' : undefined} onClick={() => choose(o)}>
                 <span>{o}</span>
-                {on && <CheckMark />}
+                {field.tick
+                  ? <span className={`as-circle${on ? ' is-on' : ''}`} aria-hidden="true">{on && <CheckMark small />}</span>
+                  : on && <CheckMark />}
               </button>
             )
           })}
         </div>
 
-        <div className="as-other">
+        <div className="as-other" style={field.noOther ? { display: 'none' } : undefined}>
           <input className="ap-input" aria-label={`Other ${field.label}`} placeholder="Other, type here" maxLength={MAX.other}
             value={other} onChange={(e) => setOther(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), add())} />

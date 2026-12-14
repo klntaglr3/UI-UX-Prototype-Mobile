@@ -1,0 +1,35 @@
+/* Shared survey form layout: divided questions, label typography.
+   Used by Community Participation and Digital Readiness (same rules as Disaster Readiness). */
+/* Questions: roomy, one divider between each */
+.chw-v2-root .ap-fields.sf-fields { gap: 0; }
+.chw-v2-root .sf-fields > .ap-field,
+.chw-v2-root .sf-fields > .ap-fieldset { padding: 24px 0; border-top: 1px solid var(--gray-200); }
+.chw-v2-root .sf-fields > :first-child { padding-top: 0; border-top: 0; }
+.chw-v2-root .sf-fields > :last-child { padding-bottom: 0; }
+.chw-v2-root .sf-fields .ap-label {
+  margin-bottom: 14px; color: var(--slate-800); font-family: var(--font-num); font-size: 15px; font-weight: 600; line-height: 1.45; letter-spacing: -.005em;
+}
+.chw-v2-root .sf-fields .ap-label .ap-opt { font-family: var(--font-ui); }
+.chw-v2-root .sf-fields .cp-list { gap: 10px; }
+.chw-v2-root .sf-fields .dr-other { margin-top: 12px; }
+.chw-v2-root .sf-fields .dr-scale { margin-top: 12px; }
+
+/* Community Participation: "select all" row first, then one divided group per category */
+.chw-v2-root .cp-wrap.sf-fields { gap: 0; }
+.chw-v2-root .cp-wrap.sf-fields > .ap-fieldset { margin-top: 44px; padding: 0; border: 0; }
+
+/* Keep the first category closer to "Select all"; use gray for the count badge. */
+.chw-v2-root .cp-wrap.sf-fields > .cp-opt + .ap-fieldset { margin-top: 28px; }
+.chw-v2-root .cp-wrap .ap-fieldset > legend.ap-label { margin-bottom: 0; padding: 0; color: var(--cyan-700); font-size: 15px; font-weight: 700; }
+.chw-v2-root .cp-wrap .ap-fieldset > legend.ap-label .ap-opt { border-color: var(--gray-200); background: var(--gray-100); color: var(--gray-600); }
+.chw-v2-root .cp-wrap .ap-fieldset > .cp-list { margin-top: 12px; }
+
+.chw-v2-root .cp-opt--all:not(.is-on):not(.is-mixed) {
+  min-height: 60px; border-color: var(--cyan-200);
+  background: linear-gradient(90deg, var(--white) 35%, var(--cyan-50) 100%); color: var(--cyan-800);
+}
+.chw-v2-root .cp-opt--all .cp-opt__txt { font-size: 16px; }
+.chw-v2-root .cp-opt--all:not(.is-on):not(.is-mixed) .cp-count { background: var(--cyan-100); color: var(--cyan-800); }
+
+/* "Select all" row is the first child, so the generic first-child reset removed its top border: restore it */
+.chw-v2-root .cp-wrap.sf-fields > .cp-opt:first-child { padding: 0 14px; border-top-style: solid; border-top-width: 1px; }

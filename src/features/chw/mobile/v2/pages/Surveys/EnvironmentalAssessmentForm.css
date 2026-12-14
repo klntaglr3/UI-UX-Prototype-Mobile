@@ -1,0 +1,18 @@
+.chw-v2-root .ea-fields { display: grid; gap: 0; }
+.chw-v2-root .ea-step-title { margin: 0; color: var(--slate-800); font-family: var(--font-num); font-size: 16px; font-weight: 700; }
+.chw-v2-root .ea-step-text { margin: 6px 0 0; color: var(--gray-600); font-size: 14px; line-height: 1.45; }
+.chw-v2-root .ea-fields > .ea-question { min-width: 0; margin: 0; padding: 22px 0; border: 0; border-top: 1px solid var(--gray-200); animation: chw-v2-pl-rise .4s var(--ease) both; }
+.chw-v2-root .ea-fields > .ea-question:first-child { padding-top: 0; border-top: 0; }
+.chw-v2-root .ea-fields > .ea-question:last-child { padding-bottom: 0; }
+.chw-v2-root .ea-fields .ea-question > legend.ap-label { float: left; width: 100%; margin: 0 0 12px; padding: 0; color: var(--slate-800); font-family: var(--font-num); font-size: 15px; font-weight: 600; line-height: 1.45; }
+.chw-v2-root .ea-fields .ea-question > legend.ap-label + * { clear: both; }
+.chw-v2-root .ea-question .cp-list { gap: 10px; }
+.chw-v2-root .ea-question .dz-choice { gap: 10px; }
+.chw-v2-root .ea-question .ap-select { text-align: left; }
+.chw-v2-root .ea-other { margin-top: 12px; }
+.chw-v2-root .ea-fields .dr-scale { margin-top: 8px; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .ea-fields > .ea-question { animation: none; }
+}

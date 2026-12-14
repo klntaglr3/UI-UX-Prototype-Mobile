@@ -16,7 +16,7 @@ const wait = (ms) => (window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 /* Pumili ng household para sa survey. Kapareho ng My Households (scroll, search, pull to refresh)
    pero active households lang, walang filter at walang list/card switch. */
-export default function SurveyHouseholdPicker({ onPick, onClose }) {
+export default function SurveyHouseholdPicker({ onPick, onClose, paused = false }) {
   const scroller = useRef(null)
   const sentinel = useRef(null)
   const startY = useRef(null)
@@ -46,7 +46,7 @@ export default function SurveyHouseholdPicker({ onPick, onClose }) {
     later(() => { onClose(); after?.() }, wait(340))
   }
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && !searching && close()
+    const onKey = (e) => e.key === 'Escape' && !searching && !paused && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
@@ -54,7 +54,7 @@ export default function SurveyHouseholdPicker({ onPick, onClose }) {
   const results = ACTIVE
   const shown = results.slice(0, visible)
   const hasMore = results.length > shown.length
-  const pick = (h) => close(() => onPick(h))
+  const pick = (h) => onPick(h)
 
   useEffect(() => {
     if (loading || refreshing || !hasMore || !sentinel.current) return undefined

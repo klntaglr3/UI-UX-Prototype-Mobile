@@ -1,0 +1,66 @@
+/* Unang group: walang malaking gap sa taas */
+.chw-v2-root .cp-wrap.sf-fields.hn-wrap > .ap-fieldset:first-child { margin-top: 0; }
+.chw-v2-root .cp-wrap.sf-fields.hn-wrap > .ap-fieldset { margin-top: 32px; }
+
+.chw-v2-root .hn-item { display: grid; gap: 8px; }
+
+/* Sub-box: search + tags */
+.chw-v2-root .hn-sub {
+  position: relative; display: grid; gap: 12px; padding: 12px 14px;
+  border: 1px solid var(--gray-200); border-radius: 8px; background: var(--white); box-shadow: var(--shadow-soft);
+}
+.chw-v2-root .hn-sub.is-bad { border-color: var(--red-300); background: var(--red-50); }
+.chw-v2-root .hn-search {
+  display: flex; align-items: center; gap: 8px; min-height: 36px;
+  border-bottom: 1px solid var(--gray-200); color: var(--gray-500);
+}
+.chw-v2-root .hn-sub.is-bad .hn-search { border-bottom-color: var(--red-400); }
+.chw-v2-root .hn-search:focus-within { border-bottom-color: var(--cyan-600); color: var(--cyan-700); }
+
+.chw-v2-root .hn-trigger,
+.chw-v2-root .pl-screen .hn-trigger {
+  width: 100%; justify-content: space-between; padding: 0; border: 0; border-bottom: 1px solid var(--gray-200);
+  border-radius: 0; background: transparent; color: var(--gray-400); font-size: 15px; font-style: italic; text-align: left;
+}
+
+.chw-v2-root .hn-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.chw-v2-root .hn-tag {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 6px 0 10px;
+  border: 1px solid var(--cyan-200); border-radius: 6px; background: var(--cyan-100); color: var(--cyan-800);
+  font-size: 13px; font-weight: 600;
+}
+.chw-v2-root .hn-tag button {
+  position: relative; display: grid; place-items: center; width: 20px; height: 20px; padding: 0;
+  border: 0; background: transparent; color: var(--cyan-700); font-size: 16px; line-height: 1;
+}
+.chw-v2-root .hn-tag button::after { position: absolute; inset: -10px; content: ''; }
+
+.chw-v2-root .hn-err { margin: 0; color: var(--red-600); font-size: 13px; font-style: italic; line-height: 1.4; }
+
+/* Social Assistance sections */
+.chw-v2-root .sf-fields .sa-section { display: grid; gap: 12px; }
+.chw-v2-root .sf-fields .sa-head { display: grid; gap: 4px; }
+.chw-v2-root .sf-fields .sa-head .ap-label { margin: 0; }
+.chw-v2-root .sf-fields .sa-hint { margin: 0; color: var(--gray-500); font-size: 13px; line-height: 1.4; }
+.chw-v2-root .sf-fields .sa-section > .hn-sub { margin: 0; }
+/* Collapse ng search box kapag "None" */
+.chw-v2-root .sa-collapse {
+  display: grid; grid-template-rows: 1fr; margin-bottom: 0;
+  opacity: 1; transform: translateY(0);
+  transition: grid-template-rows .45s var(--ease), opacity .3s ease, transform .45s var(--ease), margin .45s var(--ease);
+}
+.chw-v2-root .sa-collapse > div { min-height: 0; overflow: hidden; padding: 1px; margin: -1px; }
+.chw-v2-root .sa-collapse.is-off {
+  grid-template-rows: 0fr; opacity: 0; transform: translateY(-8px);
+  margin-bottom: -12px; /* kinakain ang gap ng .sa-section para hindi may puwang */
+}
+
+/* None row: pop ng check at press feedback */
+.chw-v2-root .sa-section > .cp-opt { transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease, transform .25s var(--ease); }
+.chw-v2-root .sa-section > .cp-opt.is-on { animation: sa-none-pop .35s var(--ease); }
+@keyframes sa-none-pop { 0% { transform: scale(.97); } 55% { transform: scale(1.015); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .sa-collapse, .chw-v2-root .sa-section > .cp-opt { transition: none; }
+  .chw-v2-root .sa-section > .cp-opt.is-on { animation: none; }
+}

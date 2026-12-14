@@ -10,6 +10,7 @@ import '@/features/chw/mobile/v2/pages/CHW/PatientList.css'
 import '@/features/chw/mobile/v2/pages/CHW/AddPatient.css'
 import '@/features/chw/mobile/v2/pages/Households/HouseholdCreate.css'
 import SurveyHouseholdPicker from './SurveyHouseholdPicker'
+import { setLang, useT } from './surveyLang'
 import HouseholdSurveys from './HouseholdSurveys'
 import './Surveys.css'
 
@@ -150,7 +151,8 @@ function DownloadSheet({ lang, done, speed, paused, onHide, onAskCancel }) {
 export default function Surveys() {
   const navigate = useNavigate()
   const go = (key) => ROUTES[key] && navigate(versionPath(ROUTES[key]))
-  const [lang, setLang] = useState(memory.lang)
+  const t = useT()
+  const [lang, setLangState] = useState(memory.lang)
   const [downloaded, setDownloaded] = useState(memory.downloaded)
   const [sheet, setSheet] = useState(null) // null | 'language' | 'download'
   const [job, setJob] = useState(null) // { key, done (MB), speed (MB/s) }
@@ -176,7 +178,7 @@ export default function Surveys() {
     askTimer.current = setTimeout(() => { setAsk(false); setAskOut(false); after?.() }, ms)
   }
 
-  useEffect(() => { memory.lang = lang; memory.downloaded = downloaded }, [lang, downloaded])
+  useEffect(() => { memory.lang = lang; memory.downloaded = downloaded; setLang(lang) }, [lang, downloaded])
   useEffect(() => {
     if (!toast) return undefined
     const t = setTimeout(() => setToast(null), 3500)
@@ -185,7 +187,7 @@ export default function Surveys() {
 
   const say = (message) => setToast({ message, id: Date.now() })
   const use = (key) => {
-    setLang(key)
+    setLangState(key)
     say(key === 'tl' ? 'Naka-set na sa Tagalog ang wika' : `Language set to ${BY_KEY[key].name}`)
   }
 
@@ -227,7 +229,7 @@ export default function Surveys() {
           </header>
 
           <main className="sv-main">
-            <h2 className="sv-title">Who’s Answering the Form?</h2>
+            <h2 className="sv-title">{t('Who’s Answering the Form?')}</h2>
 
             <button type="button" className="sv-pref" aria-haspopup="dialog" onClick={() => setSheet(job ? 'download' : 'language')}>
               <span className="sv-pref__icon">{lang ? <Flag code={lang} /> : <GlobalIcon size={24} aria-hidden="true" />}</span>
@@ -238,12 +240,12 @@ export default function Surveys() {
               <SolarIcon name="right" size={16} />
             </button>
 
-            {TARGETS.map((t, i) => (
-              <button key={t.key} type="button" className="sv-target" style={{ '--i': i }}
-                onClick={() => (t.key === 'household' ? setPicker(true) : say(`${t.title}: not connected yet`))}>
-                {t.art && <img src={t.art} alt="" />}
-                <strong>{t.title}</strong>
-                <small>{t.text}</small>
+            {TARGETS.map((target, i) => (
+              <button key={target.key} type="button" className="sv-target" style={{ '--i': i }}
+                onClick={() => (target.key === 'household' ? setPicker(true) : say(`${target.title}: not connected yet`))}>
+                {target.art && <img src={target.art} alt="" />}
+                <strong>{t(target.title)}</strong>
+                <small>{t(target.text)}</small>
               </button>
             ))}
           </main>
@@ -266,10 +268,10 @@ export default function Surveys() {
         )}
         {picker && (
           <SurveyHouseholdPicker onClose={() => setPicker(false)}
-            onPick={setHh} />
+            onPick={setHh} paused={Boolean(hh)} />
         )}
         {hh && (
-          <HouseholdSurveys household={hh} onClose={() => { setHh(null); setPicker(true) }}
+          <HouseholdSurveys household={hh} onClose={() => setHh(null)}
             onOpen={(s) => say(`${s.title}: not connected yet`)} />
         )}
         {toast && <HouseholdToast key={toast.id} message={toast.message} onDismiss={() => setToast(null)} />}

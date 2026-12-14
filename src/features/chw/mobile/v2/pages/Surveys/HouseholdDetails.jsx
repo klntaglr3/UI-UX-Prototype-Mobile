@@ -111,7 +111,7 @@ const MEMBER_EMPTY = {
 
 const TABS = ['Details', 'Surveys', 'Members', 'History']
 const SURVEYS = [
-  { id: 's1', title: 'Environmental Readiness Assessment', status: 'Not Started', done: 0, total: 20 },
+  { id: 's1', title: 'Environmental Assessment', status: 'Not Started', done: 0, total: 11 },
   { id: 's2', title: 'Household Needs Tracker', status: 'Not Started', done: 0, total: 20 },
   { id: 's3', title: 'Disaster Readiness Assessment', status: 'In Progress', done: 7, total: 20 },
   { id: 's4', title: 'Community Needs Assessment', status: 'Completed', done: 20, total: 20, date: 'June 10,2026' },

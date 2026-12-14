@@ -421,7 +421,7 @@ export default function AddPatient() {
                 <div className="ap-chips">
                   {OPTIONS.languages.map((l) => (
                     <button key={l} type="button" className="ap-chip" aria-pressed={v.languages.includes(l)} onClick={() => toggleLang(l)}>
-                      {v.languages.includes(l) && <CheckMark small />}{l}
+                      {l} 
                     </button>
                   ))}
                 </div>

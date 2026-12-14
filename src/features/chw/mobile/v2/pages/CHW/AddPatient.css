@@ -856,8 +856,6 @@
   to { stroke-dashoffset: 0; }
 }
 
-.chw-v2-root .pl-screen .ap-chip[aria-pressed='true'] { gap: 6px; padding-left: 12px; }
-
 /* Multi-select assessment values */
 .chw-v2-root .ms__box {
     width: 100%;
