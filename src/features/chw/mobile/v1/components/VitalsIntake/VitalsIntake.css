@@ -96,3 +96,8 @@
 .chw-v1 .vi-stats dd { font-size: 15.5px; }
 .chw-v1 .vi-stats dd b { font-size: 30px; }
 .chw-v1 .pl-screen .ap-actions .vi-link { font-size: 15.5px; }
+
+/* Scan and result content share the V1 referral panel's scrolling layout. */
+.chw-v1 .rp-body.vi-body { display: grid; grid-auto-rows: max-content; gap: 32px; padding-top: 32px; }
+
+.chw-v1 .pl-screen .vi-link { min-height: 44px; border: 0; background: transparent; color: var(--cyan-700); font-size: 15.5px; font-weight: 600; text-decoration: underline; }

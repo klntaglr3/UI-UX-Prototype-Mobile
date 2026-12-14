@@ -17,7 +17,7 @@
     padding: 36px var(--pad-x) 72px;
     overflow: hidden;
     border-radius: 0 0 12px 12px;
-    background: linear-gradient(160deg, var(--cyan-800) 0%, var(--cyan-600) 55%, var(--cyan-500) 100%);
+    background: var(--cyan-600);
     color: var(--white);
 }
 
@@ -372,3 +372,14 @@
   padding-bottom: calc(var(--nav-h) + 24px);
   scroll-padding-bottom: calc(var(--nav-h) + 24px);
 }
+/* Hero waves (match reference) */
+.chw-v1 .hm-hero__waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.chw-v1 .hm-hero__waves .w1 { fill: rgb(8 51 68 / .10); }
+.chw-v1 .hm-hero__waves .w2 { fill: rgb(8 51 68 / .20); }
+.chw-v1 .hm-hero__waves .w3 { fill: rgb(103 232 249 / .12); }

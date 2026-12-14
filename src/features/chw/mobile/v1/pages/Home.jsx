@@ -66,12 +66,11 @@ export default function Home({ overlay }) {
     <div className="pl-screen hm-screen">
       <main className="hm-main">
         <header className="hm-hero">
-          <svg className="hm-hero__wave" viewBox="0 0 390 200" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 40C80 10 150 50 230 30S340 0 390 30V200H0Z" />
-          </svg>
-          <svg className="hm-hero__wave hm-hero__wave--2" viewBox="0 0 390 200" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 90C90 60 160 110 250 85S350 60 390 80V200H0Z" />
-          </svg>
+<svg className="hm-hero__waves" viewBox="0 0 857 445" preserveAspectRatio="none" aria-hidden="true">
+  <path className="w1" d="M0 60C120 52 220 75 330 112C470 160 580 205 680 222C760 235 820 238 857 235V445H0Z" />
+  <path className="w2" d="M0 163C90 158 160 185 260 222C360 258 440 290 500 290C580 290 630 255 665 220C720 160 790 60 857 20V445H0Z" />
+  <path className="w3" d="M50 445C120 400 200 378 285 378C380 378 450 410 530 445Z" />
+</svg>
           <div className="hm-hero__row">
             <span className="hm-avatar">
               {A.avatar ? <img src={A.avatar} alt="" /> : <svg width="26" height="26" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR.userBold }} />}

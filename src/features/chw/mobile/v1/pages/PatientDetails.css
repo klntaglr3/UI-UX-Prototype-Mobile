@@ -1771,3 +1771,79 @@
 .chw-v1 .pd-screen .pd-sheet .pd-record { min-height: 68px; font-size: 16.5px; }
 .chw-v1 .pd-screen .pd-cta { height: 52px; font-size: 16.5px; }
 .chw-v1 .pd-toast { font-size: 14.5px; }
+
+/* ===== Address: maluwag at hindi dikit-dikit ===== */
+.chw-v1 .pd-screen .pd-box .pd-address {
+  gap: 24px;               /* pagitan ng bawat field group */
+  padding: 8px 0;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-address > div,
+.chw-v1 .pd-screen .pd-box .pd-address > div:nth-child(-n+2),
+.chw-v1 .pd-screen .pd-box .pd-address > div:last-child {
+  padding: 0;
+  border: 0;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-address dt {
+  margin-bottom: 10px;     /* label → field */
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--slate-500);
+  letter-spacing: .01em;
+}
+
+.chw-v1 .pd-screen .pd-box .pd-address dd {
+  min-height: 52px;        /* mas komportableng taas ng field */
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / .05);
+}
+
+/* Mas maluwag na loob ng gray container */
+.chw-v1 .pd-screen .pd-box:has(.pd-address) {
+  padding: 20px 16px !important;
+}
+/* ===== Sections: maluwag at hindi dikit-dikit ===== */
+
+/* Pagitan ng bawat section (Allergies, Tags, Birthdate, etc.) */
+.chw-v1 .pd-screen .pd-block {
+  margin-top: 32px;
+}
+
+/* Label → container */
+.chw-v1 .pd-screen .pd-block__head {
+  margin-bottom: 12px;
+}
+
+/* Gray container: mas maluwag sa loob */
+.chw-v1 .pd-screen .pd-box {
+  padding: 16px !important;
+}
+
+/* Puting field sa loob: lines (Birthdate, Ethnicity, Languages, Phone) */
+.chw-v1 .pd-screen .pd-box .pd-line {
+  min-height: 52px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / .05);
+}
+
+.chw-v1 .pd-screen .pd-box .pd-line + .pd-line {
+  margin-top: 12px;
+}
+
+/* Puting field sa loob: chips (Allergies, Tags) */
+.chw-v1 .pd-screen .pd-box .pd-chips {
+  gap: 10px 8px;           /* row gap, column gap */
+  padding: 16px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / .05);
+}
+
+/* Mas komportableng chips */
+.chw-v1 .pd-screen .pd-chip {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+}
