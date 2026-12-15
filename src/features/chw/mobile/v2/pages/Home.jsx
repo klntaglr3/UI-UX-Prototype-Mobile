@@ -25,7 +25,7 @@ const CARDS = [
   { key: 'Analytics', title: 'Business Analytics', text: 'for Community Intelligence', img: ASSET.ciba },
 ]
 
-const ROUTES = { Patients: '/patients', Households: '/households', Surveys: '/surveys', Home: '/home' }
+const ROUTES = { Patients: '/patients', Households: '/households', Surveys: '/surveys', Analytics: '/analytics', Home: '/home' }
 
 const SEARCH_HINTS = [
   'a patient’s name',

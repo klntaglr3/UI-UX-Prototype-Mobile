@@ -66,7 +66,7 @@
 
 /* Toast (same as Details toast) */
 .chw-v2-root .hc-toast {
-  position: absolute; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); left: 16px; z-index: 20;
+  position: absolute; top: calc(64px + env(safe-area-inset-top, 0px)); right: 12px; bottom: auto; left: 12px; z-index: 60;
   display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 6px 11px 14px; overflow: hidden;
   border: 1px solid var(--gray-200); border-radius: 14px; background: var(--white); color: var(--gray-700);
   box-shadow: 0 10px 30px rgb(17 24 39 / .16); font-size: 13px; font-weight: 600;

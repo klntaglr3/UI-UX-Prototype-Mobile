@@ -79,7 +79,8 @@
 
 /* ---------- Toast ---------- */
 .chw-v2-root .pd-toast {
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  bottom: auto;
   overflow: hidden;
   border: 1px solid var(--gray-200);
   position: absolute;

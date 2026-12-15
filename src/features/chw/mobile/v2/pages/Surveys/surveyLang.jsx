@@ -43,5 +43,6 @@ export function useT() {
 /* Drop-in na kapalit ng ConfirmSheet: isinasalin ang title, text, buttons */
 export function TConfirmSheet({ title, text, ok, cancel, busyLabel, ...rest }) {
   return <ConfirmSheet {...rest} title={translate(title)} text={translate(text)} ok={translate(ok)}
-    cancel={cancel && translate(cancel)} busyLabel={busyLabel && translate(busyLabel)} />
+    cancel={cancel && translate(cancel)}
+    busyLabel={busyLabel && <span className="sv-busy"><i className="sv-busy__spin" aria-hidden="true" />{translate(busyLabel)}</span>} />
 }

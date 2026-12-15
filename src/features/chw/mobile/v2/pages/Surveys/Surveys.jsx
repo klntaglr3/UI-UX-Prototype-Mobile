@@ -12,6 +12,8 @@ import '@/features/chw/mobile/v2/pages/Households/HouseholdCreate.css'
 import SurveyHouseholdPicker from './SurveyHouseholdPicker'
 import { setLang, useT } from './surveyLang'
 import HouseholdSurveys from './HouseholdSurveys'
+import SurveyMemberPicker from './SurveyMemberPicker'
+import MemberSurveys from './MemberSurveys'
 import './Surveys.css'
 
 const asset = (m) => Object.values(m)[0]
@@ -159,6 +161,8 @@ export default function Surveys() {
   const [toast, setToast] = useState(null)
   const [picker, setPicker] = useState(false) // pumili ng household
   const [hh, setHh] = useState(null) // napiling household: mga survey nito
+  const [mpicker, setMpicker] = useState(false) // pumili ng member
+  const [mem, setMem] = useState(null) // napiling member: mga survey nito
   const [ask, setAsk] = useState(false) // confirm: cancel download?
   const [askOut, setAskOut] = useState(false)
   const askTimer = useRef(null)
@@ -216,7 +220,7 @@ export default function Surveys() {
   const download = (key) => { setJob({ key, done: 0, speed: 0 }); setSheet('download') }
 
   return (
-    <div className={`v2-page${picker ? ' sv-picker-open' : ''}${leaving ? ' is-leaving' : ''}`}>
+    <div className={`v2-page${picker || mpicker ? ' sv-picker-open' : ''}${leaving ? ' is-leaving' : ''}`}>
       <div className="v2-page__scrim" aria-hidden="true" />
       <div className="v2-page__screen">
         <div className="pl-screen chw-v2 sv-screen">
@@ -242,7 +246,7 @@ export default function Surveys() {
 
             {TARGETS.map((target, i) => (
               <button key={target.key} type="button" className="sv-target" style={{ '--i': i }}
-                onClick={() => (target.key === 'household' ? setPicker(true) : say(`${target.title}: not connected yet`))}>
+                onClick={() => (target.key === 'household' ? setPicker(true) : setMpicker(true))}>
                 {target.art && <img src={target.art} alt="" />}
                 <strong>{t(target.title)}</strong>
                 <small>{t(target.text)}</small>
@@ -272,6 +276,14 @@ export default function Surveys() {
         )}
         {hh && (
           <HouseholdSurveys household={hh} onClose={() => setHh(null)}
+            onOpen={(s) => say(`${s.title}: not connected yet`)} />
+        )}
+        {mpicker && (
+          <SurveyMemberPicker onClose={() => setMpicker(false)}
+            onPick={setMem} paused={Boolean(mem)} />
+        )}
+        {mem && (
+          <MemberSurveys member={mem} onClose={() => setMem(null)}
             onOpen={(s) => say(`${s.title}: not connected yet`)} />
         )}
         {toast && <HouseholdToast key={toast.id} message={toast.message} onDismiss={() => setToast(null)} />}

@@ -73,9 +73,14 @@
 
 /* Search sa loob ng picker: sticky sa taas ng listahan */
 .chw-v2-root .ap-pick__search {
-  position: sticky; top: 0; z-index: 1; min-height: 44px; margin-bottom: 4px; font-size: 15px;
-  box-shadow: 0 6px 0 var(--white);
+  position: sticky; top: 0; z-index: 2; height: 46px; margin-bottom: 8px;
+  background: var(--white);
 }
+.chw-v2-root .ap-pick .pl-search.ap-pick__search { box-shadow: 0 6px 0 var(--white), var(--shadow-soft); }
+
+/* Espasyo sa pagitan ng title/close at search */
+.chw-v2-root .as-sheet .as-head { margin-bottom: 16px; padding-top: 4px; }
+.chw-v2-root .as-sheet .ap-pick { padding-top: 2px; }
 
 /* 44px na tap area kahit 40px ang itsura */
 .chw-v2-root .pl-screen .dr-step button { position: relative; }

@@ -1051,3 +1051,72 @@ body:has(.v2-page.sv-picker-open) {
   background: var(--gray-100);
   color: var(--gray-700);
 }
+
+/* Select Member / Select Household / member search: iisang gap (16px, kapareho ng household list) */
+.chw-v2-root .pl-screen.sv-picker .pl-list,
+.chw-v2-root .pl-screen.sv-picker .pd-screen .hm-list,
+.chw-v2-root .ps .pd-screen .hm-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Burahin ang dagdag na margin-top ng member rows (galing sa Household Details CSS) */
+.chw-v2-root .pl-screen.sv-picker .pd-screen .hm-list > li,
+.chw-v2-root .ps .pd-screen .hm-list > li {
+  margin: 0;
+}
+/* Skeleton sa baba ng member list: may 12px na puwang sa huling card */
+.chw-v2-root .pl-screen.sv-picker .pd-screen > .hm-list + .hm-list,
+.chw-v2-root .pl-screen.sv-picker .pd-screen .hm-list + .hm-list {
+  margin-top: 12px;
+}
+
+/* Toasts sa Surveys flow: nasa taas, sa ilalim ng topbar */
+.chw-v2-root .sv-screen .hc-toast,
+.chw-v2-root .ap-screen .hc-toast {
+  position: absolute !important;
+  top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  bottom: auto !important;
+  right: 12px !important;
+  left: 12px !important;
+  z-index: 60;
+  margin: 0 auto;
+  transform: none;
+  animation: sv-toast-in .35s var(--ease, cubic-bezier(.22, 1, .36, 1)) both !important;
+}
+
+@keyframes sv-toast-in {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .sv-screen .hc-toast,
+  .chw-v2-root .ap-screen .hc-toast { animation: none !important; }
+}
+
+/* Busy button: umiikot na spinner */
+.chw-v2-root .sv-busy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.chw-v2-root .sv-busy__spin {
+  flex: none; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: sv-busy-spin .7s linear infinite;
+}
+@keyframes sv-busy-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .sv-busy__spin { animation-duration: 1.6s; }
+}/* Select Household / Select Member: gap lang ang kumokontrol (burahin ang dobleng margin ng li) */
+.chw-v2-root .pl-screen.sv-picker .pl-list > li,
+.chw-v2-root .pl-screen.sv-picker .pl-list > li + li,
+.chw-v2-root .pl-screen.sv-picker .pl-list > li:first-child {
+  margin: 0;
+}
+
+/* Surveys tab sa Household/Member Details: kapareho ng Surveys page */
+.chw-v2-root .pd-screen .hs { gap: 16px; }
+.chw-v2-root .pd-screen .hs .sv-items { gap: 12px; }
+.chw-v2-root .pd-screen .sv-item {
+  box-shadow: 0 1px 3px rgb(15 23 42 / .06), 0 10px 24px -10px rgb(15 23 42 / .16);
+}

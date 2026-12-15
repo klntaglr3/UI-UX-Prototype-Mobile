@@ -57,6 +57,12 @@ function surveysFor(h) {
   })
 }
 
+/* Survey list ng household kasama ang naka-save na progress (gamit din ng Household Details) */
+export const surveysWithRecords = (h) => surveysFor(h).map((s) => [
+  withNeedsRecord, withParticipationRecord, withDigitalRecord, withDisasterRecord,
+  EnvironmentalAssessmentForm.withEnvironmentalRecord, withHouseholdNeedsRecord, withServiceRecord, withAssistanceRecord,
+].reduce((survey, wrap) => wrap(survey, h.id), s))
+
 const Badge = ({ status }) => (
   <span className={`sv-st sv-st--${TONE[status]}`}>
     {status === 'Completed' && (
@@ -75,7 +81,7 @@ function Bar({ pct, on }) {
   )
 }
 
-function SurveyCard({ s, on, onClick }) {
+export function SurveyCard({ s, on, onClick }) {
   const tone = TONE[s.status]
   return (
     <button type="button" className={`sv-item sv-item--${tone}`} onClick={onClick}>

@@ -97,8 +97,11 @@
 .chw-v2-root .ap-sheet.mem-sheet.is-swap { animation: chw-v2-pl-fade .22s ease both; }
 .chw-v2-root .ap-sheet-wrap.is-out .ap-sheet.mem-sheet.is-swap { animation: chw-v2-ap-sheet-out .22s cubic-bezier(.5, 0, .75, 0) both; }
 
-/* Toast sits above the two stacked footer buttons */
-.chw-v2-root .hc-toast.hc-toast--lift { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+/* Keep lifted household toasts aligned with the other top-positioned toasts. */
+.chw-v2-root .hc-toast.hc-toast--lift {
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+}
 
 /* Member type badges */
 .chw-v2-root .pl-tag--teal { border-color: rgb(20 184 166 / .35); background: #CCFBF1; color: #115E59; }

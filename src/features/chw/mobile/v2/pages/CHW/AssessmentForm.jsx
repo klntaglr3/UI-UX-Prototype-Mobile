@@ -74,8 +74,11 @@ export function PickSheet({ field, selected, onChange, onClose }) {
         ) : <h2 id="as-pick-t">{field.label}</h2>}
         <div className="ap-pick">
           {field.searchable && (
-            <input type="search" className="ap-input ap-pick__search" aria-label={`Search ${field.label}`} placeholder="Search…"
-              value={q} onChange={(e) => setQ(e.target.value)} />
+            <label className="pl-search ap-pick__search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="11.5" cy="11.5" r="8.5" /><path d="M18.5 18.5L22 22" /></svg>
+              <input type="search" aria-label={`Search ${field.label}`} placeholder="Search…"
+                value={q} onChange={(e) => setQ(e.target.value)} />
+            </label>
           )}
           {shown.map((o) => {
             const on = selected.includes(o)

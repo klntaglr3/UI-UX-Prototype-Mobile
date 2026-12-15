@@ -1,0 +1,134 @@
+/* ===== Community Intelligence: map ===== */
+.chw-v2-root .ba-map { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #E8ECEF; }
+.chw-v2-root .ba-map__canvas { position: absolute; inset: 0; }
+.chw-v2-root .ba-map__canvas .maplibregl-ctrl-attrib { font-size: 10px; }
+.chw-v2-root .ba-map__canvas .maplibregl-ctrl-bottom-left { z-index: 2; }
+
+/* ----- loading / error ----- */
+.chw-v2-root .ba-map__state {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 8px;
+  padding: 16px; background: var(--slate-50); color: var(--gray-600); font-size: 13.5px; font-weight: 500; text-align: center;
+}
+.chw-v2-root .ba-map__state.is-error { z-index: 5; }
+.chw-v2-root .ba-map__state strong { color: var(--slate-900); font-family: var(--font-num); font-size: 15px; }
+.chw-v2-root .ba-map__orb { width: 72px; height: 72px; transform-origin: 50% 100%; animation: ba-bounce .9s infinite; }
+@keyframes ba-bounce {
+  0%, 100% { transform: translateY(0) scale(1.12, .88); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  50% { transform: translateY(-28px) scale(.96, 1.04); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+}
+.chw-v2-root .ba-map .ba-map__retry {
+  min-height: 44px; padding: 0 18px; border: 1px solid var(--gray-200); border-radius: 8px;
+  background: var(--white); color: var(--cyan-700); box-shadow: var(--shadow-soft);
+  font-family: var(--font-num); font-size: 13px; font-weight: 700;
+}
+
+/* ----- zoom controls: isang grupo, nasa ibabaw ng FAB ----- */
+.chw-v2-root .ba-map__ctrls {
+  position: absolute; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 3; display: grid; overflow: hidden;
+  border: 1px solid var(--gray-200); border-radius: 12px; background: var(--white);
+  box-shadow: 0 4px 12px -4px rgb(15 23 42 / .3);
+}
+.chw-v2-root .ba-map .ba-map__ctrls button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 0; background: transparent; color: var(--slate-700);
+  transition: color .2s ease, background-color .2s ease;
+}
+.chw-v2-root .ba-map .ba-map__ctrls button + button { border-top: 1px solid var(--gray-100); }
+.chw-v2-root .ba-map .ba-map__ctrls button:hover { background: var(--gray-50); color: var(--cyan-700); }
+.chw-v2-root .ba-map .ba-map__ctrls button:active { background: var(--cyan-50); }
+
+/* ----- legend: isang maliit na pill, nasa ibabaw ng attribution ----- */
+.chw-v2-root .ba-map__legend {
+  position: absolute; bottom: calc(44px + env(safe-area-inset-bottom, 0px)); left: 12px; z-index: 3; display: flex; gap: 12px; padding: 6px 12px;
+  border-radius: 999px; background: var(--white); box-shadow: 0 2px 8px -2px rgb(15 23 42 / .25);
+  color: var(--slate-700); font-size: 12px; font-weight: 600;
+}
+.chw-v2-root .ba-map__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chw-v2-root .ba-map__legend i { width: 8px; height: 8px; border-radius: 50%; }
+.chw-v2-root .ba-map__legend .is-active { background: var(--cyan-600); }
+.chw-v2-root .ba-map__legend .is-off { background: var(--gray-500); }
+
+/* ===== Pin: teardrop ===== */
+.chw-v2-root .ba-map .ba-pin {
+  position: absolute; display: block; width: 44px; height: 56px; padding: 0; border: 0; background: transparent;
+  cursor: pointer; transition: opacity .25s ease, visibility 0s;
+}
+.chw-v2-root .ba-pin.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility 0s .2s; }
+.chw-v2-root .ba-pin__body {
+  position: absolute; inset: 0; display: block; transform-origin: 50% 100%;
+  filter: drop-shadow(0 5px 4px rgb(8 51 68 / .28));
+  transition: transform .3s var(--ease, cubic-bezier(.22, 1, .36, 1)), filter .3s ease;
+  animation: ba-drop .5s var(--ease, cubic-bezier(.22, 1, .36, 1)) backwards; animation-delay: calc(var(--i, 0) * 35ms);
+}
+.chw-v2-root .ba-pin__svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chw-v2-root .ba-pin__shape { fill: var(--cyan-600); }
+.chw-v2-root .ba-pin__home { color: var(--cyan-600); }
+.chw-v2-root .ba-pin.is-off .ba-pin__shape { fill: var(--gray-500); }
+.chw-v2-root .ba-pin.is-off .ba-pin__home { color: var(--gray-500); }
+.chw-v2-root .ba-pin:hover .ba-pin__body { transform: translateY(-2px) scale(1.06); }
+.chw-v2-root .ba-pin.is-on .ba-pin__body {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 10px rgb(8 145 178 / .65)) drop-shadow(0 6px 5px rgb(8 51 68 / .25));
+}
+.chw-v2-root .ba-pin.is-on.is-off .ba-pin__body {
+  filter: drop-shadow(0 0 10px rgb(107 114 128 / .55)) drop-shadow(0 6px 5px rgb(15 23 42 / .22));
+}
+.chw-v2-root .ba-pin:focus-visible { outline: 2px solid var(--cyan-600); outline-offset: 2px; border-radius: 12px; }
+
+/* ===== Cluster + community bubble ===== */
+.chw-v2-root .ba-map .ba-cluster,
+.chw-v2-root .ba-map .ba-bubble {
+  position: absolute; display: block; padding: 0; border: 0; background: transparent; cursor: pointer;
+  transition: opacity .3s ease, visibility 0s;
+}
+.chw-v2-root .ba-bubble.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility 0s .2s; }
+.chw-v2-root .ba-dot {
+  display: grid; place-items: center; border: 3px solid var(--white); border-radius: 50%;
+  background: var(--cyan-600); color: var(--white);
+  box-shadow: 0 0 0 6px rgb(8 145 178 / .18), 0 8px 16px -6px rgb(8 51 68 / .55);
+  font-family: var(--font-num); font-size: 15px; font-weight: 700; line-height: 1;
+  transition: transform .25s var(--ease, cubic-bezier(.22, 1, .36, 1));
+}
+.chw-v2-root .ba-cluster:hover .ba-dot,
+.chw-v2-root .ba-bubble:hover .ba-dot { transform: scale(1.06); }
+.chw-v2-root .ba-cluster:focus-visible .ba-dot,
+.chw-v2-root .ba-bubble:focus-visible .ba-dot { outline: 2px solid var(--cyan-600); outline-offset: 4px; }
+.chw-v2-root .ba-bubble__label {
+  position: absolute; top: calc(100% + 10px); left: 50%; display: grid; padding: 4px 8px; transform: translateX(-50%);
+  border-radius: 8px; background: var(--white); box-shadow: var(--shadow-soft);
+  color: var(--slate-900); font-size: 12px; font-weight: 700; line-height: 1.25; text-align: center; white-space: nowrap;
+}
+.chw-v2-root .ba-bubble__label small { color: var(--gray-500); font-size: 11px; font-weight: 500; }
+
+/* ===== Tooltip: household row na nakaturo sa pin ===== */
+.chw-v2-root .ba-tip {
+  position: absolute; top: 0; left: 0; z-index: 5; width: min(300px, calc(100% - 16px)); pointer-events: none;
+  transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 100% - 72px));
+}
+.chw-v2-root .ba-tip::after {
+  position: absolute; bottom: -7px; left: calc(50% + var(--tail, 0px)); width: 14px; height: 14px; margin-left: -7px; content: '';
+  border-right: 1px solid var(--gray-200); border-bottom: 1px solid var(--gray-200); border-bottom-right-radius: 3px;
+  background: var(--white); transform: rotate(45deg);
+}
+.chw-v2-root .ba-tip .ba-tip__list {
+  margin: 0; padding: 0; pointer-events: auto; transform-origin: 50% 100%; animation: ba-pop .22s ease both;
+}
+.chw-v2-root .ba-tip .ba-tip__list > li { margin: 0; }
+.chw-v2-root .ba-tip .pl-row {
+  background: var(--white);
+  box-shadow: 0 2px 6px rgb(15 23 42 / .08), 0 18px 32px -12px rgb(15 23 42 / .35);
+}
+
+@keyframes ba-pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes ba-drop { from { opacity: 0; transform: translateY(-26px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .ba-map__orb, .chw-v2-root .ba-pin__body, .chw-v2-root .ba-tip .ba-tip__list { animation: none; }
+  .chw-v2-root .ba-pin__body, .chw-v2-root .ba-dot { transition: none; }
+}
+/* pins: lumiliit kapag nagsasama, pumipintig palabas kapag naghihiwalay */
+.chw-v2-root .ba-pin.is-hidden .ba-pin__body, .chw-v2-root .ba-bubble.is-hidden .ba-dot { transform: scale(.2); }
+.chw-v2-root .ba-pin__body, .chw-v2-root .ba-dot { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.chw-v2-root .ba-cluster.is-new .ba-dot { animation: ba-merge .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes ba-merge { from { opacity: 0; transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .chw-v2-root .ba-cluster.is-new .ba-dot { animation: none; } .chw-v2-root .ba-pin__body, .chw-v2-root .ba-dot { transition: none; } }

@@ -963,11 +963,12 @@
   }
 }
 
-/* ---------- Toast (bottom) ---------- */
+/* ---------- Toast ---------- */
 .chw-v2-root .pl-toast {
   position: absolute;
+  top: calc(64px + env(safe-area-inset-top, 0px));
   right: 16px;
-  bottom: calc(var(--nav-h) + 84px);
+  bottom: auto;
   left: 16px;
   z-index: 20;
   padding: 12px 16px;

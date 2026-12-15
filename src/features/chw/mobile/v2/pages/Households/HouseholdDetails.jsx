@@ -23,6 +23,8 @@ import MemberDetails, { Activity, CURRENT_STAFF } from './MemberDetails'
 import MemberStatusFlow from './MemberStatusFlow'
 import HouseholdAddMember from './HouseholdAddMember'
 import { ListRowSkeleton } from './HouseholdMembers'
+import HouseholdSurveyList from '@/features/chw/mobile/v2/pages/Surveys/HouseholdSurveyList'
+import { MemberSurveyList } from '@/features/chw/mobile/v2/pages/Surveys/MemberSurveys'
 const hhProfile = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
 const Icon = ({ size = 20, ...props }) => <SolarIcon size={size} {...props} />
 const HomeGlyph = () => (
@@ -619,7 +621,8 @@ export default function HouseholdDetails() {
     if (leaving) return
     setLeaving(true)
     const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340
-    setTimeout(() => navigate(versionPath('/households'), { replace: true }), wait)
+    const from = route.state?.from
+    setTimeout(() => navigate(from?.path || versionPath('/households'), { replace: true, state: from?.state }), wait)
   }
 
   const logEntry = (type, extra) => {
@@ -739,8 +742,7 @@ export default function HouseholdDetails() {
                 <Activity m={{ log: hh.log }} subject="household" />
               </section>
             )}
-            {tab === 'Surveys' && <SurveysTab surveys={hh.id === 'HH-00028' ? FRESH_SURVEYS : SURVEYS}
-  onOpen={(t) => say(`${t}: not connected yet`)} />}
+            {tab === 'Surveys' && <HouseholdSurveyList household={hh} members={roster} />}
             {tab === 'Members' && <MembersTab locked={!active} members={roster} onStatus={setStatusFlow} onSay={say}
               onOpen={setViewing} highlight={highlight} onHighlightDone={() => setHighlight(null)} />}
           </div>
@@ -765,7 +767,7 @@ export default function HouseholdDetails() {
           const member = roster.find((x) => x.id === viewing.id) || viewing
           setStatusFlow({ kind, member })
         } : undefined}
-        renderSurveys={(m) => <SurveysTab surveys={m.surveys || MEMBER_SURVEYS} onOpen={(t) => say(`${t}: not connected yet`)} />} onClose={() => setViewing(null)} />}
+        renderSurveys={(m) => <MemberSurveyList member={m} />} onClose={() => setViewing(null)} />}
       {adding && <HouseholdAddMember members={roster} onAdd={addMember} onClose={closeAdd} />}
             {statusFlow && <MemberStatusFlow {...statusFlow} members={roster} household={{ id: hh.id, name: hh.name }}
         households={households} getRoster={getRoster} onTransfer={transferIn} onApply={(update) => setRoster((list) => update(list).map(withStaff))} onClose={closeStatus} />}
