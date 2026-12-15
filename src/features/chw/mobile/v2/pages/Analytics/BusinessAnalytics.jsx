@@ -9,6 +9,7 @@ import { HOUSEHOLDS, Row } from '@/features/chw/mobile/v2/pages/Households/House
 import HouseholdSearch from '@/features/chw/mobile/v2/pages/Households/HouseholdSearch'
 import BusinessAnalyticsMap, { HomeGlyph } from './BusinessAnalyticsMap'
 import CommunityInsights from './CommunityInsights'
+import { USE_SEED_DATA, SEED_PLACE_GEO, makeSeedHouseholds } from './seedHouseholds'
 import '@/features/chw/mobile/v2/pages/CHW/PatientList.css'
 import './BusinessAnalytics.css'
 
@@ -21,10 +22,12 @@ const PLACE_GEO = {
   'Fort Bonifacio, Taguig City, NCR': [121.0497, 14.5503],
   'Santisima, Malolos, Bulacan': [120.811, 14.843],
   'Bagong Silang, Caloocan City, NCR': [121.0457, 14.7578],
+  ...(USE_SEED_DATA ? SEED_PLACE_GEO : {}),
 }
 /* hiwa-hiwalay: bawat household sa parehong lugar ay may sariling pwesto (spiral, ~150 m ang pagitan) */
 const seen = {}
-const MAP_HOUSEHOLDS = HOUSEHOLDS.flatMap((h) => {
+const ALL_HOUSEHOLDS = USE_SEED_DATA ? [...HOUSEHOLDS, ...makeSeedHouseholds(HOUSEHOLDS[0])] : HOUSEHOLDS
+const MAP_HOUSEHOLDS = ALL_HOUSEHOLDS.flatMap((h) => {
   const base = h.lng && h.lat ? [h.lng, h.lat] : PLACE_GEO[h.place]
   if (!base) return []
   if (h.lng && h.lat) return [h]
@@ -41,7 +44,12 @@ const COMMUNITIES = Object.entries(PLACE_GEO)
   })
   .filter((c) => c.count)
 
-const VIEWS = [['households', 'Household View'], ['communities', 'Community View']]
+const VIEWS = [['households', 'Household'], ['communities', 'Community']]
+
+const Chevron = () => (
+  <svg className="ba-top__chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+)
 
 function CommunityRow({ c, index, onOpen }) {
   return (
@@ -69,13 +77,36 @@ export default function BusinessAnalytics() {
   const [view, setView] = useState(back?.view || 'households') // 'households' | 'communities'
   const [focus, setFocus] = useState(back?.mode === 'map' && back.id ? { kind: 'household', id: back.id, n: 0 } : null)
   const [searching, setSearching] = useState(false)
+  const [viewMenuOpen, setViewMenuOpen] = useState(false)
+  const viewMenuRef = useRef(null)
+  const viewMenuButtonRef = useRef(null)
   const [recent, setRecent] = useState([])
   const timer = useRef(null)
   const [insightId, setInsightId] = useState(back?.insight || null)
   const insight = COMMUNITIES.find((c) => c.id === insightId)
+  const viewLabel = VIEWS.find(([key]) => key === view)[1]
   const openInsights = (c) => setInsightId(c.id)
 
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  useEffect(() => {
+    if (!viewMenuOpen) return undefined
+    const onOutsidePointer = (event) => {
+      if (!viewMenuRef.current?.contains(event.target)) setViewMenuOpen(false)
+    }
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return
+      event.stopPropagation()
+      setViewMenuOpen(false)
+      viewMenuButtonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', onOutsidePointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onOutsidePointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [viewMenuOpen])
 
   const goHome = () => {
     if (leaving) return
@@ -115,20 +146,27 @@ export default function BusinessAnalytics() {
 
           <main className={`pl-content ba-body is-${mode}`}>
             <div className="ba-top">
-              <label className="pl-search">
-                <MagnifierIcon size={20} aria-hidden="true" />
-                <input type="search" readOnly value="" placeholder="Search household name or ID..." aria-label="Search households"
-                  onClick={() => setSearching(true)} />
-              </label>
-              <div className="ps-scope ba-scope">
-                <div className="pl-seg" role="tablist" aria-label="View" data-active={view === 'households' ? 0 : 1}>
-                  <span className="pl-seg__thumb" aria-hidden="true" />
-                  {VIEWS.map(([key, label]) => (
-                    <button key={key} type="button" role="tab" aria-selected={view === key}
-                      className={`pl-seg__btn${view === key ? ' is-on' : ''}`} onClick={() => setView(key)}>
-                      {label}
-                    </button>
-                  ))}
+              <div className="ba-top__bar">
+                <button type="button" className="ba-top__icon" aria-label="Search households" onClick={() => setSearching(true)}>
+                  <MagnifierIcon size={20} aria-hidden="true" />
+                </button>
+                <div className={`ba-view-select${viewMenuOpen ? ' is-open' : ''}`} ref={viewMenuRef}>
+                  <button type="button" className="ba-top__pill" ref={viewMenuButtonRef}
+                    aria-label={`${viewLabel} map view`} aria-haspopup="menu" aria-expanded={viewMenuOpen}
+                    onClick={() => setViewMenuOpen((open) => !open)}>
+                    <span>{viewLabel}</span><Chevron />
+                  </button>
+                  {viewMenuOpen && (
+                    <div className="ba-view-select__menu" role="menu" aria-label="Select map view">
+                      {VIEWS.map(([key, label]) => (
+                        <button key={key} type="button" role="menuitemradio" aria-checked={view === key}
+                          className={view === key ? 'is-selected' : ''}
+                          onClick={() => { setView(key); setViewMenuOpen(false) }}>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -142,8 +180,8 @@ export default function BusinessAnalytics() {
               <div className="ba-list" key={view}>
                 <ul className="pl-list">
                   {view === 'households'
-                    ? MAP_HOUSEHOLDS.map((h, i) => <Row key={h.id} h={h} index={i} compact={false} onOpen={openHousehold} />)
-                    : COMMUNITIES.map((c, i) => <CommunityRow key={c.id} c={c} index={i} onOpen={openInsights} />)}
+                    ? MAP_HOUSEHOLDS.map((h, i) => <Row key={h.id} h={h} index={Math.min(i, 12)} compact={false} onOpen={openHousehold} />)
+                    : COMMUNITIES.map((c, i) => <CommunityRow key={c.id} c={c} index={Math.min(i, 12)} onOpen={openInsights} />)}
                 </ul>
               </div>
             )}
@@ -160,6 +198,7 @@ export default function BusinessAnalytics() {
             <CommunityInsights community={insight} onBack={() => setInsightId(null)} onOpen={openHousehold}
               onMap={(c) => { setInsightId(null); showCommunity(c) }} />
           )}
+
 
           {searching && (
             <HouseholdSearch pool={MAP_HOUSEHOLDS} initialScope="All" recent={recent}

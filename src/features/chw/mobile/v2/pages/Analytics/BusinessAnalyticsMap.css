@@ -36,6 +36,30 @@
 .chw-v2-root .ba-map .ba-map__ctrls button + button { border-top: 1px solid var(--gray-100); }
 .chw-v2-root .ba-map .ba-map__ctrls button:hover { background: var(--gray-50); color: var(--cyan-700); }
 .chw-v2-root .ba-map .ba-map__ctrls button:active { background: var(--cyan-50); }
+.chw-v2-root .ba-map .ba-map__ctrls button:disabled { color: var(--gray-400); cursor: not-allowed; }
+
+/* controls stack: show/hide zoom actions while keeping its toggle visible */
+.chw-v2-root .ba-map__stack {
+  display: grid; grid-template-rows: 1fr;
+  transition: grid-template-rows .3s var(--ease), opacity .2s ease, visibility 0s;
+}
+.chw-v2-root .ba-map__stack-inner { display: grid; min-height: 0; overflow: hidden; }
+.chw-v2-root .ba-map__ctrls.is-min .ba-map__stack {
+  grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+  transition: grid-template-rows .3s var(--ease), opacity .15s ease, visibility 0s .3s;
+}
+.chw-v2-root .ba-map .ba-map__ctrls .ba-map__toggle {
+  position: relative; border-top: 1px solid var(--gray-100);
+  transition: border-color .3s ease, color .2s ease, background-color .2s ease;
+}
+.chw-v2-root .ba-map .ba-map__ctrls.is-min .ba-map__toggle { border-top-color: transparent; }
+.chw-v2-root .ba-map__ti {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  transition: opacity .2s ease, transform .35s var(--ease, cubic-bezier(.22, 1, .36, 1));
+}
+.chw-v2-root .ba-map__ctrls:not(.is-min) .ba-map__ti--zoom,
+.chw-v2-root .ba-map__ctrls.is-min .ba-map__ti--hide { opacity: 0; transform: rotate(-90deg) scale(.6); }
+.chw-v2-root .ba-map .ba-map__ctrls button:focus-visible { outline: 2px solid var(--cyan-600); outline-offset: -3px; }
 
 /* ----- legend: isang maliit na pill, nasa ibabaw ng attribution ----- */
 .chw-v2-root .ba-map__legend {
@@ -44,6 +68,24 @@
   color: var(--slate-700); font-size: 12px; font-weight: 600;
 }
 .chw-v2-root .ba-map__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chw-v2-root .ba-map .ba-map__legend-btn {
+  position: relative; display: flex; gap: 12px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit;
+}
+.chw-v2-root .ba-map__legend-btn::after { position: absolute; inset: -8px -10px; content: ''; } /* 44px hit area */
+.chw-v2-root .ba-map__legend-btn b { font-weight: 600; }
+.chw-v2-root .ba-map__legend-btn:focus-visible { outline: 2px solid var(--cyan-600); outline-offset: 4px; border-radius: 999px; }
+/* collapsed: dots lang, nananatili ang label para sa screen reader (aria-label ng button) */
+.chw-v2-root .ba-map__legend { transition: padding .3s var(--ease, cubic-bezier(.22, 1, .36, 1)); }
+.chw-v2-root .ba-map__legend-btn { transition: gap .3s var(--ease, cubic-bezier(.22, 1, .36, 1)); }
+.chw-v2-root .ba-map__legend-btn span { gap: 0; }
+.chw-v2-root .ba-map__legend-btn b {
+  display: inline-block; max-width: 64px; margin-left: 6px; overflow: hidden; white-space: nowrap;
+  transition: max-width .3s var(--ease, cubic-bezier(.22, 1, .36, 1)), margin .3s var(--ease, cubic-bezier(.22, 1, .36, 1)), opacity .2s ease;
+}
+/* collapsed: dots lang, nananatili ang label para sa screen reader (aria-label ng button) */
+.chw-v2-root .ba-map__legend.is-min { padding: 6px 10px; }
+.chw-v2-root .ba-map__legend.is-min .ba-map__legend-btn { gap: 6px; }
+.chw-v2-root .ba-map__legend.is-min b { max-width: 0; margin-left: 0; opacity: 0; }
 .chw-v2-root .ba-map__legend i { width: 8px; height: 8px; border-radius: 50%; }
 .chw-v2-root .ba-map__legend .is-active { background: var(--cyan-600); }
 .chw-v2-root .ba-map__legend .is-off { background: var(--gray-500); }
@@ -122,7 +164,14 @@
 @keyframes ba-pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
 @keyframes ba-drop { from { opacity: 0; transform: translateY(-26px); } }
 
+.chw-v2-root .ba-map__ctrls, .chw-v2-root .ba-map__legend { animation: chw-v2-pl-fade .22s ease both; }
+
 @media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .ba-map__ctrls, .chw-v2-root .ba-map__legend { animation: none; }
+  .chw-v2-root .ba-map__stack, .chw-v2-root .ba-map__ctrls.is-min .ba-map__stack,
+  .chw-v2-root .ba-map__ti, .chw-v2-root .ba-map .ba-map__ctrls .ba-map__toggle { transition: none; }
+  .chw-v2-root .ba-map__legend, .chw-v2-root .ba-map__legend-btn,
+  .chw-v2-root .ba-map__legend-btn b { transition: none; }
   .chw-v2-root .ba-map__orb, .chw-v2-root .ba-pin__body, .chw-v2-root .ba-tip .ba-tip__list { animation: none; }
   .chw-v2-root .ba-pin__body, .chw-v2-root .ba-dot { transition: none; }
 }

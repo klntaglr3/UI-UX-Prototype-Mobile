@@ -2,8 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import * as maplibregl from 'maplibre-gl'
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { MagnifierZoomInIcon } from '@solar-icons/react/linear/magnifier-zoom-in'
 import { Row } from '@/features/chw/mobile/v2/pages/Households/HouseholdList'
-import CommunityPanel from './CommunityPanel'
 import './BusinessAnalyticsMap.css'
 
 const orbArt = Object.values(import.meta.glob('@/features/chw/**/orb.svg', { eager: true, query: '?url', import: 'default' }))[0]
@@ -26,7 +26,7 @@ const styleFor = (p) => p.style || ({
 
 const PAD = { top: 150, bottom: 110, left: 44, right: 44 } // top = floating search + toggle, bottom = FAB + controls
 const MAX_CLUSTER_ZOOM = 17
-const COMMUNITY_PAD = { top: 140, bottom: 190, left: 50, right: 50 }
+const COMMUNITY_PAD = { top: 120, bottom: 90, left: 50, right: 50 } // top = floating search/views, bottom = FAB
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
@@ -76,6 +76,8 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [selId, setSelId] = useState(null)
+  const [ctrlsOpen, setCtrlsOpen] = useState(false)
+  const [legendOpen, setLegendOpen] = useState(true)
 
   pickRef.current = onPickCommunity
   const sel = view === 'households' ? households.find((h) => h.id === selId) || null : null
@@ -93,9 +95,7 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
     setSelId(h.id)
     map?.easeTo({ center: [h.lng, h.lat], zoom: Math.max(map.getZoom(), 16), offset: [0, 90], duration: reduced() ? 0 : 700 })
   }, [])
-  selectRef.current = select
 
-  /* ----- create / destroy the map ----- */
   useEffect(() => {
     setFailed(false)
     const map = new maplibregl.Map({
@@ -147,8 +147,9 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
       el.setAttribute('aria-label', `${h.name}, ${h.status}`)
       el.innerHTML = `<span class="ba-pin__body">${PIN_SVG}</span>`
       el.addEventListener('click', (e) => { e.stopPropagation(); selectRef.current(h) })
-      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([h.lng, h.lat]).addTo(map)
-      return { h, el, marker }
+      /* hindi pa naka-addTo: ang sync() ang mag-a-attach lang ng nasa screen */
+      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([h.lng, h.lat])
+      return { h, el, marker, mounted: false, timer: 0 }
     })
 
     bubbles.current = communities.map((c) => {
@@ -218,16 +219,18 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
     const visible = new Set()
     if (showPins) {
       const spread = map.getZoom() >= MAX_CLUSTER_ZOOM
+      const cells = new Map()
       const groups = []
       households.forEach((h) => {
+        if (spread || h.id === selId) { groups.push({ items: [h] }); return }
         const p = map.project([h.lng, h.lat])
-        const solo = h.id === selId
-        const near = spread || solo
-          ? null
-          : groups.find((g) => !g.solo && Math.abs(g.x - p.x) < 40 && Math.abs(g.y - p.y) < 50)
-        if (near) near.items.push(h)
-        else groups.push({ x: p.x, y: p.y, items: [h], solo })
+        const k = `${Math.floor(p.x / 44)}:${Math.floor(p.y / 56)}` // isang cell = laki ng isang pin
+        const g = cells.get(k)
+        if (g) g.items.push(h)
+        else { const ng = { items: [h] }; cells.set(k, ng); groups.push(ng) }
       })
+      const vw = box.current.clientWidth
+      const vh = box.current.clientHeight
 
       groups.forEach((g) => {
         const n = g.items.length
@@ -235,6 +238,10 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
           visible.add(g.items[0].id)
           return
         }
+        const lng = g.items.reduce((s, h) => s + h.lng, 0) / n
+        const lat = g.items.reduce((s, h) => s + h.lat, 0) / n
+        const cp = map.project([lng, lat])
+        if (cp.x < -60 || cp.x > vw + 60 || cp.y < -60 || cp.y > vh + 60) return // nasa labas ng screen
         const size = Math.round(Math.min(56, 36 + n * 1.5))
         const el = document.createElement('button')
         el.type = 'button'
@@ -243,17 +250,36 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
         el.setAttribute('aria-label', `${n} households. Zoom in`)
         el.innerHTML = `<span class="ba-dot" style="width:${size}px;height:${size}px">${n}</span>`
         el.addEventListener('click', (e) => { e.stopPropagation(); setSelId(null); fit(g.items, 700, 17) })
-        const lng = g.items.reduce((s, h) => s + h.lng, 0) / n
-        const lat = g.items.reduce((s, h) => s + h.lat, 0) / n
         clusters.current.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map))
       })
     }
 
     groupKeys.current = keys
-    pins.current.forEach(({ h, el }) => {
-      el.classList.toggle('is-hidden', !visible.has(h.id))
+    const w = box.current.clientWidth
+    const hh = box.current.clientHeight
+    pins.current.forEach((p) => {
+      const { h, el, marker } = p
+      let show = visible.has(h.id)
+      if (show) {
+        const pt = map.project([h.lng, h.lat])
+        show = pt.x > -60 && pt.x < w + 60 && pt.y > -20 && pt.y < hh + 120 // viewport culling
+      }
       el.classList.toggle('is-on', h.id === selId)
       el.style.zIndex = h.id === selId ? 3 : ''
+      if (show && !p.mounted) {
+        clearTimeout(p.timer)
+        if (el.isConnected) el.classList.remove('is-hidden')
+        else {
+          el.classList.add('is-hidden')
+          marker.addTo(map)
+          requestAnimationFrame(() => el.classList.remove('is-hidden')) // para gumana ang pop-in transition
+        }
+        p.mounted = true
+      } else if (!show && p.mounted) {
+        el.classList.add('is-hidden')
+        p.timer = setTimeout(() => marker.remove(), 260) // tanggalin sa DOM pagkatapos ng fade
+        p.mounted = false
+      }
     })
   }, [ready, view, selId, households, fit])
 
@@ -324,24 +350,35 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
         </div>
       )}
 
-      {ready && view === 'communities' && (
-        <CommunityPanel communities={communities} glyph={<HomeGlyph />} onOpen={onPickCommunity} />
-      )}
 
-      {ready && view === 'households' && (
-        <div className="ba-map__ctrls">
-          <button type="button" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn({ duration: reduced() ? 0 : 250 })}><Svg d="M12 5v14M5 12h14" /></button>
-          <button type="button" aria-label="Zoom out" onClick={() => mapRef.current?.zoomOut({ duration: reduced() ? 0 : 250 })}><Svg d="M5 12h14" /></button>
-          <button type="button" aria-label="Show all" onClick={() => { setSelId(null); fit(households, 800, 15) }}>
-            <Svg d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" />
+      {ready && (
+        <div className={`ba-map__ctrls${ctrlsOpen ? '' : ' is-min'}`} role="group" aria-label="Map controls">
+          <div className="ba-map__stack" id="ba-map-ctrls">
+            <div className="ba-map__stack-inner">
+              <button type="button" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn({ duration: reduced() ? 0 : 250 })}>
+                <MagnifierZoomInIcon size={20} aria-hidden="true" />
+              </button>
+              <button type="button" aria-label="Zoom out" onClick={() => mapRef.current?.zoomOut({ duration: reduced() ? 0 : 250 })}><Svg d="M5 12h14" /></button>
+              <button type="button" aria-label="Show all" onClick={() => { setSelId(null); fit(view === 'households' ? households : communities, 800, 15) }}>
+                <Svg d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" />
+              </button>
+            </div>
+          </div>
+          <button type="button" className="ba-map__toggle" aria-expanded={ctrlsOpen} aria-controls="ba-map-ctrls"
+            aria-label={ctrlsOpen ? 'Hide map controls' : 'Show map controls'} onClick={() => setCtrlsOpen((open) => !open)}>
+            <span className="ba-map__ti ba-map__ti--zoom"><MagnifierZoomInIcon size={20} aria-hidden="true" /></span>
+            <span className="ba-map__ti ba-map__ti--hide"><Svg d="m6 9 6 6 6-6" /></span>
           </button>
         </div>
       )}
 
       {ready && view === 'households' && (
-        <div className="ba-map__legend" aria-hidden="true">
-          <span><i className="is-active" />Active</span>
-          <span><i className="is-off" />Inactive</span>
+        <div className={`ba-map__legend${legendOpen ? '' : ' is-min'}`}>
+          <button type="button" className="ba-map__legend-btn" aria-expanded={legendOpen}
+            aria-label={`Legend: Active, Inactive. ${legendOpen ? 'Collapse' : 'Expand'}`} onClick={() => setLegendOpen((o) => !o)}>
+            <span><i className="is-active" /><b>Active</b></span>
+            <span><i className="is-off" /><b>Inactive</b></span>
+          </button>
         </div>
       )}
 
