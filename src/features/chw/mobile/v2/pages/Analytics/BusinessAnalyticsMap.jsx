@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { MagnifierZoomInIcon } from '@solar-icons/react/linear/magnifier-zoom-in'
-import { Row } from '@/features/chw/mobile/v2/pages/Households/HouseholdList'
 import './BusinessAnalyticsMap.css'
 
 const orbArt = Object.values(import.meta.glob('@/features/chw/**/orb.svg', { eager: true, query: '?url', import: 'default' }))[0]
@@ -26,6 +25,8 @@ const styleFor = (p) => p.style || ({
 
 const PAD = { top: 150, bottom: 110, left: 44, right: 44 } // top = floating search + toggle, bottom = FAB + controls
 const MAX_CLUSTER_ZOOM = 17
+const FOCUS_ZOOM = 19 // lalim ng zoom kapag may napiling pin
+const PIN_ZOOM = 14 // mas malayo dito: barangay bubbles (kapareho ng Community). Mas malapit: mga pin ng household
 const COMMUNITY_PAD = { top: 120, bottom: 90, left: 50, right: 50 } // top = floating search/views, bottom = FAB
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -43,8 +44,8 @@ const PIN_SVG =
   `<svg class="ba-pin__home" x="14.2" y="12.4" width="15.6" height="15.6" viewBox="0 0 640 640"><path fill="currentColor" d="${HOME_PATH}"/></svg>` +
   '</svg>'
 
-const Svg = ({ d, size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+const Svg = ({ d, size = 22 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 )
 
 const startView = (list) => {
@@ -66,10 +67,10 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
   const pins = useRef([])
   const bubbles = useRef([])
   const clusters = useRef([])
-  const tip = useRef(null)
   const syncRef = useRef(() => {})
   const selectRef = useRef(() => {})
   const pickRef = useRef(onPickCommunity)
+  const viewRef = useRef(view)
   const groupKeys = useRef(new Set())
   const [attempt, setAttempt] = useState(0)
   const [prov, setProv] = useState(0)
@@ -78,8 +79,10 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
   const [selId, setSelId] = useState(null)
   const [ctrlsOpen, setCtrlsOpen] = useState(false)
   const [legendOpen, setLegendOpen] = useState(true)
+  const [pinsOn, setPinsOn] = useState(false) // may nakikitang pin ng household (hindi barangay bubbles)
 
   pickRef.current = onPickCommunity
+  viewRef.current = view
   const sel = view === 'households' ? households.find((h) => h.id === selId) || null : null
 
   const fit = useCallback((list, duration = 800, maxZoom = 16) => {
@@ -93,8 +96,15 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
   const select = useCallback((h) => {
     const map = mapRef.current
     setSelId(h.id)
-    map?.easeTo({ center: [h.lng, h.lat], zoom: Math.max(map.getZoom(), 16), offset: [0, 90], duration: reduced() ? 0 : 700 })
+    if (!map) return
+    const zoom = Math.max(map.getZoom(), FOCUS_ZOOM)
+    map.easeTo({
+      center: [h.lng, h.lat], zoom, offset: [0, 90],
+      duration: reduced() ? 0 : 800 + Math.min(500, (zoom - map.getZoom()) * 140), // mas malayo ang zoom = mas mahaba, pero hindi bibilis
+      easing: (t) => 1 - Math.pow(1 - t, 4), // ease-out quart
+    })
   }, [])
+  selectRef.current = select
 
   useEffect(() => {
     setFailed(false)
@@ -160,20 +170,25 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
       el.setAttribute('aria-label', `${c.name}: ${label}`)
       const size = 46 + Math.min(c.count, 12) * 2
       el.innerHTML = `<span class="ba-dot" style="width:${size}px;height:${size}px">${c.count}</span><span class="ba-bubble__label">${esc(c.name)}<small>${label}</small></span>`
-      el.addEventListener('click', (e) => { e.stopPropagation(); pickRef.current(c) })
+      el.addEventListener('click', (e) => {
+        e.stopPropagation()
+        if (viewRef.current === 'households') { setSelId(null); fit(c.items, 900, 16.5) } else pickRef.current(c)
+      })
       const marker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([c.lng, c.lat]).addTo(map)
       return { c, el, marker }
     })
 
     const onMoveEnd = () => syncRef.current()
     map.on('moveend', onMoveEnd)
+    map.on('resize', onMoveEnd) // lumabas ulit mula sa hidden: i-sync ang pins
     return () => {
       map.off('moveend', onMoveEnd)
+      map.off('resize', onMoveEnd)
       ;[...pins.current, ...bubbles.current].forEach((m) => m.marker.remove())
       pins.current = []
       bubbles.current = []
     }
-  }, [ready, households, communities])
+  }, [ready, households, communities, fit])
 
   /* ----- walang nag-ooverlap: magkakalapit na pins = isang cluster na may bilang ----- */
   const sync = useCallback(() => {
@@ -184,7 +199,9 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
     const keys = new Set()
     const mark = (el, key) => { keys.add(key); if (!groupKeys.current.has(key)) el.classList.add('is-new') }
 
-    const showPins = view === 'households'
+    /* malayo = barangay bubbles (parang Community view). malapit = mga pin ng household */
+    const showPins = view === 'households' && map.getZoom() >= PIN_ZOOM
+    setPinsOn(showPins)
     bubbles.current.forEach(({ el }) => el.classList.toggle('is-hidden', showPins))
 
     if (!showPins) {
@@ -217,6 +234,7 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
     }
 
     const visible = new Set()
+    if (!showPins && view === 'households' && selId) visible.add(selId) // napili habang malayo pa ang zoom: lumalabas agad ang pin niya
     if (showPins) {
       const spread = map.getZoom() >= MAX_CLUSTER_ZOOM
       const cells = new Map()
@@ -305,26 +323,6 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
     }
   }, [ready, focus]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* ----- tooltip sumusunod sa pin habang gumagalaw ang mapa ----- */
-  useLayoutEffect(() => {
-    const map = mapRef.current
-    if (!ready || !sel || !map) return undefined
-    const place = () => {
-      const el = tip.current
-      if (!el || !box.current) return
-      const p = map.project([sel.lng, sel.lat])
-      const width = box.current.clientWidth
-      const half = el.offsetWidth / 2
-      const x = Math.min(Math.max(p.x, half + 8), width - half - 8)
-      el.style.setProperty('--x', `${x}px`)
-      el.style.setProperty('--y', `${p.y}px`)
-      el.style.setProperty('--tail', `${Math.max(-half + 24, Math.min(half - 24, p.x - x))}px`)
-    }
-    place()
-    map.on('move', place)
-    return () => map.off('move', place)
-  }, [ready, selId, view]) // eslint-disable-line react-hooks/exhaustive-deps
-
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== 'Escape' || !selId) return
@@ -338,7 +336,7 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
   const retry = () => { setProv(0); setAttempt((n) => n + 1) }
 
   return (
-    <section className="ba-map" aria-label="Household map">
+    <section className={`ba-map${sel ? ' has-sel' : ''}`} aria-label="Household map">
       <div className="ba-map__canvas" ref={box} />
 
       {!ready && !failed && <div className="ba-map__state" role="status"><img className="ba-map__orb" src={orbArt} alt="Loading map" /></div>}
@@ -372,7 +370,7 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
         </div>
       )}
 
-      {ready && view === 'households' && (
+      {ready && view === 'households' && pinsOn && (
         <div className={`ba-map__legend${legendOpen ? '' : ' is-min'}`}>
           <button type="button" className="ba-map__legend-btn" aria-expanded={legendOpen}
             aria-label={`Legend: Active, Inactive. ${legendOpen ? 'Collapse' : 'Expand'}`} onClick={() => setLegendOpen((o) => !o)}>
@@ -382,13 +380,6 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
         </div>
       )}
 
-      {sel && (
-        <div className="ba-tip" ref={tip} key={sel.id}>
-          <ul className="pl-list ba-tip__list">
-            <Row h={sel} index={0} compact={false} onOpen={onOpen} />
-          </ul>
-        </div>
-      )}
     </section>
   )
 }

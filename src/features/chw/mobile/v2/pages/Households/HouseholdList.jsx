@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { MagnifierIcon } from '@solar-icons/react/linear/magnifier'
 import Icon from '@/features/chw/_shared/components/Icon/Icon'
@@ -10,10 +10,18 @@ import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { LayoutListIcon, FilterHorizontalIcon } from '@hugeicons/core-free-icons'
 import HouseholdSearch from './HouseholdSearch'
+import { MapIcon } from '@solar-icons/react/bold/map'
+import { LayoutListIcon as ListBoldIcon } from '@solar-icons/react/bold/layout-list'
+import { withGeo } from './householdGeo'
 import '../CHW/PatientList.css'
 import '../CHW/AddPatient.css'
 import './HouseholdList.css'
 const hhProfile = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
+/* mapa: lazy, hindi ito dina-download hangga't hindi binubuksan */
+/* hinahanap ang file kahit anong folder, kaya walang hardcoded na path */
+const loadMap = Object.values(import.meta.glob('@/features/chw/**/BusinessAnalyticsMap.jsx'))[0]
+const BusinessAnalyticsMap = lazy(loadMap)
+const NO_COMMUNITIES = []
 /* ==================== DATA (mock) ==================== */
 const PLACES = [
   'Addition Hills, Mandaluyong City, NCR',
@@ -122,6 +130,8 @@ export default function HouseholdList() {
   const [searching, setSearching] = useState(false)
   const [recent, setRecent] = useState([])
   const [households, setHouseholds] = useState(HOUSEHOLDS)
+  const [mode, setMode] = useState('list') // 'list' | 'map'. List muna ang default
+  const [mapSeen, setMapSeen] = useState(false)
   const holding = pull >= 40
 
   useEffect(() => {
@@ -171,9 +181,17 @@ export default function HouseholdList() {
       (!q || h.name.toLowerCase().includes(q) || h.id.toLowerCase().includes(q) || h.place.toLowerCase().includes(q)) &&
       (!places.length || places.includes(h.place)))
   }, [households, query, places])
-  const results = base.filter((h) => status === 'All' || h.status === status)
+  const results = useMemo(() => base.filter((h) => status === 'All' || h.status === status), [base, status])
   const shown = results.slice(0, visible)
   const hasMore = results.length > shown.length
+
+  /* mapa: parehong filter ng list (search, status, location) */
+  const geo = useMemo(() => withGeo(households), [households])
+  const mapList = useMemo(() => {
+    const ids = new Set(results.map((h) => h.id))
+    return geo.filter((h) => ids.has(h.id))
+  }, [geo, results])
+  const switchMode = () => { setMapSeen(true); setMode((m) => (m === 'list' ? 'map' : 'list')) }
 
   useEffect(() => {
     if (loading || refreshing || !hasMore || !sentinel.current) return undefined
@@ -215,11 +233,11 @@ export default function HouseholdList() {
           <header className="pl-topbar">
             <button className="pl-round" aria-label="Back to Home" onClick={goHome}><Icon name="back" size={18} className="pl-chev" /></button>
             <h1>My Households</h1>
-            <button type="button" className={`pl-round pl-topsearch${searchHidden ? ' is-shown' : ''}`} aria-label="Search"
+            <button type="button" className={`pl-round pl-topsearch${searchHidden && mode === 'list' ? ' is-shown' : ''}`} aria-label="Search"
               onClick={() => setSearching(true)}>{searchIcon}</button>
           </header>
 
-          <main className="pl-content" ref={scroller}
+          <main className={`pl-content${mode === 'map' ? ' hl-onmap' : ''}`} ref={scroller}
             onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd}
             onScroll={(e) => setSearchHidden(e.currentTarget.scrollTop > 60)}>
             <div className={`pl-ptr${pull ? ' is-pulling' : ''}`} style={{ height: refreshing ? 56 : pull }} role="status">
@@ -274,9 +292,25 @@ export default function HouseholdList() {
             )}
           </main>
 
-          <button className="pl-fab" aria-label="Add household" onClick={() => navigate(versionPath('/households/new'))}>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          </button>
+          {mapSeen && (
+            <div className="hl-map" hidden={mode !== 'map'}>
+              <Suspense fallback={<div className="hl-map__wait" role="status"><OrbLoader mode="loading" /></div>}>
+                <BusinessAnalyticsMap households={mapList} communities={NO_COMMUNITIES} view="households" focus={null}
+                  onOpen={openHousehold} onPickCommunity={() => {}} />
+              </Suspense>
+            </div>
+          )}
+
+          <div className="hl-fabs">
+            <button type="button" className="hl-fab-mode" data-mode={mode}
+              aria-label={mode === 'list' ? 'Show map view' : 'Show list view'} onClick={switchMode}>
+              <span className="hl-fab-mode__icon hl-fab-mode__icon--list"><ListBoldIcon size={24} aria-hidden="true" /></span>
+              <span className="hl-fab-mode__icon hl-fab-mode__icon--map"><MapIcon size={24} aria-hidden="true" /></span>
+            </button>
+            <button className="pl-fab" aria-label="Add household" onClick={() => navigate(versionPath('/households/new'))}>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </div>
           <BottomNav active="Households" onPress={(key) => {
             if (key === 'Home') return goHome()
             if (key === 'Patients') return navigate(versionPath('/patients'))

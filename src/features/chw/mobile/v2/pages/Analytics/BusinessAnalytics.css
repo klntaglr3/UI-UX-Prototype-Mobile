@@ -8,47 +8,42 @@
 .chw-v2-root .ba-mapwrap { position: absolute; inset: 0; }
 .chw-v2-root .ba-mapwrap[hidden] { display: none; }
 
-/* search + view dropdown: laging nakikita sa ibabaw ng mapa o list */
+/* search + toggle (Household | Community): laging nakikita sa ibabaw ng mapa o list */
 .chw-v2-root .ba-top { position: absolute; top: 12px; right: 12px; left: 12px; z-index: 6; }
-.chw-v2-root .ba-top__bar { display: flex; align-items: center; gap: 8px; width: 100%; }
-.chw-v2-root .ba-top__bar .ba-view-select { position: relative; flex: 1; min-width: 0; }
-.chw-v2-root .ba-body.is-map .ba-top .ba-top__icon,
-.chw-v2-root .ba-body.is-map .ba-top .ba-top__pill { box-shadow: 0 4px 14px -4px rgb(15 23 42 / .28); }
-.chw-v2-root .ba-body.is-list .ba-top { position: relative; top: auto; right: auto; left: auto; flex: none; padding: 12px 16px; }
+.chw-v2-root .ba-top__bar { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+.chw-v2-root .ba-top__seg { display: flex; flex: 1; min-width: 0; }
+.chw-v2-root .ba-top__seg .pl-seg { flex: 1; width: 100%; margin: 0; }
+.chw-v2-root .chw-v2 .ba-top .ba-scope { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+
+/* search = icon lang, parisukat, kasingtaas ng toggle (stretch) */
+/* search = kasing laki ng zoom button (44 x 44) */
 .chw-v2-root .ba-top .ba-top__icon {
-  display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0;
-  border: 1px solid var(--gray-200); border-radius: 12px; background: var(--white); color: var(--slate-700);
+  display: grid; flex: none; place-items: center; align-self: stretch; width: 44px; min-height: 44px; padding: 0;
+  border: 1px solid var(--gray-200); border-radius: 12px; background: var(--white); color: var(--cyan-600);
 }
-.chw-v2-root .ba-top .ba-top__pill {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px 0 16px;
-  border: 1px solid var(--gray-200); border-radius: 12px; background: var(--white); color: var(--cyan-700);
-  font-family: var(--font-num); font-size: 15px; font-weight: 700;
-}
-.chw-v2-root .ba-top__chev { flex: none; transition: transform .2s ease; }
-.chw-v2-root .ba-view-select.is-open .ba-top__chev { transform: rotate(180deg); }
-.chw-v2-root .ba-view-select__menu {
-  position: absolute; top: calc(100% + 8px); right: 0; left: 0; z-index: 8; display: grid; gap: 4px;
-  padding: 4px; border: 1px solid var(--gray-200); border-radius: 12px; background: var(--white); box-shadow: 0 8px 20px -8px rgb(15 23 42 / .3);
-}
-.chw-v2-root .ba-top .ba-view-select__menu button {
-  min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--white); color: var(--slate-700);
-  font-family: var(--font-num); font-size: 14px; font-weight: 600; text-align: left;
-}
-.chw-v2-root .ba-top .ba-view-select__menu button:hover,
-.chw-v2-root .ba-top .ba-view-select__menu button.is-selected { background: var(--cyan-50); color: var(--cyan-800); }
+.chw-v2-root .ba-top .ba-top__icon svg * { stroke-width: 2; }
+/* toggle sa mapa: medyo mas malaki (44px), kapantay ng search at zoom */
+.chw-v2-root .ba-top .ba-top__seg .pl-seg { min-height: 44px; }
+.chw-v2-root .ba-top .ba-top__seg .pl-seg__btn { min-height: 36px; font-size: 14px; }
 .chw-v2-root .ba-top .ba-top__icon:active { background: var(--cyan-50); }
 .chw-v2-root .ba-top .ba-top__icon:focus-visible { outline: 2px solid var(--cyan-600); outline-offset: 2px; }
-.chw-v2-root .ba-top .ba-top__pill:focus-visible,
-.chw-v2-root .ba-top .ba-view-select__menu button:focus-visible { outline: 2px solid var(--cyan-600); outline-offset: 2px; }
-
+.chw-v2-root .ba-body.is-map .ba-top .ba-top__icon,
+.chw-v2-root .chw-v2 .ba-body.is-map .ba-top .ba-scope .pl-seg { box-shadow: 0 4px 14px -4px rgb(15 23 42 / .28); }
+.chw-v2-root .ba-body.is-list .ba-top { position: relative; top: auto; right: auto; left: auto; flex: none; padding: 12px 16px; }
 .chw-v2-root .ba-list {
   flex: 1; min-height: 0; padding: 4px 16px calc(96px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; animation: chw-v2-pl-fade .22s ease both;
 }
 .chw-v2-root .ba-list::-webkit-scrollbar { display: none; }
 .chw-v2-root .ba-list .pl-list { margin-top: 0; }
-/* perf: hindi pine-paint ang mga row na nasa labas ng screen */
-.chw-v2-root .ba-list .pl-list > li { content-visibility: auto; contain-intrinsic-size: auto 104px; }
+/* list view: kapareho ng My Households. Ang toggle ay nasa loob ng pl-tools */
+/* pantay na pagitan: search row, toggle, chips */
+.chw-v2-root .ba-list .pl-tools { display: grid; gap: 12px; padding-bottom: 4px; }
+.chw-v2-root .ba-list .pl-tools > * { margin: 0; }
+.chw-v2-root .ba-list .ba-scope { margin: 0; padding: 0; }
+.chw-v2-root .ba-list .ba-top__seg { display: block; flex: none; width: 100%; }
+.chw-v2-root .ba-filter .ap-pick { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.chw-v2-root .ba-filter .ap-pick::-webkit-scrollbar { display: none; }
 
 /* FAB: walang bottom nav dito (parehong pwesto ng FAB sa Household Details) */
 .chw-v2-root .pl-screen .pl-fab.ba-fab { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
@@ -62,5 +57,4 @@
 @media (prefers-reduced-motion: reduce) {
   .chw-v2-root .ba-fab__icon { transition: none; }
   .chw-v2-root .ba-list { animation: none; }
-  .chw-v2-root .ba-top__chev { transition: none; }
 }

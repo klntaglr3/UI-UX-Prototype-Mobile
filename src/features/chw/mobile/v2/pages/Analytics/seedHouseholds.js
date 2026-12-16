@@ -81,21 +81,88 @@ const rng = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296
 }
 
+const MALE = ['Juan', 'Jose', 'Ramon', 'Carlos', 'Eduardo', 'Ricardo', 'Roberto', 'Antonio', 'Rolando', 'Dennis', 'Michael', 'Mark',
+  'Paolo', 'Miguel', 'Gabriel', 'Lance', 'Jacob', 'Nathan', 'Ethan', 'Rafael']
+const FEMALE = ['Maria', 'Ana', 'Rosario', 'Elena', 'Lourdes', 'Cristina', 'Teresita', 'Josefina', 'Marites', 'Gloria', 'Jennifer',
+  'Angelica', 'Sofia', 'Bea', 'Aya', 'Mika', 'Trisha', 'Kyla', 'Chloe', 'Liza']
+const FEMALE_SET = new Set(FEMALE)
+const TAG = { head: ['Household Head', 'teal'], spouse: ['Spouse', 'pink'], child: ['Child', 'amber'], parent: ['Parent', 'indigo'],
+  sibling: ['Sibling', 'orange'], grandchild: ['Grandchild', 'lime'], relative: ['Other Relative', 'sky'] }
+
+/* Buong pamilya ng isang household: head, asawa, 1 hanggang 4 na anak, minsan magulang, kapatid, apo, kamag-anak.
+   Kumpleto ang fields para gumana rin sa Household Details (Members tab). Seeded: pareho ang resulta kada reload. */
+function familyFor(first, last, r, serial) {
+  const pickOf = (a) => a[Math.floor(r() * a.length)]
+  const between = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1))
+  const pad = (n) => String(n).padStart(2, '0')
+  const people = []
+  const add = (kind, sex, age, given, active = true) => {
+    const [label, color] = TAG[kind]
+    const n = people.length + 1
+    const date = 'Mar 4, 2024'
+    people.push({
+      id: `m-s${serial}-${n}`, name: `${last}, ${given}`, sex, age, mrn: `MR-${String(10000 + serial * 12 + n)}`,
+      status: active ? 'Active' : 'Inactive',
+      tags: [{ label, color }, ...(age >= 60 ? [{ label: 'Senior', color: 'slate' }] : [])], more: 0,
+      birthdate: `${2026 - age}-${pad(between(1, 12))}-${pad(between(1, 28))}`, ethnicity: 'Tagalog',
+      languages: ['Tagalog (spoken & written)'], joined: date,
+      log: [{ type: 'added', date, role: label, by: 'CHW Reyes' }],
+    })
+  }
+  const nameOf = (sex) => pickOf(sex === 'Female' ? FEMALE : MALE)
+
+  const headSex = FEMALE_SET.has(first) ? 'Female' : 'Male'
+  const headAge = between(28, 58)
+  add('head', headSex, headAge, first)
+  if (r() < 0.85) {
+    const sex = headSex === 'Female' ? 'Male' : 'Female'
+    add('spouse', sex, Math.max(20, headAge + between(-4, 5)), nameOf(sex))
+  }
+  const kids = between(1, 4)
+  for (let i = 0; i < kids; i++) {
+    const sex = r() < 0.5 ? 'Male' : 'Female'
+    const age = Math.max(1, Math.min(headAge - 20, r() < 0.2 ? between(18, 24) : between(1, 17)))
+    add('child', sex, age, nameOf(sex))
+  }
+  if (r() < 0.4) {
+    const sex = r() < 0.5 ? 'Male' : 'Female'
+    add('parent', sex, headAge + between(22, 30), nameOf(sex))
+  }
+  if (r() < 0.25) {
+    const sex = r() < 0.5 ? 'Male' : 'Female'
+    add('sibling', sex, Math.max(18, headAge + between(-8, 8)), nameOf(sex))
+  }
+  if (r() < 0.12) {
+    const sex = r() < 0.5 ? 'Male' : 'Female'
+    add('grandchild', sex, between(1, 6), nameOf(sex))
+  }
+  if (r() < 0.15) {
+    const sex = r() < 0.5 ? 'Male' : 'Female'
+    add('relative', sex, between(18, 60), nameOf(sex))
+  }
+  if (people.length > 3 && r() < 0.1) people[people.length - 1].status = 'Inactive' // paminsan-minsan, may inactive
+  return people
+}
+
 /* template = isang totoong household, para kumpleto ang ibang fields ng Row / Details.
    Walang lng/lat: ang spiral spread sa BusinessAnalytics.jsx ang magbibigay ng pwesto sa loob ng barangay. */
 export function makeSeedHouseholds(template = {}) {
   const rand = rng(2026)
+  const rand2 = rng(77) // hiwalay na stream: hindi nagbabago ang pangalan at status ng mga seed
   const pick = (a) => a[Math.floor(rand() * a.length)]
   let n = 0
   return PLACES.flatMap(([b, c, p, , , count]) =>
     Array.from({ length: count }, () => {
       n += 1
+      const first = pick(FIRST)
+      const last = pick(LAST)
       return {
         ...template,
         id: `${ID_PREFIX}${String(1000 + n).padStart(5, '0')}`,
-        name: `${pick(FIRST)} ${pick(LAST)}`,
+        name: `${first} ${last}`,
         place: `${b}, ${c}, ${p}`,
         status: rand() < 0.86 ? 'Active' : 'Inactive',
+        memberList: familyFor(first, last, rand2, n),
         lng: undefined,
         lat: undefined,
       }
