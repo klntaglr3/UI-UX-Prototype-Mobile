@@ -30,7 +30,6 @@ const TILES = [
   { key: 'pulso', label: 'Pulso ng Masa', img: A.heart, fallback: <svg width="44" height="44" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR.heartPulseBold }} /> },
   { key: 'households', label: 'My Households', img: A.house, fallback: <i className="fi fi-sr-house-chimney" /> },
   { key: 'chw', label: 'My Health Services', img: A.chw, fallback: <i className="fi fi-sr-people-roof" /> },
-  { key: 'ciba', label: 'Business Analytics', img: A.ciba, fallback: <svg width="44" height="44" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR.navTasks }} /> },
 ]
 
 export default function Home({ overlay }) {

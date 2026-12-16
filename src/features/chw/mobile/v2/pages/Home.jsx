@@ -22,7 +22,7 @@ const CARDS = [
   { key: 'Households', title: 'My Households', text: 'Find & manage your households', img: ASSET.household },
   { key: 'Surveys', title: 'Pulso ng Masa', text: 'Member & Household Surveys', img: ASSET.surveys },
   { key: 'Patients', title: 'My Health Services', text: 'Patients, vitals & check-ups', img: ASSET.analytics },
-  { key: 'Analytics', title: 'Business Analytics', text: 'for Community Intelligence', img: ASSET.ciba },
+  // { key: 'Analytics', title: 'Business Analytics', text: 'for Community Intelligence', img: ASSET.ciba },
 ]
 
 const ROUTES = { Patients: '/patients', Households: '/households', Surveys: '/surveys', Analytics: '/analytics', Home: '/home' }

@@ -1,5 +1,5 @@
-import HomeDashboard from './pages/HomeDashboard'
+import ManagePatients from './pages/ManagePatients'
 
 export default function Enov8tiveV2DesktopApp() {
-  return <HomeDashboard />
+  return <ManagePatients />
 }
