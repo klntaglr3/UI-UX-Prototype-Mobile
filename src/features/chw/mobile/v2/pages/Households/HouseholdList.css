@@ -129,6 +129,10 @@
   position: absolute; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 6;
   display: grid; justify-items: center; gap: 12px;
 }
+.chw-v2-root .pl-screen .hl-fabs--nav {
+  bottom: calc(var(--nav-h) + 16px);
+  z-index: 8;
+}
 .chw-v2-root .pl-screen .hl-fabs .pl-fab { position: static; margin: 0; }
 .chw-v2-root .pl-screen .hl-fab-mode {
   --chw-v2-fab-angle: 0deg;

@@ -11,6 +11,7 @@ import HouseholdSearch from '@/features/chw/mobile/v2/pages/Households/Household
 import BusinessAnalyticsMap from './BusinessAnalyticsMap'
 import BusinessAnalyticsList, { LocationSheet } from './BusinessAnalyticsList'
 import CommunityInsights from './CommunityInsights'
+import BottomNav from '@/features/chw/mobile/v2/components/BottomNav/BottomNav'
 import { USE_SEED_DATA, SEED_PLACE_GEO, makeSeedHouseholds } from './seedHouseholds'
 import { PLACE_GEO, withGeo } from '../Households/householdGeo'
 import '@/features/chw/mobile/v2/pages/CHW/PatientList.css'
@@ -60,6 +61,11 @@ export default function BusinessAnalytics() {
     if (leaving) return
     setLeaving(true)
     timer.current = setTimeout(() => navigate(versionPath('/home'), { replace: true }), wait(340))
+  }
+  const navigateFromBottomNav = (label) => {
+    if (label === 'Home') return goHome()
+    const routes = { Households: '/households', Patients: '/patients', Surveys: '/surveys' }
+    if (routes[label]) navigate(versionPath(routes[label]))
   }
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && !searching && (insightId ? setInsightId(null) : goHome())
@@ -135,6 +141,10 @@ export default function BusinessAnalytics() {
                 onOpenHousehold={openHousehold} onOpenCommunity={openInsights} onScrolled={setSearchHidden} />
             )}
           </main>
+
+          {mode === 'list' && (
+            <BottomNav active="Home" onPress={navigateFromBottomNav} />
+          )}
 
           <button type="button" className="pl-fab ba-fab" data-mode={mode}
             aria-label={mode === 'map' ? 'Show list view' : 'Show map view'}

@@ -31,7 +31,7 @@
 .chw-v2-root .chw-v2 .ba-body.is-map .ba-top .ba-scope .pl-seg { box-shadow: 0 4px 14px -4px rgb(15 23 42 / .28); }
 .chw-v2-root .ba-body.is-list .ba-top { position: relative; top: auto; right: auto; left: auto; flex: none; padding: 12px 16px; }
 .chw-v2-root .ba-list {
-  flex: 1; min-height: 0; padding: 4px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  flex: 1; min-height: 0; padding: 4px 16px calc(var(--nav-h) + 24px);
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; animation: chw-v2-pl-fade .22s ease both;
 }
 .chw-v2-root .ba-list::-webkit-scrollbar { display: none; }
@@ -45,15 +45,18 @@
 .chw-v2-root .ba-filter .ap-pick { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .chw-v2-root .ba-filter .ap-pick::-webkit-scrollbar { display: none; }
 
-/* FAB: walang bottom nav dito (parehong pwesto ng FAB sa Household Details) */
+/* Keep the list-mode FAB above the bottom navigation. */
 .chw-v2-root .pl-screen .pl-fab.ba-fab {
   --chw-v2-fab-angle: 0deg;
   --ba-fab-ring: conic-gradient(from var(--chw-v2-fab-angle),
     var(--cyan-100) 0deg, var(--cyan-100) 200deg, var(--cyan-300) 250deg,
     var(--cyan-500) 300deg, #22D3EE 330deg, var(--white) 345deg, var(--cyan-100) 360deg);
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px)); isolation: isolate; padding: 1.5px;
+  isolation: isolate; padding: 1.5px;
   border: 0; background: var(--ba-fab-ring); color: var(--cyan-600);
   animation: chw-v2-fab-orbit 2.4s linear infinite, chw-v2-pl-pop .6s var(--ease) .3s both;
+}
+.chw-v2-root .pl-screen .pl-fab.ba-fab[data-mode='map'] {
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 .chw-v2-root .pl-screen .pl-fab.ba-fab::before {
   position: absolute; inset: 1.5px; z-index: 0; border-radius: inherit; background: var(--white); content: '';

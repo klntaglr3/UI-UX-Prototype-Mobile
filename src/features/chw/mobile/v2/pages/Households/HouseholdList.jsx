@@ -12,6 +12,7 @@ import HouseholdFilter, { EMPTY_FILTER, matchesFilter } from './HouseholdFilter'
 import { MapIcon } from '@solar-icons/react/bold/map'
 import { LayoutListIcon as ListBoldIcon } from '@solar-icons/react/bold/layout-list'
 import { withGeo } from './householdGeo'
+import BottomNav from '@/features/chw/mobile/v2/components/BottomNav/BottomNav'
 import '../CHW/PatientList.css'
 import '../CHW/AddPatient.css'
 import './HouseholdList.css'
@@ -179,6 +180,11 @@ export default function HouseholdList() {
     const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340
     leaveTimer.current = setTimeout(() => navigate(versionPath('/home'), { replace: true }), wait)
   }
+  const navigateFromBottomNav = (label) => {
+    if (label === 'Home') return goHome()
+    const routes = { Patients: '/patients', Surveys: '/surveys' }
+    if (routes[label]) navigate(versionPath(routes[label]))
+  }
   const base = useMemo(() => {
     const q = query.trim().toLowerCase()
     return households.filter((h) =>
@@ -332,7 +338,7 @@ export default function HouseholdList() {
             </div>
           )}
 
-          <div className="hl-fabs">
+          <div className={`hl-fabs${mode === 'list' ? ' hl-fabs--nav' : ''}`}>
             <button type="button" className="hl-fab-mode" data-mode={mode}
               aria-label={mode === 'list' ? 'Show map view' : 'Show list view'} onClick={switchMode}>
               <span className="hl-fab-mode__icon hl-fab-mode__icon--list"><ListBoldIcon size={26} aria-hidden="true" /></span>
@@ -342,6 +348,9 @@ export default function HouseholdList() {
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </button>
           </div>
+          {mode === 'list' && (
+            <BottomNav active="Households" onPress={navigateFromBottomNav} />
+          )}
           {searching && (
             <HouseholdSearch pool={households} initialScope={status} recent={recent}
               onRecentChange={setRecent}
