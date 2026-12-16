@@ -2,6 +2,8 @@ import { lazy } from 'react'
 
 const Version1App = lazy(() => import('./features/chw/mobile/v1/index.jsx'))
 const Version2App = lazy(() => import('./features/chw/mobile/v2/index.jsx'))
+const Enov8tiveV2DesktopApp = lazy(() => import('./features/enov8tive-v2/desktop/index.jsx'))
+const Enov8tiveV2MobileApp = lazy(() => import('./features/enov8tive-v2/mobile/index.jsx'))
 
 const files = import.meta.glob('./assets/solutions/e8*.svg', {
   eager: true,
@@ -20,6 +22,7 @@ export const solutionAlt = (id) => (id ? `enov8tive${id.toUpperCase()}` : '')
 
 export const solutions = [
   { id: 'ci', slug: 'community-intelligence', name: 'CI', group: 'Community Intelligence', desc: 'Community Intelligence' },
+  { id: 'enov8tive-v2', slug: 'enov8tive-v2', name: 'V2', group: 'Mobile Apps' },
   { id: 'md', name: 'MD', group: 'Mobile Apps' },
   { id: 'health', name: 'HEALTH', group: 'Mobile Apps' },
   { id: 'care', name: 'CARE', group: 'Mobile Apps' },
@@ -58,6 +61,30 @@ export const solutionGroups = solutions.reduce((groups, solution) => {
 
 export const features = [
   {
+    id: 'enov8tive-v2',
+    title: 'enov8tive V2',
+    solution: 'enov8tive-v2',
+    platform: 'both',
+    updated: '2026-12-16',
+    tone: 'cyan',
+    versions: [
+      {
+        id: 'desktop',
+        label: 'Desktop',
+        description: 'Desktop home dashboard preview.',
+        path: '/enov8tive-v2/desktop',
+        component: Enov8tiveV2DesktopApp,
+      },
+      {
+        id: 'mobile',
+        label: 'Mobile',
+        description: 'Standalone mobile prototype.',
+        path: '/enov8tive-v2/mobile',
+        component: Enov8tiveV2MobileApp,
+      },
+    ],
+  },
+  {
     id: 'chw',
     title: 'Community Intelligence',
     solution: 'ci',
@@ -84,6 +111,21 @@ export const features = [
 ]
 
 export function versionPath(path) {
+  const suffix = path ? (path.startsWith('/') ? path : `/${path}`) : ''
+  const standaloneBase = '/enov8tive-v2'
+  const standaloneLayouts = [`${standaloneBase}/mobile`, `${standaloneBase}/desktop`]
+  const activeLayout = standaloneLayouts.find((base) =>
+    window.location.pathname === base || window.location.pathname.startsWith(`${base}/`),
+  )
+
+  if (activeLayout) {
+    return `${activeLayout}${suffix}`
+  }
+
+  if (window.location.pathname === standaloneBase || window.location.pathname.startsWith(`${standaloneBase}/`)) {
+    return `${standaloneBase}/mobile${suffix}`
+  }
+
   const match = window.location.pathname.match(/^\/(?:([^/]+)\/)?(v1|v2)(?:\/|$)/)
   const routeFeature = match?.[1]
     ? features.find((feature) => solutionSlug(feature.solution) === match[1])
@@ -92,6 +134,5 @@ export function versionPath(path) {
   const version = match?.[2] || 'v1'
   const base = feature?.versions.find((item) => item.id === version)?.path
     || solutionVersionPath(feature?.solution || 'ci', version)
-  const suffix = path ? (path.startsWith('/') ? path : `/${path}`) : ''
   return `${base}${suffix}`
 }

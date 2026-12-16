@@ -38,7 +38,7 @@
 .chw-v2-root .ba-list .pl-list { margin-top: 0; }
 /* list view: kapareho ng My Households. Ang toggle ay nasa loob ng pl-tools */
 /* pantay na pagitan: search row, toggle, chips */
-.chw-v2-root .ba-list .pl-tools { display: grid; gap: 12px; padding-bottom: 4px; }
+.chw-v2-root .ba-list .pl-tools { display: grid; gap: 12px; padding-bottom: 4px; background: var(--white); }
 .chw-v2-root .ba-list .pl-tools > * { margin: 0; }
 .chw-v2-root .ba-list .ba-scope { margin: 0; padding: 0; }
 .chw-v2-root .ba-list .ba-top__seg { display: block; flex: none; width: 100%; }
@@ -46,15 +46,27 @@
 .chw-v2-root .ba-filter .ap-pick::-webkit-scrollbar { display: none; }
 
 /* FAB: walang bottom nav dito (parehong pwesto ng FAB sa Household Details) */
-.chw-v2-root .pl-screen .pl-fab.ba-fab { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+.chw-v2-root .pl-screen .pl-fab.ba-fab {
+  --chw-v2-fab-angle: 0deg;
+  --ba-fab-ring: conic-gradient(from var(--chw-v2-fab-angle),
+    var(--cyan-100) 0deg, var(--cyan-100) 200deg, var(--cyan-300) 250deg,
+    var(--cyan-500) 300deg, #22D3EE 330deg, var(--white) 345deg, var(--cyan-100) 360deg);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px)); isolation: isolate; padding: 1.5px;
+  border: 0; background: var(--ba-fab-ring); color: var(--cyan-600);
+  animation: chw-v2-fab-orbit 2.4s linear infinite, chw-v2-pl-pop .6s var(--ease) .3s both;
+}
+.chw-v2-root .pl-screen .pl-fab.ba-fab::before {
+  position: absolute; inset: 1.5px; z-index: 0; border-radius: inherit; background: var(--white); content: '';
+}
 .chw-v2-root .ba-fab__icon {
-  position: absolute; inset: 0; display: grid; place-items: center;
+  position: absolute; inset: 0; z-index: 1; display: grid; place-items: center;
   transition: opacity .2s ease, transform .35s var(--ease);
 }
 .chw-v2-root .ba-fab[data-mode='map'] .ba-fab__icon--map,
 .chw-v2-root .ba-fab[data-mode='list'] .ba-fab__icon--list { opacity: 0; transform: rotate(-90deg) scale(.6); }
 
 @media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .pl-screen .pl-fab.ba-fab { animation: none; }
   .chw-v2-root .ba-fab__icon { transition: none; }
   .chw-v2-root .ba-list { animation: none; }
 }

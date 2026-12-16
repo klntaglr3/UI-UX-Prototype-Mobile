@@ -11,7 +11,7 @@
 }
 .chw-v2-root .ba-map__state.is-error { z-index: 5; }
 .chw-v2-root .ba-map__state strong { color: var(--slate-900); font-family: var(--font-num); font-size: 15px; }
-.chw-v2-root .ba-map__orb { width: 72px; height: 72px; transform-origin: 50% 100%; animation: ba-bounce .9s infinite; }
+.chw-v2-root .ba-map__orb { width: 64px; height: 64px; transform-origin: 50% 100%; animation: ba-bounce .9s infinite; }
 @keyframes ba-bounce {
   0%, 100% { transform: translateY(0) scale(1.12, .88); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
   50% { transform: translateY(-28px) scale(.96, 1.04); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }

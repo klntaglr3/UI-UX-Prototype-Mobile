@@ -2,14 +2,13 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { MagnifierIcon } from '@solar-icons/react/linear/magnifier'
 import Icon from '@/features/chw/_shared/components/Icon/Icon'
-import BottomNav from '@/features/chw/mobile/v2/components/BottomNav/BottomNav'
 import OrbLoader from '@/features/chw/_shared/components/OrbLoader/OrbLoader'
 import { versionPath } from '@/registry'
-import useSheetDrag from '@/features/chw/_shared/hooks/useSheetDrag'
 import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { LayoutListIcon, FilterHorizontalIcon } from '@hugeicons/core-free-icons'
 import HouseholdSearch from './HouseholdSearch'
+import HouseholdFilter, { EMPTY_FILTER, matchesFilter } from './HouseholdFilter'
 import { MapIcon } from '@solar-icons/react/bold/map'
 import { LayoutListIcon as ListBoldIcon } from '@solar-icons/react/bold/layout-list'
 import { withGeo } from './householdGeo'
@@ -17,11 +16,11 @@ import '../CHW/PatientList.css'
 import '../CHW/AddPatient.css'
 import './HouseholdList.css'
 const hhProfile = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/hhprofile.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const emptyArt = Object.values(import.meta.glob('@/features/chw/mobile/v2/assets/search.svg', { eager: true, query: '?url', import: 'default' }))[0]
 /* mapa: lazy, hindi ito dina-download hangga't hindi binubuksan */
 /* hinahanap ang file kahit anong folder, kaya walang hardcoded na path */
 const loadMap = Object.values(import.meta.glob('@/features/chw/**/BusinessAnalyticsMap.jsx'))[0]
 const BusinessAnalyticsMap = lazy(loadMap)
-const NO_COMMUNITIES = []
 /* ==================== DATA (mock) ==================== */
 const PLACES = [
   'Addition Hills, Mandaluyong City, NCR',
@@ -43,19 +42,8 @@ export const HOUSEHOLDS = Array.from({ length: 34 }, (_, i) => ({
 }))
 const CHIPS = ['All', 'Active', 'Inactive']
 export const PAGE = 8
+const HOUSEHOLD_MAP_PADDING = { top: 100, bottom: 210, left: 100, right: 80 }
 
-/* ==================== SMALL PIECES ==================== */
-function Toast({ message }) {
-  return <div className="pl-toast" role="status">{message}</div>
-}
-
-function CheckMark({ small }) {
-  return (
-    <svg className={`ap-checkmark${small ? ' ap-checkmark--sm' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  )
-}
 
 export function ListRowSkeleton() {
   return (
@@ -104,10 +92,34 @@ export function Row({ h, index, compact, onOpen }) {
   )
 }
 
-/* ==================== SCREEN ==================== */
+function ListEmpty({ filter, status, total, onClear, onChange, onShowAll }) {
+  const place = [filter.street, filter.barangay, filter.city, filter.province, filter.region].filter(Boolean).join(', ')
+  const otherStatus = total > 0 // may laman sa ibang status tab
+
+  const [title, text] = otherStatus
+    ? [`No ${status.toLowerCase()} households`, `${total} ${total === 1 ? 'household is' : 'households are'} under a different status.`]
+    : place
+      ? ['No households here', <>Nothing found in <b>{place}</b>.</>]
+      : ['No households yet', 'Tap the + button to add your first household.']
+
+  return (
+    <div className="ps-empty hl-empty" role="status">
+      {emptyArt && <img src={emptyArt} alt="" />}
+      <strong>{title}</strong>
+      <p>{text}</p>
+      {otherStatus ? (
+        <button type="button" className="hl-empty__btn" onClick={onShowAll}>Show all households</button>
+      ) : place && (
+        <div className="hl-empty__actions">
+          <button type="button" className="hl-empty__btn" onClick={onChange}>Change filter</button>
+          <button type="button" className="hl-empty__btn hl-empty__btn--text" onClick={onClear}>Clear filter</button>
+        </div>
+      )}
+    </div>
+  )
+}
 export default function HouseholdList() {
   const navigate = useNavigate()
-  const timer = useRef(null)
   const sentinel = useRef(null)
   const scroller = useRef(null)
   const startY = useRef(null)
@@ -116,9 +128,8 @@ export default function HouseholdList() {
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')
-  const [places, setPlaces] = useState([])
+  const [filter, setFilter] = useState(EMPTY_FILTER)
   const [sheet, setSheet] = useState(false)
-  const sheetDrag = useSheetDrag(() => setSheet(false))
   const [view, setView] = useState('cards')
   const [visible, setVisible] = useState(PAGE)
   const [leaving, setLeaving] = useState(false)
@@ -126,17 +137,17 @@ export default function HouseholdList() {
   const [refreshing, setRefreshing] = useState(false)
   const [ready, setReady] = useState(false)
   const [searchHidden, setSearchHidden] = useState(false)
-  const [toast, setToast] = useState(null)
   const [searching, setSearching] = useState(false)
   const [recent, setRecent] = useState([])
   const [households, setHouseholds] = useState(HOUSEHOLDS)
   const [mode, setMode] = useState('list') // 'list' | 'map'. List muna ang default
   const [mapSeen, setMapSeen] = useState(false)
+  const [mapFitKey, setMapFitKey] = useState(0)
   const holding = pull >= 40
 
   useEffect(() => {
     const t = setTimeout(() => setLoading(false), 1100)
-    return () => { clearTimeout(t); clearTimeout(timer.current); clearTimeout(refreshTimer.current); clearTimeout(leaveTimer.current) }
+    return () => { clearTimeout(t); clearTimeout(refreshTimer.current); clearTimeout(leaveTimer.current) }
   }, [])
   useEffect(() => {
     if (!holding) return undefined
@@ -144,18 +155,13 @@ export default function HouseholdList() {
     return () => clearTimeout(t)
   }, [holding])
 
-  const say = (message) => {
-    clearTimeout(timer.current)
-    setToast({ message, id: Date.now() })
-    timer.current = setTimeout(() => setToast(null), 3000)
-  }
   const openHousehold = (h) =>
     navigate(versionPath('/households/details'), { state: { household: { ...h, photo: h.photo || (h.id === HOUSEHOLDS[0].id ? hhProfile : null) } } })
   const addHousehold = (h) => {
     const next = Math.max(0, ...households.map((x) => Number(x.id.replace(/\D/g, '')) || 0)) + 1
     const saved = { ...h, id: `HH-${String(next).padStart(5, '0')}` }
     setHouseholds((list) => [saved, ...list])
-    setStatus('All'); setQuery(''); setPlaces([]); setVisible(PAGE)
+    setStatus('All'); setQuery(''); setFilter(EMPTY_FILTER); setVisible(PAGE)
     return saved
   }
   const updateHousehold = (updated) => {
@@ -173,14 +179,12 @@ export default function HouseholdList() {
     const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340
     leaveTimer.current = setTimeout(() => navigate(versionPath('/home'), { replace: true }), wait)
   }
-
-  const allPlaces = useMemo(() => [...new Set(households.map((h) => h.place))], [households])
   const base = useMemo(() => {
     const q = query.trim().toLowerCase()
     return households.filter((h) =>
       (!q || h.name.toLowerCase().includes(q) || h.id.toLowerCase().includes(q) || h.place.toLowerCase().includes(q)) &&
-      (!places.length || places.includes(h.place)))
-  }, [households, query, places])
+      matchesFilter(h, filter))
+  }, [households, query, filter])
   const results = useMemo(() => base.filter((h) => status === 'All' || h.status === status), [base, status])
   const shown = results.slice(0, visible)
   const hasMore = results.length > shown.length
@@ -191,7 +195,32 @@ export default function HouseholdList() {
     const ids = new Set(results.map((h) => h.id))
     return geo.filter((h) => ids.has(h.id))
   }, [geo, results])
-  const switchMode = () => { setMapSeen(true); setMode((m) => (m === 'list' ? 'map' : 'list')) }
+  const mapCommunities = useMemo(() => {
+    const grouped = new Map()
+    mapList.forEach((h) => {
+      let group = grouped.get(h.place)
+      if (!group) {
+        const [name, ...city] = h.place.split(', ')
+        group = { id: h.place, name, city: city.join(', '), lng: 0, lat: 0, count: 0, items: [] }
+        grouped.set(h.place, group)
+      }
+      group.lng += h.lng
+      group.lat += h.lat
+      group.count += 1
+      group.items.push(h)
+    })
+    return [...grouped.values()].map((group) => ({
+      ...group,
+      lng: group.lng / group.count,
+      lat: group.lat / group.count,
+    }))
+  }, [mapList])
+  const switchMode = () => {
+    setMapSeen(true)
+    const nextMode = mode === 'list' ? 'map' : 'list'
+    if (nextMode === 'map') setMapFitKey((key) => key + 1)
+    setMode(nextMode)
+  }
 
   useEffect(() => {
     if (loading || refreshing || !hasMore || !sentinel.current) return undefined
@@ -201,7 +230,7 @@ export default function HouseholdList() {
     }, { root: scroller.current })
     observer.observe(sentinel.current)
     return () => { observer.disconnect(); clearTimeout(timeout) }
-  }, [loading, refreshing, hasMore, visible, status, view, query, places])
+  }, [loading, refreshing, hasMore, visible, status, view, query, filter])
 
   const onTouchStart = (e) => {
     startY.current = !loading && !refreshing && scroller.current.scrollTop <= 0 ? e.touches[0].clientY : null
@@ -223,13 +252,11 @@ export default function HouseholdList() {
     refreshTimer.current = setTimeout(() => { setVisible(PAGE); setRefreshing(false) }, 1200)
   }
 
-  const togglePlace = (p) => setPlaces((l) => (l.includes(p) ? l.filter((x) => x !== p) : [...l, p]))
-
   return (
     <div className={`v2-page${leaving ? ' is-leaving' : ''}`}>
       <div className="v2-page__scrim" aria-hidden="true" />
       <div className="v2-page__screen">
-        <div className="pl-screen chw-v2">
+        <div className="pl-screen chw-v2 hl-screen">
           <header className="pl-topbar">
             <button className="pl-round" aria-label="Back to Home" onClick={goHome}><Icon name="back" size={18} className="pl-chev" /></button>
             <h1>My Households</h1>
@@ -251,7 +278,7 @@ export default function HouseholdList() {
                   <input id="hl-search" type="search" readOnly value="" placeholder="Search household name or ID..." aria-label="Search households"
                     onClick={() => setSearching(true)} />
                 </label>
-                <button type="button" className={`pl-filterbtn${places.length ? ' has-filter' : ''}`} aria-label="Filter" aria-haspopup="dialog" onClick={() => { sheetDrag.reset(); setSheet(true) }}>
+                <button type="button" className={`pl-filterbtn${filter.region ? ' has-filter' : ''}`} aria-label="Filter" aria-haspopup="dialog" onClick={() => setSheet(true)}>
                   <HugeiconsIcon icon={FilterHorizontalIcon} size={22} aria-hidden="true" />
                 </button>
               </div>
@@ -280,7 +307,7 @@ export default function HouseholdList() {
               </>
             ) : results.length ? (
               <>
-                <ul key={`${view}-${status}-${places.join()}`} className={`pl-list${view === 'compact' ? ' pl-list--compact' : ''}`}>
+                <ul key={`${view}-${status}-${Object.values(filter).join()}`} className={`pl-list${view === 'compact' ? ' pl-list--compact' : ''}`}>
                   {shown.map((h, i) => <Row key={h.id} h={h} index={i} compact={view === 'compact'} onOpen={openHousehold} />)}
                 </ul>
                 {hasMore && (
@@ -288,14 +315,18 @@ export default function HouseholdList() {
                 )}
               </>
             ) : (
-              <p className="pl-empty">No households match your search.</p>
+              <ListEmpty filter={filter} status={status} total={base.length}
+  onShowAll={() => { setStatus('All'); setVisible(PAGE) }}
+  onChange={() => setSheet(true)}
+  onClear={() => { setFilter(EMPTY_FILTER); setVisible(PAGE) }} />
             )}
           </main>
 
           {mapSeen && (
             <div className="hl-map" hidden={mode !== 'map'}>
               <Suspense fallback={<div className="hl-map__wait" role="status"><OrbLoader mode="loading" /></div>}>
-                <BusinessAnalyticsMap households={mapList} communities={NO_COMMUNITIES} view="households" focus={null}
+                <BusinessAnalyticsMap households={mapList} communities={mapCommunities} view="households" focus={null}
+                  mapPadding={HOUSEHOLD_MAP_PADDING} fitKey={mapFitKey}
                   onOpen={openHousehold} onPickCommunity={() => {}} />
               </Suspense>
             </div>
@@ -304,20 +335,13 @@ export default function HouseholdList() {
           <div className="hl-fabs">
             <button type="button" className="hl-fab-mode" data-mode={mode}
               aria-label={mode === 'list' ? 'Show map view' : 'Show list view'} onClick={switchMode}>
-              <span className="hl-fab-mode__icon hl-fab-mode__icon--list"><ListBoldIcon size={24} aria-hidden="true" /></span>
-              <span className="hl-fab-mode__icon hl-fab-mode__icon--map"><MapIcon size={24} aria-hidden="true" /></span>
+              <span className="hl-fab-mode__icon hl-fab-mode__icon--list"><ListBoldIcon size={26} aria-hidden="true" /></span>
+              <span className="hl-fab-mode__icon hl-fab-mode__icon--map"><MapIcon size={26} aria-hidden="true" /></span>
             </button>
             <button className="pl-fab" aria-label="Add household" onClick={() => navigate(versionPath('/households/new'))}>
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </button>
           </div>
-          <BottomNav active="Households" onPress={(key) => {
-            if (key === 'Home') return goHome()
-            if (key === 'Patients') return navigate(versionPath('/patients'))
-            if (key === 'Surveys') return navigate(versionPath('/surveys'))
-            if (key !== 'Households') say(`${key}: not connected yet`)
-          }} />
-
           {searching && (
             <HouseholdSearch pool={households} initialScope={status} recent={recent}
               onRecentChange={setRecent}
@@ -326,28 +350,10 @@ export default function HouseholdList() {
           )}
 
           {sheet && (
-            <div className="ap-sheet-wrap">
-              <div className={`ap-sheet-scrim${sheetDrag.cls}`} style={sheetDrag.scrimStyle} onClick={() => setSheet(false)} />
-              <div className={`ap-sheet ap-sheet--pick${sheetDrag.cls}`} style={sheetDrag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="hl-filter-t">
-                <span className="ap-sheet__grab" aria-hidden="true" {...sheetDrag.handlers} />
-                <h2 id="hl-filter-t">Filter by location</h2>
-                <div className="ap-pick">
-                  {allPlaces.map((p) => {
-                    const on = places.includes(p)
-                    return (
-                      <button key={p} type="button" className="ap-pick__row" aria-pressed={on} aria-current={on ? 'true' : undefined} onClick={() => togglePlace(p)}>
-                        <span>{p}</span>{on && <CheckMark />}
-                      </button>
-                    )
-                  })}
-                </div>
-                <button type="button" className="ap-btn ap-btn--primary" onClick={() => { setVisible(PAGE); setSheet(false) }}>Done</button>
-                {places.length > 0 && <button type="button" className="ap-btn ap-btn--ghost" onClick={() => setPlaces([])}>Clear all</button>}
-              </div>
-            </div>
+            <HouseholdFilter value={filter} onClose={() => setSheet(false)}
+              onApply={(next) => { setFilter(next); setVisible(PAGE) }} />
           )}
 <Outlet context={{ addHousehold, updateHousehold, households }} />
-          {toast && <Toast key={toast.id} message={toast.message} />}
         </div>
       </div>
     </div>

@@ -40,6 +40,16 @@
   stroke-width: 2;
 }
 
+@property --chw-v2-fab-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes chw-v2-fab-orbit {
+  to { --chw-v2-fab-angle: 360deg; }
+}
+
 /* ---------- Top bar (same as Patient Details) ---------- */
 .chw-v2-root .pl-topbar {
   display: flex;

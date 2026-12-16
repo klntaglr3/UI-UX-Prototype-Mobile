@@ -49,11 +49,11 @@ const Svg = ({ d, size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 )
 
-const startView = (list) => {
+const startView = (list, padding = PAD) => {
   if (!list.length) return { center: [121.03, 14.6], zoom: 11 }
   const bounds = new maplibregl.LngLatBounds()
   list.forEach((h) => bounds.extend([h.lng, h.lat]))
-  return { bounds, fitBoundsOptions: { padding: PAD, maxZoom: 15 } }
+  return { bounds, fitBoundsOptions: { padding, maxZoom: 15 } }
 }
 
 /**
@@ -62,7 +62,7 @@ const startView = (list) => {
  * view:        'households' | 'communities'
  * focus:       { kind: 'household' | 'community', id, n } | null  (galing sa search / list)
  */
-export default function BusinessAnalyticsMap({ households, communities, view, focus, onOpen, onPickCommunity }) {
+export default function BusinessAnalyticsMap({ households, communities, view, focus, onOpen, onPickCommunity, mapPadding = PAD, fitKey = null }) {
   const box = useRef(null)
   const mapRef = useRef(null)
   const pins = useRef([])
@@ -92,8 +92,8 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
     if (!map || !list.length) return
     const bounds = new maplibregl.LngLatBounds()
     list.forEach((h) => bounds.extend([h.lng, h.lat]))
-    map.fitBounds(bounds, { padding: PAD, maxZoom, duration: reduced() ? 0 : duration })
-  }, [])
+    map.fitBounds(bounds, { padding: mapPadding, maxZoom, duration: reduced() ? 0 : duration })
+  }, [mapPadding])
 
   const select = useCallback((h) => {
     const map = mapRef.current
@@ -111,7 +111,7 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
   useEffect(() => {
     setFailed(false)
     const map = new maplibregl.Map({
-      container: box.current, style: styleFor(PROVIDERS[prov]), ...startView(households),
+      container: box.current, style: styleFor(PROVIDERS[prov]), ...startView(households, mapPadding),
       attributionControl: false, dragRotate: false, pitchWithRotate: false,
     })
     map.touchZoomRotate.disableRotation()
@@ -144,7 +144,7 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
       mapRef.current = null
       setReady(false)
     }
-  }, [attempt, prov]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [attempt, prov, mapPadding]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ----- pins + community bubbles (isang beses per map) ----- */
   useEffect(() => {
@@ -304,6 +304,13 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
   }, [ready, view, selId, households, fit])
 
   useEffect(() => { syncRef.current = sync; sync() }, [sync])
+
+  useEffect(() => {
+    if (!ready || fitKey === null) return
+    mapRef.current?.resize()
+    setSelId(null)
+    fit(view === 'households' ? households : communities, 800, 15)
+  }, [ready, fitKey, fit, view, households, communities])
 
   /* ----- galing sa toggle / search / list ----- */
   useEffect(() => {

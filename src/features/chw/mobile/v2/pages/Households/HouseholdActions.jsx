@@ -410,7 +410,7 @@ export function OptionSheet({ title, items, value, onChoose, onClose }) {
 }
 
 /* Parehong location sheet ng Create Household */
-function LocationSheet({ level, draft, options, onLevel, onChoose, onStreet, onClose }) {
+export function LocationSheet({ level, draft, options, onLevel, onChoose, onStreet, onClose }) {
   const [out, setOut] = useState(false)
   const timer = useRef(null)
   const close = (after) => {
@@ -448,7 +448,7 @@ function LocationSheet({ level, draft, options, onLevel, onChoose, onStreet, onC
           </div>
         </div>
         {level === 'street'
-          ? <StreetForm key="street" value={{ street: draft.street || '', house: '', building: '' }} onSave={(s) => close(() => onStreet(s))} />
+          ? <StreetForm key="street" value={{ street: draft.street || '', house: draft.house || '', building: draft.building || '' }} onSave={(s) => close(() => onStreet(s))} />
           : <PickList key={level} level={level} items={options[level]} value={current} onChoose={(v) => close(() => onChoose(level, v))} />}
       </div>
     </div>

@@ -1,0 +1,457 @@
+.ev2-root .ev2-home {
+    --ev2-home-shadow-soft: 0 1px 2px rgb(15 23 42 / .06), 0 6px 14px -4px rgb(15 23 42 / .12);   
+    background: var(--white);
+}
+
+.ev2-root .ev2-home-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+    border-bottom: 1px solid var(--gray-200);
+    background: var(--white);
+}
+
+.ev2-root .ev2-home-user {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ev2-root .ev2-home-avatar {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ev2-root .ev2-home-user div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ev2-root .ev2-home-user span {
+    color: var(--gray-600);
+    font-size: 13px;
+}
+
+.ev2-root .ev2-home-user strong {
+    overflow: hidden;
+    color: var(--gray-800);
+    font-family: var(--font-num);
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ev2-root .ev2-home-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+}
+
+.ev2-root .ev2-screen .ev2-home-icon,
+.ev2-root .ev2-screen .ev2-home-org {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--gray-200);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--gray-600);
+    box-shadow: var(--ev2-home-shadow-soft);
+}
+
+.ev2-root .ev2-screen .ev2-home-icon {
+    width: 40px;
+}
+
+.ev2-root .ev2-home-dot {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    background: #EF4444;
+}
+
+.ev2-root .ev2-screen .ev2-home-org {
+    display: flex;
+    gap: 2px;
+    padding: 0 6px 0 4px;
+    color: var(--gray-500);
+}
+
+.ev2-root .ev2-home-org img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ev2-root .ev2-home-body {
+    padding-top: 20px;
+    background: var(--white);
+}
+
+/* Sync: umiikot habang nagsi-sync */
+.ev2-root .ev2-home-sync svg {
+    transition: color .2s ease;
+}
+
+.ev2-root .ev2-home-sync.ev2-is-syncing {
+    color: var(--cyan-600);
+}
+
+.ev2-root .ev2-home-sync.ev2-is-syncing svg {
+    animation: ev2-home-spin .9s linear infinite;
+}
+
+@keyframes ev2-home-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Search bar na may umiikot na cyan border */
+@property --ev2-home-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+.ev2-root .ev2-screen .ev2-home-search {
+    --ev2-home-angle: 0deg;
+    --ev2-home-ring: conic-gradient(from var(--ev2-home-angle),
+            var(--cyan-100) 0deg,
+            var(--cyan-100) 200deg,
+            var(--cyan-300) 250deg,
+            var(--cyan-500) 300deg,
+            #22D3EE 330deg,
+            var(--white) 345deg,
+            var(--cyan-100) 360deg);
+    display: block;
+    width: 100%;
+    margin: 0 0 16px;
+    padding: 1.5px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--ev2-home-ring);
+    box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 6px 16px -8px rgb(15 23 42 / .10);
+    animation: ev2-home-orbit 2.4s linear infinite, ev2-home-rise .55s var(--ev2-ease) both;
+}
+
+.ev2-root .ev2-home-search__in {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    padding: 0 14px;
+    border-radius: 10.5px;
+    background: var(--white);
+    color: var(--gray-400);
+    text-align: left;
+}
+
+.ev2-root .ev2-home-search__in svg {
+    flex: none;
+}
+
+/* Placeholder: "Search" + umiikot na salita */
+.ev2-root .ev2-home-search__ph {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--gray-600);
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.ev2-root .ev2-home-search__roll {
+    display: inline-block;
+    min-width: 0;
+    height: 22px;
+    overflow: hidden;
+    line-height: 22px;
+}
+
+.ev2-root .ev2-home-search__word {
+    display: block;
+    overflow: hidden;
+    color: var(--gray-600);
+    text-overflow: ellipsis;
+    animation: ev2-home-roll 3.2s var(--ev2-ease) both;
+}
+
+@keyframes ev2-home-roll {
+    0% {
+        opacity: 0;
+        filter: blur(4px);
+        transform: translateY(100%);
+    }
+
+    14% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+    }
+
+    86% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        filter: blur(4px);
+        transform: translateY(-100%);
+    }
+}
+
+.ev2-root .ev2-home-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.ev2-root .ev2-screen .ev2-home-search:focus-visible {
+    outline: 2px solid var(--cyan-600);
+    outline-offset: 2px;
+}
+
+@keyframes ev2-home-orbit {
+    to {
+        --ev2-home-angle: 360deg;
+    }
+}
+
+.ev2-root .ev2-home-hero {
+    padding: 18px 18px 16px;
+    border: 1px solid var(--gray-100);
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--cyan-50), var(--white) 70%);
+    box-shadow: var(--shadow-primary);
+    animation: ev2-home-rise .55s var(--ev2-ease) both;
+}
+
+.ev2-root .ev2-home-hero h2 {
+    margin: 0;
+    color: var(--cyan-700);
+    font-family: var(--font-num);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.ev2-root .ev2-home-hero p {
+    margin: 4px 0 16px;
+    color: var(--gray-700);
+    font-size: 14px;
+}
+
+.ev2-root .ev2-screen .ev2-home-cta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--cyan-600);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--cyan-700);
+    font-family: var(--font-num);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ev2-root .ev2-home-cta svg {
+    position: absolute;
+    right: 14px;
+}
+
+.ev2-root .ev2-screen .ev2-home-cta {
+    box-shadow: var(--ev2-home-shadow-soft);
+}
+
+.ev2-root .ev2-screen .ev2-home-cta:hover {
+    background: var(--cyan-50);
+}
+
+.ev2-root .ev2-home-list {
+    display: grid;
+    gap: 16px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ev2-root .ev2-home-list>li {
+    animation: ev2-home-rise .55s var(--ev2-ease) both;
+    animation-delay: calc(.08s + var(--ev2-home-index) * 60ms);
+}
+
+.ev2-root .ev2-screen .ev2-home-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    min-height: 104px;
+    padding: 16px 18px;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    background: var(--white);
+    box-shadow: var(--ev2-home-shadow-soft);
+    text-align: left;   
+}
+
+.ev2-root .ev2-screen .ev2-home-card:hover {
+    border-color: var(--gray-200);
+}
+
+.ev2-root .ev2-home-card img {
+    width: 68px;
+    height: 68px;
+    flex: none;
+    object-fit: contain;
+}
+
+.ev2-root .ev2-home-card span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ev2-root .ev2-home-card strong {
+    color: var(--gray-800);
+    font-family: var(--font-num);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ev2-root .ev2-home-card small {
+    color: var(--gray-500);
+    font-size: 14px;
+}
+
+.ev2-root .ev2-screen .ev2-home-icon:focus-visible,
+.ev2-root .ev2-screen .ev2-home-org:focus-visible,
+.ev2-root .ev2-screen .ev2-home-cta:focus-visible,
+.ev2-root .ev2-screen .ev2-home-card:focus-visible {
+    outline: 2px solid var(--cyan-600);
+    outline-offset: 2px;
+}
+
+/* Skeleton loading */
+.ev2-root .ev2-home-sk {
+    display: block;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-50) 50%, var(--gray-100) 75%);
+    background-size: 200% 100%;
+    animation: ev2-home-shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes ev2-home-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+.ev2-root .ev2-home-sk--search {
+    height: 53px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+}
+
+.ev2-root .ev2-home-sk-hero {
+    padding: 18px 18px 16px;
+    border: 1px solid var(--gray-100);
+    border-radius: 12px;
+    box-shadow: var(--ev2-home-shadow-soft);
+}
+
+.ev2-root .ev2-home-sk--h { width: 70%; height: 20px; }
+.ev2-root .ev2-home-sk--p { width: 50%; height: 14px; margin: 10px 0 16px; }
+.ev2-root .ev2-home-sk--btn { width: 100%; height: 44px; }
+
+.ev2-root .ev2-home-sk-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 104px;
+    padding: 16px 18px;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    box-shadow: var(--ev2-home-shadow-soft);
+}
+
+.ev2-root .ev2-home-sk--img { width: 68px; height: 68px; flex: none; border-radius: 12px; }
+.ev2-root .ev2-home-sk-lines { display: flex; flex: 1; flex-direction: column; gap: 8px; }
+.ev2-root .ev2-home-sk--t { width: 55%; height: 16px; }
+.ev2-root .ev2-home-sk--s { width: 80%; height: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ev2-root .ev2-home-sk,
+    .ev2-root .ev2-home-hero,
+    .ev2-root .ev2-home-list>li,
+    .ev2-root .ev2-screen .ev2-home-search,
+    .ev2-root .ev2-home-sync.ev2-is-syncing svg,
+    .ev2-root .ev2-home-search__word {
+        animation: none;
+    }
+}
+
+/* ===== Page stack: kasing-laki ng phone frame, Home sa ilalim ===== */
+.ev2-root .ev2-shell {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--white);
+}
+
+@media (min-width: 480px) {
+    .ev2-root .ev2-shell {
+        height: min(844px, calc(100dvh - 32px));
+        margin-top: 16px;
+        border-radius: 36px;
+        box-shadow: 0 24px 60px rgb(17 24 39 / .18);
+    }
+}
+
+@media (max-width: 479px) {
+    .ev2-root .ev2-shell {
+        max-width: none;
+    }
+}
+
+/* Ang frame na ang may sukat at radius; pinupuno lang ng bawat screen */
+.ev2-root .ev2-frame {
+    height: 100%;
+}
+
+.ev2-root .ev2-shell .ev2-screen {
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+}

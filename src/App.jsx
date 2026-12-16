@@ -43,6 +43,8 @@ export default function App() {
               )
             }),
           )}
+          <Route path="/enov8tive-v2" element={<Navigate to="/enov8tive-v2/mobile" replace />} />
+          <Route path="/enov8tive-v2/*" element={<Navigate to="/enov8tive-v2/mobile" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <AssistiveTouch />
