@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { MagnifierZoomInIcon } from '@solar-icons/react/linear/magnifier-zoom-in'
+import { Row } from '@/features/chw/mobile/v2/pages/Households/HouseholdList'
 import './BusinessAnalyticsMap.css'
 
 const orbArt = Object.values(import.meta.glob('@/features/chw/**/orb.svg', { eager: true, query: '?url', import: 'default' }))[0]
@@ -67,6 +68,7 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
   const pins = useRef([])
   const bubbles = useRef([])
   const clusters = useRef([])
+  const tip = useRef(null)
   const syncRef = useRef(() => {})
   const selectRef = useRef(() => {})
   const pickRef = useRef(onPickCommunity)
@@ -95,7 +97,7 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
 
   const select = useCallback((h) => {
     const map = mapRef.current
-    setSelId(h.id)
+    setSelId((current) => current === h.id ? null : h.id)
     if (!map) return
     const zoom = Math.max(map.getZoom(), FOCUS_ZOOM)
     map.easeTo({
@@ -323,6 +325,25 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
     }
   }, [ready, focus]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useLayoutEffect(() => {
+    const map = mapRef.current
+    if (!ready || !sel || !map) return undefined
+    const place = () => {
+      const el = tip.current
+      if (!el || !box.current) return
+      const point = map.project([sel.lng, sel.lat])
+      const width = box.current.clientWidth
+      const half = el.offsetWidth / 2
+      const x = Math.min(Math.max(point.x, half + 8), width - half - 8)
+      el.style.setProperty('--x', `${x}px`)
+      el.style.setProperty('--y', `${point.y}px`)
+      el.style.setProperty('--tail', `${Math.max(-half + 24, Math.min(half - 24, point.x - x))}px`)
+    }
+    place()
+    map.on('move', place)
+    return () => map.off('move', place)
+  }, [ready, selId, view]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== 'Escape' || !selId) return
@@ -380,6 +401,13 @@ export default function BusinessAnalyticsMap({ households, communities, view, fo
         </div>
       )}
 
+      {sel && (
+        <div className="ba-tip" ref={tip} key={sel.id}>
+          <ul className="pl-list ba-tip__list">
+            <Row h={sel} index={0} compact={false} onOpen={onOpen} />
+          </ul>
+        </div>
+      )}
     </section>
   )
 }
