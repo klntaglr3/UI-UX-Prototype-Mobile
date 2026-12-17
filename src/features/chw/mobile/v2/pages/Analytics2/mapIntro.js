@@ -370,13 +370,6 @@ export function playMapIntro(ctx) {
 
     /* ---- Scene 3: lipad sa Davao; ang iisang bilog ay naghihiwalay sa mga lugar ---- */
     hide(country.map((c) => c.el))
-    const davao = DAVAO.reduce((b, p) => b.extend([p[0], p[1]]), new LngLatBounds())
-    await fit(davao, { padding: { top: 190, bottom: 190, left: 70, right: 70 }, pitch: 20, bearing: -8, duration: 2600, easing: inOut })
-    if (dead) return
-    spots = []
-    const region = DAVAO.map(place)
-    await wait(2.2); if (dead) return
-    hide(region.map((c) => c.el))
     await wait(0.45); if (dead) return
 
     /* ---- Scene 4: baba sa Maco, lalabas ang mga pin ---- */
