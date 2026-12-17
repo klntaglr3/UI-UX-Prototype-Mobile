@@ -43,7 +43,8 @@ export default function AssistiveTouch() {
     }
   }, [open])
 
-  if (pathname === '/') return null
+  const normalizedPath = pathname.replace(/\/+$/, '')
+  if (pathname === '/' || normalizedPath.endsWith('/analytics-2')) return null
 
   const toggleMenu = () => {
     if (movedRef.current) {
