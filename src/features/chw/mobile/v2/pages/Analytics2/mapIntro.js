@@ -13,20 +13,27 @@ import gsap from 'gsap'
 /* Buong Pilipinas, at mga sample na barangay (lahat nasa loob ng isla, hindi sa dagat) */
 const PH_BOUNDS = [[116.9, 4.9], [126.7, 19.3]]
 /* Mga lugar ng kliyente. [lng, lat, households (sample), pangalan, sub, { offset: px (para hindi magpatong), davao }] */
+/* kahon ng region [kanluran, timog, silangan, hilaga]: hindi lalabas ang bilog sa kahon niya */
+const LUZON = [119.8, 12.0, 124.4, 18.6]
+const VISAYAS = [121.8, 9.2, 126.0, 12.5]
+const MINDANAO = [121.0, 5.6, 126.6, 9.2]
 const NATIONAL = [
-  [121.050, 14.520, 9, 'Taguig', 'Metro Manila', { offset: [16, -42] }],
-  [120.890, 14.280, 6, 'Cavite', 'Calabarzon', { offset: [-40, 22] }],
-  [123.195, 13.622, 5, 'Naga', 'Camarines Sur', { offset: [12, 6] }],
-  [118.400, 9.285, 3, 'Narra', 'Palawan'],
-  [123.860, 10.350, 5, 'Cebu', 'Central Visayas'],
-  [122.100, 7.000, 3, 'Zamboanga', 'Peninsula'],
-  [126.000, 7.350, 20, 'Davao', '4 places', { davao: true }],
+  [121.024, 14.554, 6, 'Makati City', 'Metro Manila', { box: LUZON }],
+  [121.050, 14.520, 9, 'Taguig City', 'Metro Manila', { box: LUZON }],
+  [121.300, 16.900, 4, 'Angeles City', 'Pampanga', { box: LUZON }],
+  [120.937, 14.430, 6, 'Imus', 'Cavite', { box: LUZON }],
+  [123.195, 13.622, 5, 'Naga City', 'Camarines Sur', { box: LUZON }],
+  [123.885, 10.317, 5, 'Cebu City', 'Cebu', { box: VISAYAS }],
+  [122.079, 6.910, 3, 'Zamboanga City', 'Zamboanga del Sur', { box: MINDANAO }],
+  [125.600, 7.700, 20, 'Davao de Oro', 'Davao Region', { box: MINDANAO, davao: true }],
+  [126.300, 7.000, 5, 'Davao Oriental', 'Davao Region', { box: MINDANAO }],
 ]
+const houseSvg = (path) => `<svg viewBox="0 0 640 640" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`
+
 /* lumalabas paglapit sa Mindanao: hiwalay-hiwalay na ang mga lugar sa Davao */
 const DAVAO = [
-  [125.964, 7.610, 4, 'Davao de Oro', '4 households', { offset: [16, -30] }],
-  [126.530, 7.575, 4, 'Baganga', '4 households'],
-  [126.215, 6.955, 5, 'Davao Oriental', '5 households'],
+  [125.967, 7.608, 4, 'Nabunturan', 'Davao de Oro'],
+  [126.560, 7.574, 4, 'Baganga', 'Davao Oriental'],
   [125.858, 7.362, 7, 'Maco', 'Davao de Oro'],
 ]
 
@@ -45,6 +52,53 @@ function isLand(map, p) {
   const { clientWidth: w, clientHeight: h } = map.getContainer()
   if (pt.x < 0 || pt.y < 0 || pt.x > w || pt.y > h) return false // hindi ma-verify kapag labas ng screen
   return !map.queryRenderedFeatures([pt.x, pt.y]).some((f) => f.sourceLayer === 'water')
+}
+function landSpot(map, lng, lat, taken, box) {
+  const { clientWidth: w, clientHeight: h } = map.getContainer()
+  const p = map.project([lng, lat])
+  const wet = new Map()
+  const dry = (x, y, strict) => {
+    const k = `${strict}:${Math.round(x / 4)}:${Math.round(y / 4)}`
+    if (!wet.has(k)) {
+      const offs = strict ? [[0, 0], [16, 0], [-16, 0], [0, 16], [0, -16]] : [[0, 0]]
+      wet.set(k, offs.every(([dx, dy]) => !map.queryRenderedFeatures([x + dx, y + dy]).some((f) => f.sourceLayer === 'water')))
+    }
+    return wet.get(k)
+  }
+  const area = (m) => {
+    let x0 = 44, x1 = w - 44, y0 = 50, y1 = h - 80
+    if (box && m !== null) {
+      const sw = map.project([box[0] - m, box[1] - m])
+      const ne = map.project([box[2] + m, box[3] + m])
+      x0 = Math.max(x0, sw.x); x1 = Math.min(x1, ne.x)
+      y0 = Math.max(y0, ne.y); y1 = Math.min(y1, sw.y)
+    }
+    return (x, y) => x > x0 && x < x1 && y > y0 && y < y1
+  }
+  const pts = []
+  for (let k = 0; k < 3500; k++) {
+    const a = k * 2.39996
+    const r = 6 * Math.sqrt(k)
+    pts.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r })
+  }
+  const clear = (c, dx, dy) => taken.every((q) => Math.abs(q.x - c.x) >= dx || Math.abs(q.y - c.y) >= dy)
+
+  let best = null
+  /* walang patong ang pinakamataas na priority. lupa at region ang lumuluwag, hindi ang pagitan */
+  search: for (const m of [0, 1, 2.5, null]) {
+    const inside = area(m)
+    for (const strict of [true, false]) {
+      for (const [dx, dy] of [[100, 86], [92, 78]]) {
+        best = pts.find((c) => inside(c.x, c.y) && clear(c, dx, dy) && dry(c.x, c.y, strict))
+        if (best) break search
+      }
+    }
+  }
+  /* huling saklolo: kahit tubig, pero hindi nagpapatong */
+  best = best || pts.find((c) => c.x > 44 && c.x < w - 44 && c.y > 50 && c.y < h - 80 && clear(c, 92, 78)) || p
+  taken.push(best)
+  const ll = map.unproject([best.x, best.y])
+  return [ll.lng, ll.lat]
 }
 
 /* idinidikit ang bawat household sa pinakamalapit na kalsada (kung saan talaga may bahay) */
@@ -211,8 +265,10 @@ function buildClouds(host) {
  *   abort() = tahimik na pagtigil (unmount / map recreate)
  */
 export function playMapIntro(ctx) {
-  const { map, LngLatBounds, Marker, root, host, communities, padding } = ctx
+  const { map, LngLatBounds, Marker, root, host, communities, padding, homePath } = ctx
+  const HOUSE = houseSvg(homePath)
   const national = []
+  let spots = []
   let dead = false
   let finish
   const done = new Promise((res) => { finish = res })
@@ -283,7 +339,7 @@ export function playMapIntro(ctx) {
     const stage = local.length ? local : communities
 
     /* ---- Scene 0: nakatakip ang clouds, naka-frame na ang buong Pilipinas ---- */
-    const ph = map.cameraForBounds(PH_BOUNDS, { padding: { top: 90, bottom: 40, left: 20, right: 20 } })
+    const ph = map.cameraForBounds(PH_BOUNDS, { padding: { top: 60, bottom: 20, left: 0, right: 0 } })
     if (ph) map.jumpTo({ ...ph, pitch: 0, bearing: 0 })
     await wait(0.7); if (dead) return
 
@@ -292,13 +348,13 @@ export function playMapIntro(ctx) {
     await clouds.open(); if (dead) return
 
     /* ---- Scene 2: mga bilog ng barangay sa buong bansa ---- */
-    const place = ([lng, lat, count, name, sub, o = {}], order) => {
+    const place = ([lng, lat, , name, sub, o = {}], order) => {
       const el = document.createElement('div')
       el.className = 'ba-natl'
       el.setAttribute('aria-hidden', 'true')
-      const size = 32 + Math.min(count, 12)
-      el.innerHTML = `<span class="ba-dot" style="width:${size}px;height:${size}px">${count}</span><span class="ba-bubble__label">${name}<small>${sub}</small></span>`
-      national.push(new Marker({ element: el, anchor: 'center', offset: o.offset || [0, 0] }).setLngLat([lng, lat]).addTo(map))
+      const size = 40 // pare-pareho: wala nang bilang
+      el.innerHTML = `<span class="ba-dot" style="width:${size}px;height:${size}px">${HOUSE}</span><span class="ba-bubble__label">${name}<small>${sub}</small></span>`
+      national.push(new Marker({ element: el, anchor: 'center' }).setLngLat(landSpot(map, lng, lat, spots, o.box)).addTo(map))
       const [dot, label] = el.children
       gsap.set(label, { xPercent: -50, x: 0 })
       /* morph: tuldok -> bilog -> pill */
@@ -308,6 +364,7 @@ export function playMapIntro(ctx) {
     }
     const hide = (els) => tweens.push(gsap.to(els.flatMap((e) => [...e.children]), { scale: 0, opacity: 0, duration: 0.45, ease: 'power3.in', stagger: 0.015 }))
 
+    spots = []
     const country = NATIONAL.map(place)
     await wait(2.8); if (dead) return
 
@@ -316,6 +373,7 @@ export function playMapIntro(ctx) {
     const davao = DAVAO.reduce((b, p) => b.extend([p[0], p[1]]), new LngLatBounds())
     await fit(davao, { padding: { top: 190, bottom: 190, left: 70, right: 70 }, pitch: 20, bearing: -8, duration: 2600, easing: inOut })
     if (dead) return
+    spots = []
     const region = DAVAO.map(place)
     await wait(2.2); if (dead) return
     hide(region.map((c) => c.el))
