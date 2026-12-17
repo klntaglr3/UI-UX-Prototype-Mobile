@@ -48,6 +48,13 @@
 
 .hub-content h1 .hub-title__rest { color: var(--gray-400); }
 
+.hub-intro__link {
+  color: var(--cyan-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .hub-intro {
   margin: 12px 0 28px;
   color: var(--slate-500);

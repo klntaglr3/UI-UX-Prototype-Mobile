@@ -294,7 +294,8 @@ function PreviewHub() {
           <span className="hub-title__rest">prototype previews.</span>
         </h1>
         <p className="hub-intro">
-          Work-in-progress prototypes from the Velocity team.
+          Work-in-progress prototypes from the Velocity team.{' '}
+          <Link className="hub-intro__link" to="/design-system">Design system</Link>
         </p>
         <div className="hub-toolbar">
           <div className="hub-searchrow">

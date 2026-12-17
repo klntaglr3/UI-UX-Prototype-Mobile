@@ -1,0 +1,271 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+/* ===== Community Intelligence: map ===== */
+.chw-v2-root .v2-stack.is-analytics2 .bn { display: none; }
+.chw-v2-root .ba-map { position: absolute; inset: 0; z-index: 8; overflow: hidden; isolation: isolate; background: #E8ECEF; }
+.chw-v2-root .ba-map__canvas { position: absolute; inset: 0; }
+.chw-v2-root .ba-map__canvas .maplibregl-ctrl-attrib { font-size: 10px; }
+.chw-v2-root .ba-map__canvas .maplibregl-ctrl-bottom-left { z-index: 2; }
+
+/* ----- loading / error ----- */
+.chw-v2-root .ba-map__state {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 8px;
+  padding: 16px; background: var(--slate-50); color: var(--gray-600); font-size: 13.5px; font-weight: 500; text-align: center;
+}
+.chw-v2-root .ba-map__state.is-error { z-index: 5; }
+.chw-v2-root .ba-map__state strong { color: var(--slate-900); font-family: var(--font-num); font-size: 15px; }
+.chw-v2-root .ba-map .ba-map__retry {
+  min-height: 44px; padding: 0 18px; border: 1px solid var(--gray-200); border-radius: 8px;
+  background: var(--white); color: var(--cyan-700); box-shadow: var(--shadow-soft);
+  font-family: var(--font-num); font-size: 13px; font-weight: 700;
+}
+
+/* household card: follows the selected pin and closes when selection is cleared */
+.chw-v2-root .ba-tip {
+  position: absolute; top: 0; left: 0; z-index: 5; width: min(300px, calc(100% - 16px)); pointer-events: none;
+  transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 100% - 72px));
+}
+.chw-v2-root .ba-tip::after {
+  position: absolute; bottom: -7px; left: calc(50% + var(--tail, 0px)); width: 14px; height: 14px; margin-left: -7px; content: '';
+  border-right: 1px solid var(--gray-200); border-bottom: 1px solid var(--gray-200); border-bottom-right-radius: 3px;
+  background: var(--white); transform: rotate(45deg);
+}
+.chw-v2-root .ba-tip .ba-tip__list {
+  margin: 0; padding: 0; pointer-events: auto; transform-origin: 50% 100%;
+  animation: ba-focus-in .38s var(--ease, cubic-bezier(.22, 1, .36, 1)) .1s both;
+}
+.chw-v2-root .ba-tip .ba-tip__list > li { margin: 0; }
+
+@keyframes ba-focus-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+
+/* ===== Pin: teardrop ===== */
+.chw-v2-root .ba-map .ba-pin {
+  position: absolute; display: block; width: 44px; height: 56px; padding: 0; border: 0; background: transparent;
+  cursor: pointer; transition: opacity .25s ease, visibility 0s;
+}
+.chw-v2-root .ba-pin.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility 0s .2s; }
+.chw-v2-root .ba-pin__body {
+  position: absolute; inset: 0; display: block; transform-origin: 50% 100%;
+  filter: drop-shadow(0 5px 4px rgb(8 51 68 / .28));
+  transition: transform .3s var(--ease, cubic-bezier(.22, 1, .36, 1)), filter .3s ease;
+  animation: ba-drop .5s var(--ease, cubic-bezier(.22, 1, .36, 1)) backwards; animation-delay: calc(var(--i, 0) * 35ms);
+}
+.chw-v2-root .ba-pin__svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chw-v2-root .ba-pin__shape { fill: var(--cyan-600); }
+.chw-v2-root .ba-pin__home { color: var(--cyan-600); }
+.chw-v2-root .ba-pin.is-off .ba-pin__shape { fill: var(--gray-500); }
+.chw-v2-root .ba-pin.is-off .ba-pin__home { color: var(--gray-500); }
+.chw-v2-root .ba-pin:hover .ba-pin__body { transform: translateY(-2px) scale(1.06); }
+.chw-v2-root .ba-pin.is-on .ba-pin__body {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 10px rgb(8 145 178 / .65)) drop-shadow(0 6px 5px rgb(8 51 68 / .25));
+}
+.chw-v2-root .ba-pin.is-on.is-off .ba-pin__body {
+  filter: drop-shadow(0 0 10px rgb(107 114 128 / .55)) drop-shadow(0 6px 5px rgb(15 23 42 / .22));
+}
+.chw-v2-root .ba-pin:focus-visible { outline: 2px solid var(--cyan-600); outline-offset: 2px; border-radius: 12px; }
+
+/* ===== Cluster + community bubble ===== */
+.chw-v2-root .ba-map .ba-cluster,
+.chw-v2-root .ba-map .ba-bubble {
+  position: absolute; display: block; padding: 0; border: 0; background: transparent; cursor: pointer;
+  transition: opacity .3s ease, visibility 0s;
+}
+.chw-v2-root .ba-bubble.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility 0s .2s; }
+.chw-v2-root .ba-dot {
+  display: grid; place-items: center; border: 3px solid var(--white); border-radius: 50%;
+  background: var(--cyan-600); color: var(--white);
+  box-shadow: 0 0 0 6px rgb(8 145 178 / .18), 0 8px 16px -6px rgb(8 51 68 / .55);
+  font-family: var(--font-num); font-size: 15px; font-weight: 700; line-height: 1;
+  transition: transform .25s var(--ease, cubic-bezier(.22, 1, .36, 1));
+}
+.chw-v2-root .ba-cluster:hover .ba-dot,
+.chw-v2-root .ba-bubble:hover .ba-dot { transform: scale(1.06); }
+.chw-v2-root .ba-cluster:focus-visible .ba-dot,
+.chw-v2-root .ba-bubble:focus-visible .ba-dot { outline: 2px solid var(--cyan-600); outline-offset: 4px; }
+.chw-v2-root .ba-bubble__label {
+  position: absolute; top: calc(100% + 10px); left: 50%; display: grid; padding: 4px 8px; transform: translateX(-50%);
+  border-radius: 8px; background: var(--white); box-shadow: var(--shadow-soft);
+  color: var(--slate-900); font-size: 12px; font-weight: 700; line-height: 1.25; text-align: center; white-space: nowrap;
+}
+.chw-v2-root .ba-bubble__label small { color: var(--gray-500); font-size: 11px; font-weight: 500; }
+
+@keyframes ba-drop { from { opacity: 0; transform: translateY(-26px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .ba-pin__body, .chw-v2-root .ba-tip .ba-tip__list { animation: none; }
+  .chw-v2-root .ba-pin__body, .chw-v2-root .ba-dot { transition: none; }
+}
+/* pins: lumiliit kapag nagsasama, pumipintig palabas kapag naghihiwalay */
+.chw-v2-root .ba-pin.is-hidden .ba-pin__body, .chw-v2-root .ba-bubble.is-hidden .ba-dot { transform: scale(.2); }
+.chw-v2-root .ba-pin__body, .chw-v2-root .ba-dot { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.chw-v2-root .ba-cluster.is-new .ba-dot { animation: ba-merge .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes ba-merge { from { opacity: 0; transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .chw-v2-root .ba-cluster.is-new .ba-dot { animation: none; } .chw-v2-root .ba-pin__body, .chw-v2-root .ba-dot { transition: none; } }
+
+/* ===== Focus: napiling pin ===== */
+.chw-v2-root .ba-pin { --pin-c: var(--cyan-600); }
+.chw-v2-root .ba-pin.is-off { --pin-c: var(--gray-500); }
+
+/* pin: dahan-dahang angat, walang bounce, walang glow */
+.chw-v2-root .ba-pin.is-on .ba-pin__body,
+.chw-v2-root .ba-pin.is-on.is-off .ba-pin__body {
+  transform: translateY(-3px) scale(1.14);
+  filter: drop-shadow(0 5px 4px rgb(8 51 68 / .28));
+  transition: transform .45s var(--ease, cubic-bezier(.22, 1, .36, 1)), filter .3s ease;
+}
+
+/* ring sa dulo ng pin, paulit-ulit */
+.chw-v2-root .ba-pin::before {
+  position: absolute; bottom: -2px; left: 50%; width: 16px; height: 7px; margin-left: -8px; content: '';
+  border: 1.5px solid var(--pin-c); border-radius: 50%; opacity: 0; pointer-events: none;
+}
+.chw-v2-root .ba-pin.is-on::before { animation: ba-ground 2s cubic-bezier(.22, 1, .36, 1) infinite; }
+@keyframes ba-ground {
+  0% { opacity: .7; transform: scale(.6); }
+  70%, 100% { opacity: 0; transform: scale(3.4); }
+}
+
+/* ibang pins: bahagyang lumalabo para ang napili ang pokus */
+.chw-v2-root .ba-map.has-sel .ba-pin:not(.is-on):not(.is-hidden),
+.chw-v2-root .ba-map.has-sel .ba-cluster { opacity: .5; }
+.chw-v2-root .ba-map .ba-pin:not(.is-on):not(.is-hidden):hover { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .ba-pin.is-on::before { animation: none; }
+  .chw-v2-root .ba-pin.is-on .ba-pin__body { transition: none; }
+}
+/* ===== Tip card: self-contained, para gumana kahit nasa labas ng .pl-screen =====
+   Kapareho ng Row sa My Households (gradient card, avatar, MRN tag, divider, address). */
+.chw-v2-root .ba-tip .pl-row {
+  display: block; width: 100%; margin: 0; padding: 16px; box-sizing: border-box; text-align: left; cursor: pointer;
+  border: 1px solid var(--gray-200); border-radius: 8px; color: var(--slate-900); font: inherit;
+  background: linear-gradient(90deg, var(--white) 35%, var(--cyan-50) 100%);
+  box-shadow: 0 2px 6px rgb(15 23 42 / .08), 0 18px 32px -12px rgb(15 23 42 / .35);
+  -webkit-appearance: none; appearance: none;
+}
+.chw-v2-root .ba-tip .pl-row:active { transform: scale(.99); }
+.chw-v2-root .ba-tip .pl-row:focus-visible { outline: 2px solid var(--cyan-600); outline-offset: 2px; }
+.chw-v2-root .ba-tip .pl-row__top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.chw-v2-root .ba-tip .pl-avatar {
+  display: grid; flex: none; place-items: center; width: 60px; height: 60px; overflow: hidden;
+  border: 1px solid var(--gray-200); border-radius: 50%; color: var(--cyan-700);
+  background: linear-gradient(180deg, var(--white), var(--cyan-50));
+}
+.chw-v2-root .ba-tip .hl-avatar svg { display: block; width: 35px; height: 35px; }
+.chw-v2-root .ba-tip .hl-avatar__img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.chw-v2-root .ba-tip .pl-row__id { display: grid; flex: 1; gap: 6px; min-width: 0; }
+.chw-v2-root .ba-tip .pl-row__id strong {
+  overflow: hidden; color: var(--slate-900); font-family: var(--font-num); font-size: 17px; font-weight: 700;
+  letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap;
+}
+.chw-v2-root .ba-tip .pl-row__meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.chw-v2-root .ba-tip .pl-tag {
+  display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--cyan-200); border-radius: 6px;
+  background: var(--cyan-50); color: var(--cyan-800); font-family: var(--font-num); font-size: 12px; font-weight: 600; line-height: 1.4;
+}
+.chw-v2-root .ba-tip .pl-row__chev { flex: none; color: var(--cyan-600); }
+.chw-v2-root .ba-tip .hl-addr {
+  display: flex; align-items: center; gap: 6px; margin-top: 14px; padding-top: 14px;
+  border-top: 1px solid var(--gray-200); color: var(--slate-500); font-size: 13px; font-weight: 500; line-height: 1.35;
+}
+.chw-v2-root .ba-tip .hl-addr svg { flex: none; color: var(--slate-500); }
+
+/* Inactive */
+.chw-v2-root .ba-tip .hl-row.is-inactive { background: linear-gradient(90deg, var(--white) 35%, var(--gray-100) 100%); }
+.chw-v2-root .ba-tip .hl-row.is-inactive .pl-avatar { border-color: var(--gray-200); background: var(--gray-100); color: var(--gray-400); }
+.chw-v2-root .ba-tip .hl-row.is-inactive .pl-row__id strong { color: var(--gray-500); }
+.chw-v2-root .ba-tip .hl-row.is-inactive .pl-tag--mrn { border-color: var(--gray-200); background: var(--gray-100); color: var(--gray-500); }
+.chw-v2-root .ba-tip .hl-row.is-inactive .pl-row__chev,
+.chw-v2-root .ba-tip .hl-row.is-inactive .hl-addr,
+.chw-v2-root .ba-tip .hl-row.is-inactive .hl-addr svg { color: var(--gray-400); }
+/* ===== Cinematic intro: clouds, lock-on, skip ===== */
+.chw-v2-root .ba-clouds { position: absolute; inset: 0; z-index: 12; overflow: hidden; pointer-events: auto; }
+.chw-v2-root .ba-clouds__sky {
+  position: absolute; inset: 0;
+  background: radial-gradient(120% 80% at 50% 0%, var(--cyan-50) 0%, #dcecf4 55%, #c4dbe8 100%);
+}
+.chw-v2-root .ba-cloud { position: absolute; max-width: none; height: auto; user-select: none; pointer-events: none; will-change: transform, opacity; }
+
+/* habang may intro: GSAP ang may hawak sa bubbles, kaya patay ang CSS transitions/animations nila */
+.chw-v2-root .ba-map[data-intro] .ba-cluster,
+.chw-v2-root .ba-map[data-intro] .ba-bubble { opacity: 0 !important; pointer-events: none; }
+.chw-v2-root .ba-map[data-intro] .ba-dot { transition: none; }
+.chw-v2-root .ba-map[data-intro] .ba-cluster.is-new .ba-dot { animation: none; }
+
+
+/* mas mabagal at mas kita ang stagger ng pin drop */
+.chw-v2-root .ba-pin__body { animation-duration: .45s; animation-delay: calc(var(--i, 0) * 40ms); }
+
+/* walang breakout/pop kapag nag-zoom: fade lang ang bubbles, pins, at clusters */
+.chw-v2-root .ba-pin.is-hidden .ba-pin__body,
+.chw-v2-root .ba-bubble.is-hidden .ba-dot { transform: none; }
+.chw-v2-root .ba-cluster.is-new .ba-dot { animation: none; }
+.chw-v2-root .ba-pin__body, .chw-v2-root .ba-dot { transition: transform .3s var(--ease, cubic-bezier(.22, 1, .36, 1)); }
+
+/* attribution: naka-collapse (ⓘ lang), nananatili para sa license ng MapTiler/OSM */
+.chw-v2-root .ba-map__canvas .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { min-height: 24px; }
+
+/* pins: nakatago habang lumilipad ang camera; nagsisimula ang drop pag inalis ang data-intro */
+.chw-v2-root .ba-map[data-intro] .ba-pin { opacity: 0 !important; pointer-events: none; }
+.chw-v2-root .ba-map[data-intro] .ba-pin__body { animation: none; }
+
+/* mga bilog sa buong Pilipinas (intro lang) */
+.chw-v2-root .ba-natl { pointer-events: none; }
+.chw-v2-root .ba-natl .ba-dot { border-width: 2px; font-size: 13px; transition: none; }
+
+/* habang may intro: hindi magagalaw ang mapa para hindi maputol ang camera */
+.chw-v2-root .ba-map.is-intro .ba-map__canvas { pointer-events: none; }
+
+/* ID badge: kapareho ng reference */
+.chw-v2-root .ba-map .ba-tip .pl-row .pl-tag {
+  padding: 2px 8px; border: 1px solid #a5f3fc; border-radius: 6px; background: #cffafe; color: #155e75;
+  font-family: var(--font-num); font-size: 12px; font-weight: 600; line-height: 1.4;
+}
+
+/* Plus Jakarta Sans sa buong mapa (bubbles, labels, card) */
+.chw-v2-root .ba-map { --font-num: 'Plus Jakarta Sans', system-ui, sans-serif; font-family: var(--font-num); }
+.chw-v2-root .ba-map .maplibregl-marker, .chw-v2-root .ba-map .ba-tip * { font-family: var(--font-num); }
+
+/* ===== Motion: makinis na morph, walang talbog ===== */
+.chw-v2-root .ba-map { --smooth: cubic-bezier(.16, 1, .3, 1); }
+.chw-v2-root .ba-pin__body { animation: ba-pin-in .6s var(--smooth) backwards; animation-delay: calc(var(--i, 0) * 40ms); transition: transform .4s var(--smooth); }
+@keyframes ba-pin-in { from { opacity: 0; transform: translateY(-16px) scale(.3); } }
+.chw-v2-root .ba-dot { transition: transform .4s var(--smooth); }
+.chw-v2-root .ba-bubble:not(.is-hidden) .ba-dot, .chw-v2-root .ba-cluster.is-new .ba-dot { animation: ba-grow .55s var(--smooth) both; }
+@keyframes ba-grow { from { opacity: 0; transform: scale(.4); } }
+
+/* card: morph. Nagsisimula bilang bilog sa ulo ng pin, umaangat at bumubuka; baliktad pag nagsara. Walang arrow. */
+.chw-v2-root .ba-tip::after { display: none; }
+.chw-v2-root .ba-tip .ba-tip__list { position: relative; animation: ba-morph-in .7s cubic-bezier(.65, 0, .15, 1) both; }
+.chw-v2-root .ba-tip .ba-tip__list::after {
+  position: absolute; inset: 0; border-radius: 8px; background: var(--cyan-600); content: ''; opacity: 0; pointer-events: none;
+  animation: ba-ink-in .7s cubic-bezier(.65, 0, .15, 1) both;
+}
+.chw-v2-root .ba-tip.is-closing { pointer-events: none; }
+.chw-v2-root .ba-tip.is-closing .ba-tip__list { pointer-events: none; animation: ba-morph-out .46s cubic-bezier(.65, 0, .25, 1) both; }
+.chw-v2-root .ba-tip.is-closing .ba-tip__list::after { animation: ba-ink-out .46s ease both; }
+.chw-v2-root .ba-tip.is-closing .ba-tip__list * { animation: ba-fade-out .16s ease both; }
+@keyframes ba-morph-in {
+  0% { opacity: 0; transform: translate(var(--tail, 0px), 45px); clip-path: inset(calc(100% - 30px) calc(50% - 15px) 0px calc(50% - 15px) round 15px); }
+  12% { opacity: 1; }
+  100% { opacity: 1; transform: translate(0px, 0px); clip-path: inset(-60px -60px -60px -60px round 8px); }
+}
+@keyframes ba-morph-out {
+  0% { opacity: 1; transform: translate(0px, 0px); clip-path: inset(-60px -60px -60px -60px round 8px); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--tail, 0px), 45px); clip-path: inset(calc(100% - 30px) calc(50% - 15px) 0px calc(50% - 15px) round 15px); }
+}
+@keyframes ba-ink-in { 0%, 25% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes ba-ink-out { 0%, 20% { opacity: 0; } 75%, 100% { opacity: 1; } }
+@keyframes ba-fade-out { to { opacity: 0; } }
+.chw-v2-root .ba-tip .pl-avatar, .chw-v2-root .ba-tip .pl-row__id > *, .chw-v2-root .ba-tip .hl-addr { animation: ba-item .45s var(--smooth) .34s both; }
+.chw-v2-root .ba-tip .pl-row__id > * + * { animation-delay: .34s; }
+.chw-v2-root .ba-tip .hl-addr { animation-delay: .4s; }
+@keyframes ba-item { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v2-root .ba-map .ba-pin__body, .chw-v2-root .ba-map .ba-dot, .chw-v2-root .ba-map .ba-tip * { animation: none !important; transition: none !important; }
+  .chw-v2-root .ba-tip.is-closing { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .chw-v2-root .ba-tip .ba-tip__list, .chw-v2-root .ba-tip .ba-tip__list::after { animation: none !important; } }

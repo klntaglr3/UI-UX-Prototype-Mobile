@@ -1,0 +1,111 @@
+/* Import AFTER tailwind:
+   @import "tailwindcss";
+   @import "./typography.tailwind.css";
+
+   Mobile and desktop each have their own size range (see typography.css),
+   so `text-body` is 16-17px on phones and 18-20px on desktop automatically.
+   Usage: <h1 className="text-title text-gray-900">...</h1>
+*/
+@theme inline {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-num: 'Plus Jakarta Sans', 'Inter', sans-serif;
+
+  --text-display: var(--fs-display);
+  --text-display--line-height: var(--lh-display);
+  --text-display--letter-spacing: var(--ls-display);
+  --text-display--font-weight: var(--fw-display);
+
+  --text-title: var(--fs-title);
+  --text-title--line-height: var(--lh-title);
+  --text-title--letter-spacing: var(--ls-title);
+  --text-title--font-weight: var(--fw-title);
+
+  --text-heading: var(--fs-heading);
+  --text-heading--line-height: var(--lh-heading);
+  --text-heading--letter-spacing: var(--ls-heading);
+  --text-heading--font-weight: var(--fw-heading);
+
+  --text-subheader: var(--fs-subheader);
+  --text-subheader--line-height: var(--lh-subheader);
+  --text-subheader--letter-spacing: var(--ls-subheader);
+  --text-subheader--font-weight: var(--fw-subheader);
+
+  --text-subtitle: var(--fs-subtitle);
+  --text-subtitle--line-height: var(--lh-subtitle);
+  --text-subtitle--letter-spacing: var(--ls-subtitle);
+  --text-subtitle--font-weight: var(--fw-subtitle);
+
+  --text-body-lg: var(--fs-body-lg);
+  --text-body-lg--line-height: var(--lh-body-lg);
+  --text-body-lg--letter-spacing: var(--ls-body-lg);
+  --text-body-lg--font-weight: var(--fw-body-lg);
+
+  --text-body: var(--fs-body);
+  --text-body--line-height: var(--lh-body);
+  --text-body--letter-spacing: var(--ls-body);
+  --text-body--font-weight: var(--fw-body);
+
+  --text-body-sm: var(--fs-body-sm);
+  --text-body-sm--line-height: var(--lh-body-sm);
+  --text-body-sm--letter-spacing: var(--ls-body-sm);
+  --text-body-sm--font-weight: var(--fw-body-sm);
+
+  --text-label: var(--fs-label);
+  --text-label--line-height: var(--lh-label);
+  --text-label--letter-spacing: var(--ls-label);
+  --text-label--font-weight: var(--fw-label);
+
+  --text-button: var(--fs-button);
+  --text-button--line-height: var(--lh-button);
+  --text-button--letter-spacing: var(--ls-button);
+  --text-button--font-weight: var(--fw-button);
+
+  --text-input: var(--fs-input);
+  --text-input--line-height: var(--lh-input);
+  --text-input--letter-spacing: var(--ls-input);
+  --text-input--font-weight: var(--fw-input);
+
+  --text-caption: var(--fs-caption);
+  --text-caption--line-height: var(--lh-caption);
+  --text-caption--letter-spacing: var(--ls-caption);
+  --text-caption--font-weight: var(--fw-caption);
+
+  --text-num-xl: var(--fs-num-xl);
+  --text-num-xl--line-height: var(--lh-num-xl);
+  --text-num-xl--letter-spacing: var(--ls-num-xl);
+  --text-num-xl--font-weight: var(--fw-num-xl);
+
+  --text-num-lg: var(--fs-num-lg);
+  --text-num-lg--line-height: var(--lh-num-lg);
+  --text-num-lg--letter-spacing: var(--ls-num-lg);
+  --text-num-lg--font-weight: var(--fw-num-lg);
+
+  --text-num-md: var(--fs-num-md);
+  --text-num-md--line-height: var(--lh-num-md);
+  --text-num-md--letter-spacing: var(--ls-num-md);
+  --text-num-md--font-weight: var(--fw-num-md);
+
+  --text-num-sm: var(--fs-num-sm);
+  --text-num-sm--line-height: var(--lh-num-sm);
+  --text-num-sm--letter-spacing: var(--ls-num-sm);
+  --text-num-sm--font-weight: var(--fw-num-sm);
+
+  --text-code: var(--fs-code);
+  --text-code--line-height: var(--lh-code);
+  --text-code--letter-spacing: var(--ls-code);
+  --text-code--font-weight: var(--fw-code);
+
+  --text-badge: var(--fs-badge);
+  --text-badge--line-height: var(--lh-badge);
+  --text-badge--letter-spacing: var(--ls-badge);
+  --text-badge--font-weight: var(--fw-badge);
+
+}
+
+@theme {
+  --color-gray-500: #6B7280;
+  --color-gray-600: #4B5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1F2937;
+  --color-gray-900: #111827;
+}

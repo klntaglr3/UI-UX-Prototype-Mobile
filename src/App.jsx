@@ -5,6 +5,7 @@ import AssistiveTouch from '@/features/chw/_shared/components/AssistiveTouch/Ass
 import '@/features/chw/_shared/components/AssistiveTouch/AssistiveTouch.css'
 
 import Home from '@/pages/Home'
+import DesignSystem from '@/pages/DesignSystem'
 
 function LegacyVersionRedirect({ version }) {
   const { pathname, search, hash } = useLocation()
@@ -25,6 +26,7 @@ export default function App() {
       <>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/design-system" element={<DesignSystem />} />
           <Route path="/v1/*" element={<LegacyVersionRedirect version="v1" />} />
           <Route path="/v2/*" element={<LegacyVersionRedirect version="v2" />} />
           {features.flatMap((feature) =>
