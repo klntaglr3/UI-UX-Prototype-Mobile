@@ -4,6 +4,8 @@ import SOLAR from '@/assets/solarIcons'
 import { BellIcon } from '@solar-icons/react/linear/bell'
 import { RefreshIcon } from '@solar-icons/react/bold/refresh'
 import BottomNav from '@/features/chw/mobile/v1/components/BottomNav/BottomNav'
+import SyncBanner from '@/features/chw/mobile/v1/components/SyncBanner/SyncBanner'
+import { toggleSimulatedOffline } from '@/features/chw/_shared/hooks/useOfflineSync'
 import { versionPath } from '@/registry'
 import '@flaticon/flaticon-uicons/css/solid/rounded.css'
 import './PatientList.css'
@@ -22,6 +24,7 @@ const A = {
   house: asset(import.meta.glob('@/features/chw/_shared/assets/household.svg', { eager: true, query: '?url', import: 'default' })),
   chw: asset(import.meta.glob('@/features/chw/_shared/assets/cwh.svg', { eager: true, query: '?url', import: 'default' })),
   ciba: asset(import.meta.glob('@/features/chw/_shared/assets/CIBA.svg', { eager: true, query: '?url', import: 'default' })),
+  offline: asset(import.meta.glob(['@/features/chw/_shared/assets/offline.svg', '@/features/chw/mobile/v1/assets/offline.svg'], { eager: true, query: '?url', import: 'default' })),
 }
 
 const USER = { name: 'David' }
@@ -29,7 +32,8 @@ const USER = { name: 'David' }
 const TILES = [
   { key: 'pulso', label: 'Pulso ng Masa', img: A.heart, fallback: <svg width="44" height="44" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR.heartPulseBold }} /> },
   { key: 'households', label: 'My Households', img: A.house, fallback: <i className="fi fi-sr-house-chimney" /> },
-  { key: 'chw', label: 'My Health Services', img: A.chw, fallback: <i className="fi fi-sr-people-roof" /> },
+  { key: 'chw', label: 'My Patients', img: A.chw, fallback: <i className="fi fi-sr-people-roof" /> },
+  { key: 'offline', label: 'Offline Sync', img: A.offline, fallback: <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3l18 18M8.5 5.6A6 6 0 0 1 17 9a4 4 0 0 1 3 6.4M6 18a4 4 0 0 1-.6-7.9" /></svg> },
 ]
 
 export default function Home({ overlay }) {
@@ -52,6 +56,7 @@ export default function Home({ overlay }) {
   }
   const openTile = (key) => {
     if (key === 'chw') return navigate(versionPath('/patients'))
+    if (key === 'offline') return say(toggleSimulatedOffline() ? 'Test: offline mode ON' : 'Test: back online')
     say('Not connected yet')
   }
   const onNav = (label) => {
@@ -63,6 +68,7 @@ export default function Home({ overlay }) {
 
   return (
     <div className="pl-screen hm-screen">
+      <SyncBanner top={12} />
       <main className="hm-main">
         <header className="hm-hero">
 <svg className="hm-hero__waves" viewBox="0 0 857 445" preserveAspectRatio="none" aria-hidden="true">

@@ -98,7 +98,7 @@ export default function ReferToProvider() {
     if (leaving || dlg) return
     if (step === 'assess') return setStep('select')
     if (step === 'select') return setStep('vitals')
-    leave()
+    setDlg('discard')
   }
   const closeDlg = (after) => {
     setDlgOut(true)
@@ -122,6 +122,13 @@ export default function ReferToProvider() {
   })
 
   const DLG = {
+    discard: {
+      title: 'Leave Vitals Intake?',
+      text: 'The current vitals measurement will be ended.',
+      ok: 'Yes, Leave',
+      okTone: 'danger-solid',
+      cancel: 'Stay',
+    },
     confirm: {
       title: 'Send Referral?',
       text: <>The patient&apos;s vitals and assessment will be sent to <b>{provider?.name}</b>.</>,
@@ -188,9 +195,9 @@ export default function ReferToProvider() {
             out={dlgOut}
             busy={dlg === 'confirm' && sending}
             busyLabel="Sending…"
-            closeOnScrim={dlg === 'confirm' && !sending}
-            onOk={dlg === 'confirm' ? sendReferral : () => goToSuccessDestination('/patients/details', true)}
-            onCancel={dlg === 'confirm' ? () => !sending && closeDlg() : () => goToSuccessDestination('/patients/new')}
+            closeOnScrim={dlg !== 'success' && (dlg !== 'confirm' || !sending)}
+            onOk={dlg === 'discard' ? () => closeDlg(leave) : dlg === 'confirm' ? sendReferral : () => goToSuccessDestination('/patients/details', true)}
+            onCancel={dlg === 'discard' ? () => closeDlg() : dlg === 'confirm' ? () => !sending && closeDlg() : () => goToSuccessDestination('/patients/new')}
             {...DLG[dlg]}
           />
         )}

@@ -11,7 +11,7 @@ import './AddPatient.css'
 const DLG = {
   confirm: { title: 'Save Patient?', text: 'Are you sure you want to add this patient? Patient information will be added to the list.', ok: 'Yes, Save patient', cancel: 'Cancel' },
   discard: { title: 'Leave Without Saving?', text: 'Your changes will be lost if you leave this page.', ok: 'Yes, Leave', okTone: 'danger-solid', cancel: 'No, Stay' },
-  success: { title: 'Patient Added!', text: 'Patient details are saved. Continue to enter vitals or view the new patient’s details.', ok: 'Enter Vitals', cancel: 'Go to Patient Details' },
+  success: { title: 'Patient Added!', text: 'Patient details are saved. Continue to measure vitals or view the new patient’s details.', ok: 'Measure Vitals', cancel: 'Go to Patient Details' },
 }
 
 /* ==================== OPTIONS (placeholder lists — palitan ng totoong listahan ninyo) ==================== */
@@ -25,6 +25,9 @@ const OPTIONS = {
   ethnicity: ['Unknown', 'Tagalog', 'Cebuano', 'Ilocano', 'Igorot', 'Other'],
   languages: ['Filipino', 'English', 'Ilocano', 'Cebuano', 'Other'],
 }
+
+const DOC_TAGS = ['Birth certificate', 'Guardian ID', 'Consent form', 'Medical record', 'Other']
+const fmtSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`)
 
 const INITIAL = {
   referral: 'Unknown', sss: '', sssNA: false, first: '', middle: '', last: '', suffix: '',
@@ -200,6 +203,10 @@ export default function AddPatient() {
   const [dlgOut, setDlgOut] = useState(false)
   const [picker, setPicker] = useState(null)
   const [pickerOut, setPickerOut] = useState(false)
+  const [step, setStep] = useState('form') // 'form' | 'docs'
+  const [docs, setDocs] = useState([])
+  const [docsTried, setDocsTried] = useState(false)
+  const fileInput = useRef(null)
   const scroller = useRef(null)
   const secs = useRef({})
   const keep = useRef(null)
@@ -212,6 +219,23 @@ export default function AddPatient() {
   const errList = FIELD_ORDER.filter((k) => errors[k])
   const dirty = JSON.stringify(v) !== JSON.stringify(INITIAL)
   const age = ageOf(v.dob)
+  const minor = age !== '' && age <= 17
+
+  const addFiles = (e) => {
+    const next = [...e.target.files].map((f) => ({ id: `${Date.now()}-${Math.random()}`, name: f.name, size: f.size, tag: '', other: '' }))
+    setDocs((d) => [...d, ...next])
+    e.target.value = ''
+  }
+  const patchDoc = (id, patch) => setDocs((d) => d.map((x) => (x.id === id ? { ...x, ...patch } : x)))
+  const removeDoc = (id) => setDocs((d) => d.filter((x) => x.id !== id))
+  const docMissing = (d) => !d.tag || (d.tag === 'Other' && !d.other.trim())
+  const submitDocs = (e) => {
+    e.preventDefault()
+    if (saving || leaving) return
+    setDocsTried(true)
+    if (docs.some(docMissing)) return
+    setDlg('confirm')
+  }
 
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
@@ -248,6 +272,7 @@ export default function AddPatient() {
   }
   const requestClose = () => {
     if (saving || leaving || dlg) return
+    if (step === 'docs') return setStep('form')
     dirty ? setDlg('discard') : leave()
   }
 
@@ -256,6 +281,7 @@ export default function AddPatient() {
     if (saving || leaving) return
     setSubmitted(true)
     if (errList.length) { focusField(errList[0]); return }
+    if (minor) { setStep('docs'); return }
     setDlg('confirm')
   }
 
@@ -285,7 +311,11 @@ export default function AddPatient() {
   }
   const pickerDrag = useSheetDrag(closePicker)
   const openPicker = (cfg, el) => { pickerDrag.reset(); trigger.current = el; setPicker(cfg) }
-  const choose = (o) => { setV((s) => ({ ...s, [picker.name]: o })); closePicker() }
+  const choose = (o) => {
+    if (picker.onChoose) picker.onChoose(o)
+    else setV((s) => ({ ...s, [picker.name]: o }))
+    closePicker()
+  }
   const sel = (name, label) => (
     <FieldSelect name={name} label={label} value={v[name]} options={OPTIONS[name]} muted={muted(name)} onOpen={openPicker} />
   )
@@ -302,11 +332,82 @@ export default function AddPatient() {
       <section className="ap-screen" role="dialog" aria-modal="true" aria-labelledby="ap-title">
         <header className="pl-topbar">
           <button type="button" className="pl-round" aria-label="Back" onClick={requestClose}><Icon name="back" size={18} className="pl-chev" /></button>
-          <h1 id="ap-title">Add Patient</h1>
+          <h1 id="ap-title">{step === 'docs' ? 'Upload Documents' : 'Add Patient'}</h1>
           <span className="pl-topbar__spacer" />
         </header>
 
-        <form className="ap-form" noValidate onSubmit={submit}>
+        {step === 'docs' && (
+          <form className="ap-form" noValidate onSubmit={submitDocs}>
+            <div className="ap-scroll">
+              <div className="ud-head">
+                <span className="ud-eyebrow">Step 2 of 2</span>
+                <h2 className="ud-title">Supporting documents</h2>
+                <p className="ud-desc">Add the documents needed for a minor patient, then tag each file.</p>
+              </div>
+              <div className="ud-note" role="note">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+                <span>Examples: guardian ID, consent form, birth certificate.</span>
+              </div>
+              <section className="ap-card ud-card">
+                <div className="ap-fields">
+                  <input ref={fileInput} type="file" multiple hidden accept="image/*,.pdf" onChange={addFiles} />
+                  <button type="button" className={`ud-drop${docs.length ? ' is-compact' : ''}`} onClick={() => fileInput.current?.click()}>
+                    <span className="ud-drop__icon" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
+                    </span>
+                    <span className="ud-drop__txt">
+                      <b>{docs.length ? 'Add more files' : 'Tap to upload'}</b>
+                      <small>Images or PDF</small>
+                    </span>
+                  </button>
+
+                  {docs.length > 0 && <div className="ud-count">Uploaded files <span className="pl-num">{docs.length}</span></div>}
+
+                  {docs.map((d) => {
+                    const noTag = docsTried && !d.tag
+                    const noOther = docsTried && d.tag === 'Other' && !d.other.trim()
+                    return (
+                      <div className="ud-file" key={d.id}>
+                        <div className="ud-file__head">
+                          <span className="ud-file__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5" /></svg></span>
+                          <span className="ud-file__txt"><strong>{d.name}</strong><small className="pl-num">{fmtSize(d.size)}</small></span>
+                          <button type="button" className="ud-x" aria-label={`Remove ${d.name}`} onClick={() => removeDoc(d.id)}>×</button>
+                        </div>
+                        <div className="ap-field">
+                          <label className="ap-label" htmlFor={`ap-doctag-${d.id}`}>Tag<span className="ap-req" aria-hidden="true">*</span></label>
+                          <button type="button" id={`ap-doctag-${d.id}`}
+                            className={`ap-input ap-select${d.tag ? '' : ' is-placeholder'}${noTag ? ' is-invalid' : ''}`}
+                            aria-haspopup="dialog"
+                            onClick={(e) => openPicker({ name: 'doctag', label: 'Tag', options: DOC_TAGS, value: d.tag, onChoose: (o) => patchDoc(d.id, { tag: o }) }, e.currentTarget)}>
+                            <span>{d.tag || 'Select tag'}</span>
+                            <Icon name="down" size={20} />
+                          </button>
+                          {noTag && <div className="ap-msg"><span className="ap-msg__err">Choose a tag.</span></div>}
+                        </div>
+                        {d.tag === 'Other' && (
+                          <div className="ap-field">
+                            <label className="ap-label" htmlFor={`ap-docother-${d.id}`}>Specify document<span className="ap-req" aria-hidden="true">*</span></label>
+                            <input id={`ap-docother-${d.id}`} className={`ap-input${noOther ? ' is-invalid' : ''}`} maxLength={40}
+                              placeholder="e.g. School ID" value={d.other} onChange={(e) => patchDoc(d.id, { other: e.target.value })} />
+                            {noOther && <div className="ap-msg"><span className="ap-msg__err">Enter the document type.</span></div>}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </section>
+            </div>
+            <footer className="ap-actions">
+              <button type="button" className="ap-btn ap-btn--ghost" onClick={() => setStep('form')}>Back</button>
+              <button type="submit" className="ap-btn ap-btn--primary" disabled={saving} aria-busy={saving}>
+                {saving ? <><i className="ap-spin" />Saving…</> : 'Save patient'}
+              </button>
+            </footer>
+          </form>
+        )}
+
+        <form className="ap-form" noValidate hidden={step === 'docs'} onSubmit={submit}>
           <div className="ap-scroll" ref={scroller}>
 
             {/* Error summary */}
@@ -346,7 +447,7 @@ export default function AddPatient() {
               </Field>
 
               <div className="ap-row ap-row--dob">
-<Field name="dob" label="Date of birth" error={show('dob')}>
+<Field name="dob" label="Date of birth" error={show('dob')} hint={minor ? <span className="ud-minor"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>Minor patient. Documents are needed next.</span> : undefined}>
   <span className={`ap-date${v.dob ? '' : ' is-empty'}`}>
     <input type="date" className={ic('dob')} max={todayISO()} autoComplete="bday" {...bind('dob')} />
     <span className="ap-date__ph" aria-hidden="true">mm/dd/yyyy</span>
@@ -450,7 +551,7 @@ export default function AddPatient() {
           <footer className="ap-actions">
             <button type="button" className="ap-btn ap-btn--ghost" onClick={requestClose}>Cancel</button>
             <button type="submit" className="ap-btn ap-btn--primary" disabled={saving} aria-busy={saving}>
-              {saving ? <><i className="ap-spin" />Saving…</> : 'Save patient'}
+              {saving ? <><i className="ap-spin" />Saving…</> : minor ? 'Next' : 'Save patient'}
             </button>
           </footer>
         </form>
@@ -463,7 +564,7 @@ export default function AddPatient() {
               <h2 id="ap-pick-t">{picker.label}</h2>
               <div className="ap-pick">
                 {picker.options.map((o) => {
-                  const on = v[picker.name] === o
+                  const on = (picker.onChoose ? picker.value : v[picker.name]) === o
                   return (
                     <button key={o || 'none'} ref={on ? pickRef : null} type="button" className="ap-pick__row" aria-current={on ? 'true' : undefined} onClick={() => choose(o)}>
                       <span>{o || 'None'}</span>

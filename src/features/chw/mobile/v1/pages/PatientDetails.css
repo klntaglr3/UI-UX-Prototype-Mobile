@@ -1754,7 +1754,7 @@
 .chw-v1 .pd-screen .pd-sheet .pd-record__check svg { width: 28px; height: 28px; }
 .chw-v1 .pd-screen .pd-cta { height: 50px; font-size: 15px; }
 /* ===== v1 scale +1.5 ===== */
-.chw-v1 .pd-topbar__title { font-size: 19.5px; }
+.chw-v1 .pd-topbar__title { font-size: 18px; }
 .chw-v1 .pd-screen .pd-block__head h2 { font-size: 16.5px !important; }
 .chw-v1 .pd-screen .pd-box .pd-line,
 .chw-v1 .pd-screen .pd-box .pd-address { font-size: 15.5px; }

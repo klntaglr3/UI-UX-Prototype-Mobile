@@ -1200,3 +1200,17 @@
 .chw-v2-root .chw-v2 .pf__sheet h2 { margin: 0 0 6px; color: var(--slate-700); font-size: 16px; }
 .chw-v2-root .pl-screen.chw-v2 .pf__row { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 14px; font-weight: 500; }
 .chw-v2-root .pl-screen.chw-v2 .pf__row.is-on { border-color: var(--cyan-500); background: var(--cyan-50); color: var(--cyan-800); }
+
+
+/* ===== Pulso ng Masa indicator (icon only) ===== */
+.chw-v2-root .pl-list .pl-row .pl-tag.pl-tag--pulso {
+  flex: none;
+  width: auto;
+  height: auto;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.chw-v2-root .pl-tag--pulso .pl-tagicon { width: 20px; height: 20px; }

@@ -108,13 +108,15 @@ function FilterSheet({ groups, value, countFor, onApply, onClose }) {
 
 // Ilagay ang PhilHealth icon sa features/chw/_shared/assets/ph.svg (pareho sa Patient Details)
 const phIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
+// Pulso ng Masa icon (same as Home widget)
+const pulsoIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/surveys.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 /* ==================== DATA ==================== */
 // Si Dizon lang ang may totoong detail screen. Mock data ang iba (galing sa Figma).
 export const PATIENTS = [
-  { mrn: 'MR-00128', name: 'Dizon, Ryza Mae', sex: 'Female', age: 43, status: 'Active', photo, detail: true, more: 0,
+  { mrn: 'MR-00128', name: 'Dizon, Ryza Mae', sex: 'Female', age: 43, status: 'Active', photo, detail: true, more: 0, pulso: true,
     tags: [{ label: 'Philhealth', color: 'lime' }, { label: 'PWD', color: 'sky' }, { label: 'Admitted', color: 'emerald' }, { label: 'Dengue', color: 'yellow' }, { label: 'Braces', color: 'purple' }, { label: "Jam's Patient", color: 'red' }] },
-  { mrn: 'MR-00443', name: 'Nagaki, Shin', sex: 'Male', age: 24, status: 'Active', photo: shinPhoto, detail: true, more: 0,
+  { mrn: 'MR-00443', name: 'Nagaki, Shin', sex: 'Male', age: 24, status: 'Active', photo: shinPhoto, detail: true, more: 0, pulso: true,
     tags: [{ label: 'Philhealth', color: 'lime' }, { label: 'Admitted', color: 'emerald' }],
     allergies: ['Aspirin'],
     profile: {
@@ -131,7 +133,7 @@ export const PATIENTS = [
       phone: '(+63) 917 123 4567',
     } },
   { mrn: 'MR-00532', name: 'Villanueva-Dela Cruz y Fernandez, Maria Anastasia', sex: 'Female', age: 63, status: 'Active', more: 4, tags: [{ label: 'Senior', color: 'slate' }] },
-  { mrn: 'MR-00066', name: 'Lim, Rafael', sex: 'Male', age: 32, status: 'Active', more: 1, tags: [{ label: 'PWD', color: 'sky' }] },
+  { mrn: 'MR-00066', name: 'Lim, Rafael', sex: 'Male', age: 32, status: 'Active', more: 1, pulso: true, tags: [{ label: 'PWD', color: 'sky' }] },
   { mrn: 'MR-00089', name: 'Garcia, Paolo', sex: 'Male', age: 65, status: 'Active', more: 11, tags: [{ label: 'Senior', color: 'slate' }] },
   { mrn: 'MR-00123', name: 'Paloma, Angela', sex: 'Female', age: 28, status: 'Inactive', more: 2, tags: [{ label: 'Pregnant', color: 'purple' }] },
 ]
@@ -176,6 +178,7 @@ PATIENTS.push(...[
   age,
   status,
   more,
+  pulso: i % 3 === 1,
   tags: [TAG[tag]],
 })))
 const FILTERS = { patients: ['All', 'Active', 'Inactive'], intake: ['In Progress', 'Completed', 'Incomplete'] }
@@ -223,6 +226,14 @@ export function TagIcon({ label }) {
   return null
 }
 
+function PulsoTag() {
+  return (
+    <span className="pl-tag pl-tag--pulso" title="Pulso ng Masa" aria-label="Pulso ng Masa survey answered">
+      {pulsoIcon && <img className="pl-tagicon" src={pulsoIcon} alt="" />}
+    </span>
+  )
+}
+
 function Row({ patient, index, compact, onOpen }) {
   const female = patient.sex === 'Female'
   const [tag] = patient.tags
@@ -250,6 +261,7 @@ function Row({ patient, index, compact, onOpen }) {
               </span>
             )}
           </span>
+          {patient.pulso && <PulsoTag />}
           <Icon name="right" size={16} className="pl-row__chev" />
         </span>
         {!compact && (

@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import photo from '@/features/chw/_shared/assets/patient-photo.jpg'
 import { FaWheelchair, FaPersonCane, FaPersonPregnant } from 'react-icons/fa6'
 import Icon from '@/features/chw/_shared/components/Icon/Icon'
 import BottomNav from '@/features/chw/mobile/v1/components/BottomNav/BottomNav'
+import SyncBanner from '@/features/chw/mobile/v1/components/SyncBanner/SyncBanner'
 import { versionPath } from '@/registry'
-import FilterSheet from '@/features/chw/mobile/v1/pages/FilterSheet'
 import OrbLoader from '@/features/chw/_shared/components/OrbLoader/OrbLoader'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
+import { LayoutListIcon } from '@hugeicons/core-free-icons'
+import { Widget6Icon } from '@solar-icons/react/linear/widget-6'
+import { MinimalisticMagnifierIcon } from '@solar-icons/react/linear/minimalistic-magnifier'
 import '@flaticon/flaticon-uicons/css/regular/straight.css'
 import './PatientList.css'
 
@@ -22,7 +24,18 @@ function Avatar({ patient }) {
     : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><i className="fi fi-rs-user" /></span>
 }
 
-function ListRowSkeleton() {
+function ListRowSkeleton({ compact }) {
+  if (compact) {
+    return (
+      <li className="pl-skel pl-skel--row" aria-hidden="true">
+        <i className="sk pl-skel__avatar" />
+        <div className="pl-skel__lines">
+          <i className="sk" style={{ width: '60%', height: 16 }} />
+          <div className="pl-skel__pills"><i className="sk" style={{ width: 64, height: 22 }} /><i className="sk" style={{ width: 54, height: 22 }} /></div>
+        </div>
+      </li>
+    )
+  }
   return (
     <li className="pl-skel" aria-hidden="true">
       <i className="sk pl-skel__avatar" />
@@ -37,15 +50,18 @@ function ListRowSkeleton() {
 
 // Ilagay ang PhilHealth icon sa features/chw/_shared/assets/ph.svg (pareho sa Patient Details)
 const phIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const searchArt = Object.values(import.meta.glob('@/features/chw/mobile/v1/assets/search.svg', { eager: true, query: '?url', import: 'default' }))[0]
+// Pulso ng Masa icon (same as Home widget)
+const pulsoIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/surveys.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 /* ==================== DATA ==================== */
 // Si Dizon lang ang may totoong detail screen. Mock data ang iba (galing sa Figma).
 const PATIENTS = [
-  { mrn: 'MR-00128', name: 'Dangca, Gehlee', sex: 'Female', age: 43, status: 'Active', photo, detail: true, more: 0,
+  { mrn: 'MR-00128', name: 'Dangca, Gehlee', sex: 'Female', age: 43, status: 'Active', photo, detail: true, more: 0, pulso: true,
     tags: [{ label: 'Philhealth', color: 'lime' }, { label: 'Admitted', color: 'emerald' }, { label: 'Dengue', color: 'yellow' }, { label: 'Braces', color: 'purple' }, { label: "Jam's Patient", color: 'red' }] },
-  { mrn: 'MR-00443', name: 'Santos, Maria', sex: 'Female', age: 21, status: 'Active', more: 0, tags: [{ label: 'Philhealth', color: 'lime' }] },
-  { mrn: 'MR-00532', name: 'Villanueva-Dela Cruz y Fernandez, Maria Anastasia', sex: 'Female', age: 63, status: 'Active', more: 4, tags: [{ label: 'Senior', color: 'slate' }] },
-  { mrn: 'MR-00066', name: 'Lim, Rafael', sex: 'Male', age: 32, status: 'Active', more: 1, tags: [{ label: 'PWD', color: 'sky' }] },
+  { mrn: 'MR-00443', name: 'Santos, Maria', sex: 'Female', age: 21, status: 'Active', more: 0, pulso: true, tags: [{ label: 'Philhealth', color: 'lime' }] },
+  { mrn: 'MR-00532', name: 'Villanueva-Dela Cruz y Fernandez, Maria Anastasia', sex: 'Female', age: 63, status: 'Active', more: 4, pulso: true, tags: [{ label: 'Senior', color: 'slate' }] },
+  { mrn: 'MR-00066', name: 'Lim, Rafael', sex: 'Male', age: 32, status: 'Active', more: 1, pulso: true, tags: [{ label: 'PWD', color: 'sky' }] },
   { mrn: 'MR-00089', name: 'Garcia, Paolo', sex: 'Male', age: 65, status: 'Active', more: 11, tags: [{ label: 'Senior', color: 'slate' }] },
   { mrn: 'MR-00123', name: 'Paloma, Angela', sex: 'Female', age: 28, status: 'Inactive', more: 2, tags: [{ label: 'Pregnant', color: 'purple' }] },
 ]
@@ -84,35 +100,10 @@ PATIENTS.push(...[
   ['Hernandez, Lourdes', 'Female', 66, 'sr', 0, 'Inactive'],
   ['Ignacio, Kevin', 'Male', 30, 'ph', 0, 'Inactive'],
 ].map(([name, sex, age, tag, more, status = 'Active'], i) => (
-  { mrn: `MR-${String(600 + i).padStart(5, '0')}`, name, sex, age, status, more, tags: [TAG[tag]] }
+  { mrn: `MR-${String(600 + i).padStart(5, '0')}`, name, sex, age, status, more, pulso: i % 3 === 1, tags: [TAG[tag]] }
 )))
-const VIEWS = [{ label: 'Patients', value: 'patients' }, { label: 'Intake', value: 'intake' }]
-const STATUS_OPTS = ['Active', 'Inactive']
-const STAGE_OPTS = ['All', 'In Progress', 'Completed']
+const STATUS_OPTS = ['All', 'Active', 'Inactive']
 const PAGE = 10
-
-const INTAKES = [
-  { mrn: 'IN-001', name: 'Carrell, Catherine, J', sex: 'Female', age: 62, status: 'Intake', stage: 'In Progress', more: 0, tags: [{ label: 'In Progress', color: 'yellow' }] },
-  { mrn: 'IN-002', name: 'Greene, Petra, W', sex: 'Female', age: 75, status: 'Intake', stage: 'In Progress', more: 0, tags: [{ label: 'In Progress', color: 'yellow' }] },
-  { mrn: 'IN-003', name: 'Khan, Jennifer, J', sex: 'Female', age: 47, status: 'Intake', stage: 'Completed', more: 0, tags: [{ label: 'Completed', color: 'emerald' }] },
-  { mrn: 'IN-004', name: 'Wagner, Scott, A', sex: 'Male', age: 40, status: 'Intake', stage: 'Completed', more: 0, tags: [{ label: 'Completed', color: 'emerald' }] },
-  { mrn: 'IN-005', name: 'Reyes, Liza, M', sex: 'Female', age: 36, status: 'Intake', stage: 'In Progress', more: 0, tags: [{ label: 'In Progress', color: 'yellow' }] },
-]
-// [name, sex, age, completed]
-INTAKES.push(...[
-  ['Abad, Marites', 'Female', 52], ['Beltran, Oscar', 'Male', 63, true], ['Cabrera, Joy', 'Female', 28],
-  ['Dimaculangan, Pedro', 'Male', 71, true], ['Espino, Camille', 'Female', 25], ['Fajardo, Luis', 'Male', 39],
-  ['Galang, Susana', 'Female', 67, true], ['Hizon, Adrian', 'Male', 21], ['Ilagan, Monica', 'Female', 34, true],
-  ['Javier, Rodel', 'Male', 56], ['Lacson, Hannah', 'Female', 18, true], ['Macaraeg, Tomas', 'Male', 74],
-  ['Natividad, Elena', 'Female', 59], ['Ordoñez, Vincent', 'Male', 32, true], ['Panganiban, Aira', 'Female', 23],
-  ['Quizon, Rolando', 'Male', 48, true], ['Rivera, Shiela', 'Female', 41], ['Sison, Gabriel', 'Male', 29],
-  ['Tan, Michelle', 'Female', 37, true], ['Umali, Crispin', 'Male', 65], ['Valdez, Karen', 'Female', 44, true],
-  ['Yap, Jonathan', 'Male', 35], ['Zamora, Felicidad', 'Female', 80, true],
-].map(([name, sex, age, done], i) => {
-  const stage = done ? 'Completed' : 'In Progress'
-  return { mrn: `IN-${String(i + 6).padStart(3, '0')}`, name, sex, age, status: 'Intake', stage, more: 0,
-    tags: [{ label: stage, color: done ? 'emerald' : 'yellow' }] }
-}))
 
 /* ==================== SMALL PIECES ==================== */
 function TagIcon({ label }) {
@@ -134,6 +125,14 @@ function CardTag({ tag }) {
   )
 }
 
+function PulsoTag() {
+  return (
+    <span className="pl-tag pl-tag--pulso" title="Pulso ng Masa" aria-label="Pulso ng Masa survey answered">
+      {pulsoIcon && <img className="pl-tagicon" src={pulsoIcon} alt="" />}
+    </span>
+  )
+}
+
 function Row({ patient, index, compact, onOpen }) {
   const total = patient.tags.length + patient.more
   const shown = patient.tags.slice(0, 1)
@@ -147,7 +146,10 @@ function Row({ patient, index, compact, onOpen }) {
         <span className="pl-row__top">
           <Avatar patient={patient} />
           <span className="pl-row__id">
-            <strong>{patient.name}</strong>
+            <span className="pl-row__name">
+              <strong>{patient.name}</strong>
+              {patient.pulso && <PulsoTag />}
+            </span>
             {compact ? (
               <span className="pl-row__meta">{mrn}{status}{total > 0 && <span className="pl-tag pl-tag--more">+{total}</span>}</span>
             ) : (
@@ -174,10 +176,26 @@ export default function PatientList({ onBack }) {
   const timer = useRef(null)
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
-  const [view, setView] = useState('patients')
-  const [filter, setFilter] = useState('Active')
-  const [stage, setStage] = useState('All')
-  const [sheet, setSheet] = useState(false)
+  const [filter, setFilter] = useState('All')
+  const [view, setView] = useState('cards') // 'cards' | 'compact'
+  const chipEls = useRef({})
+  const morphTimer = useRef(null)
+  const [blob, setBlob] = useState(null)
+  const [morphing, setMorphing] = useState(false)
+
+  useLayoutEffect(() => {
+    const el = chipEls.current[filter]
+    if (!el) return
+    setBlob((prev) => {
+      if (prev) {
+        setMorphing(true)
+        clearTimeout(morphTimer.current)
+        morphTimer.current = setTimeout(() => setMorphing(false), 520)
+      }
+      return { x: el.offsetLeft, w: el.offsetWidth }
+    })
+  }, [filter])
+  useEffect(() => () => clearTimeout(morphTimer.current), [])
   const [visible, setVisible] = useState(PAGE)
   const [scrolled, setScrolled] = useState(false)
 const [searchHidden, setSearchHidden] = useState(false)
@@ -217,19 +235,18 @@ const refreshTimer = useRef(null)
     const next = Math.max(0, ...patients.map((x) => Number(x.mrn.replace(/\D/g, '')) || 0)) + 1
     const saved = { ...p, mrn: `MR-${String(next).padStart(5, '0')}`, detail: true }
     setPatients((list) => [saved, ...list])
-    setQuery(''); setView('patients'); setFilter('Active'); setVisible(PAGE)
+    setQuery(''); setFilter('All'); setVisible(PAGE)
     say(`${p.name.split(',')[0]} added to patients`)
     return saved
   }
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const base = view === 'intake'
-      ? INTAKES.filter((i) => stage === 'All' || i.stage === stage)
-      : patients.filter((p) => p.status === filter)
-    return base.filter((p) =>
-      (!q || p.name.toLowerCase().includes(q) || p.mrn.toLowerCase().includes(q) || p.tags.some((t) => t.label.toLowerCase().includes(q))))
-  }, [patients, query, filter, view, stage])
+    return patients
+      .filter((p) => filter === 'All' || p.status === filter)
+      .filter((p) =>
+        (!q || p.name.toLowerCase().includes(q) || p.mrn.toLowerCase().includes(q) || p.tags.some((t) => t.label.toLowerCase().includes(q))))
+  }, [patients, query, filter])
 
   const shown = results.slice(0, visible)
   const remaining = results.length - shown.length
@@ -244,7 +261,7 @@ const refreshTimer = useRef(null)
     }, { root: scroller.current })
     io.observe(sentinel.current)
     return () => { io.disconnect(); clearTimeout(t) }
-  }, [loading, refreshing, hasMore, visible, view, filter, stage])
+  }, [loading, refreshing, hasMore, visible, filter, view])
 
   // Pull to refresh
   useEffect(() => () => clearTimeout(refreshTimer.current), [])
@@ -284,12 +301,14 @@ const refreshTimer = useRef(null)
     <div className="pl-screen">
       <header className="pl-topbar">
         <button className="pl-round" aria-label="Back" onClick={goBack}><Icon name="back" size={18} className="pl-chev" /></button>
-        <h1>Patients & Intakes</h1>
+        <h1>Patients</h1>
         <button type="button" className={`pl-round pl-topsearch${searchHidden ? ' is-shown' : ''}`}
-  aria-label={view === 'intake' ? 'Search intake' : 'Search patients'} onClick={focusSearch}>
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+  aria-label="Search patients" onClick={focusSearch}>
+  <MinimalisticMagnifierIcon size={20} aria-hidden="true" />
 </button>
       </header>
+
+      <SyncBanner />
 
       <main className="pl-content" ref={scroller}
         onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd}
@@ -304,73 +323,69 @@ const refreshTimer = useRef(null)
         <div className={`pl-tools${scrolled ? ' is-stuck' : ''}`}>
           <div className="pl-searchrow">
           <label className="pl-search">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            <MinimalisticMagnifierIcon size={20} aria-hidden="true" />
             <input ref={searchInput} type="search" value={query}
-              placeholder={view === 'intake' ? 'Search intake name or ID...' : 'Search patient, MRN, or tag...'}
-              aria-label={view === 'intake' ? 'Search intake' : 'Search patients'}
+              placeholder="Search patient, MRN, or tag..."
+              aria-label="Search patients"
               onChange={(e) => { setQuery(e.target.value); setVisible(PAGE) }} />
           </label>
-          <button type="button" className={`pl-filterbtn${(view === 'intake' ? stage !== 'All' : filter !== 'Active') ? ' has-filter' : ''}`}
-            aria-label="Filter" aria-haspopup="dialog" onClick={() => setSheet(true)}>
-            <HugeiconsIcon icon={FilterHorizontalIcon} size={22} aria-hidden="true" />
+          <button type="button" className="pl-switch" data-view={view}
+            aria-label={view === 'cards' ? 'Switch to list view' : 'Switch to card view'}
+            onClick={() => setView((v) => (v === 'cards' ? 'compact' : 'cards'))}>
+            <span className="pl-switch__icon pl-switch__list"><HugeiconsIcon icon={LayoutListIcon} size={22} aria-hidden="true" /></span>
+            <span className="pl-switch__icon pl-switch__grid"><Widget6Icon size={22} aria-hidden="true" /></span>
           </button>
           </div>
-          {!loading && (
-            <>
-              <div className="pl-seg" role="tablist" aria-label="View" data-active={VIEWS.findIndex((v) => v.value === view)}>
-                <span className="pl-seg__thumb" aria-hidden="true" />
-                {VIEWS.map((v) => (
-                  <button key={v.value} role="tab" aria-selected={view === v.value}
-                    className={`pl-seg__btn${view === v.value ? ' is-on' : ''}`}
-                    onClick={() => { setView(v.value); setVisible(PAGE) }}>
-                    {v.label}
-                    <span className="pl-seg__count">
-                      {v.value === 'intake'
-                        ? INTAKES.filter((i) => stage === 'All' || i.stage === stage).length
-                        : patients.filter((p) => p.status === filter).length}
-                    </span>
+
+          <div className="pl-filters">
+            <div className="pl-chips" role="group" aria-label="Status filter">
+              {blob && (
+                <span className={`pl-chips__blob${morphing ? ' is-morphing' : ''}`} aria-hidden="true"
+                  style={{ transform: `translateX(${blob.x}px)`, width: blob.w }} />
+              )}
+              {STATUS_OPTS.map((f) => {
+                const on = filter === f
+                const count = patients.filter((p) => f === 'All' || p.status === f).length
+                return (
+                  <button key={f} type="button" ref={(el) => { chipEls.current[f] = el }} aria-pressed={on}
+                    className={`pl-chip${on ? ' is-on' : ''}`}
+                    onClick={() => { setFilter(f); setVisible(PAGE) }}>
+                    {f}<span>{count}</span>
                   </button>
-                ))}
-              </div>
-            </>
-          )}
+                )
+              })}
+            </div>
+          </div>
         </div>
 
         {loading ? (
           <div aria-busy="true">
             
-            <ul className="pl-list">{[0, 1, 2, 3, 4].map((i) => <ListRowSkeleton key={i} />)}</ul>
+            <ul className={`pl-list${view === 'compact' ? ' pl-list--compact' : ''}`}>{[0, 1, 2, 3, 4].map((i) => <ListRowSkeleton key={i} compact={view === 'compact'} />)}</ul>
           </div>
         ) : results.length ? (
           <>
-            <ul key={filter} className="pl-list">{shown.map((p, i) => <Row key={p.mrn} patient={p} index={i} onOpen={view === 'intake' ? (x) => say(`${x.name.split(',')[0]}: intake details not connected yet`) : open} />)}</ul>
+            <ul key={`${filter}-${view}`} className={`pl-list${view === 'compact' ? ' pl-list--compact' : ''}`}>
+              {shown.map((p, i) => <Row key={p.mrn} patient={p} index={i} compact={view === 'compact'} onOpen={open} />)}
+            </ul>
             {hasMore && (
-              <ul className="pl-list" ref={sentinel} aria-busy="true" aria-label="Loading more">
-                <ListRowSkeleton /><ListRowSkeleton />
+              <ul className={`pl-list${view === 'compact' ? ' pl-list--compact pl-list--more' : ''}`} ref={sentinel} aria-busy="true" aria-label="Loading more">
+                <ListRowSkeleton compact={view === 'compact'} /><ListRowSkeleton compact={view === 'compact'} />
               </ul>
             )}
           </>
         ) : (
-          <p className="pl-empty">{view === 'intake' ? 'No intake records match.' : 'No patients match your search.'}</p>
+          <div className="pl-empty" role="status">
+            {searchArt && <img className="pl-empty__art" src={searchArt} alt="" />}
+            <h2>{query.trim() ? `No results for “${query.trim()}”` : `No ${filter.toLowerCase()} patients`}</h2>
+            <p>{query.trim() ? 'Check the spelling or try a different name, ID, or tag.' : 'Patients with this status will show up here.'}</p>
+          </div>
         )}
       </main>
 
       <button className="pl-fab" aria-label="Add patient" onClick={() => navigate(versionPath('/patients/new'))}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
       <BottomNav active="Patients" onPress={(label) => label === 'Home' && onBack ? onBack() : label === 'Patients' ? null : say(`${label}: not connected yet`)} />
 
-      {sheet && <FilterSheet
-        view={view}
-        stage={stage}
-        filter={filter}
-        stageOptions={STAGE_OPTS}
-        statusOptions={STATUS_OPTS}
-        onSelect={(option) => {
-          view === 'intake' ? setStage(option) : setFilter(option)
-          setVisible(PAGE)
-          setSheet(false)
-        }}
-        onClose={() => setSheet(false)}
-      />}
 
       <Outlet context={{ addPatient }} />
 

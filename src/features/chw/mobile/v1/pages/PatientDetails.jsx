@@ -8,6 +8,7 @@ import './AddPatient.css'
 
 // Ilagay ang PhilHealth icon sa features/chw/_shared/assets/ph.svg
 const phIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/ph.svg', { eager: true, query: '?url', import: 'default' }))[0]
+const pulsoIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/surveys.svg', { eager: true, query: '?url', import: 'default' }))[0]
 const MRN = 'MR-00128'
 
 const initialPatient = {
@@ -15,6 +16,7 @@ const initialPatient = {
   sex: 'Female',
   age: 19,
   status: 'Active',
+  pulso: true,
   birthdate: '2007-08-19',
   allergies: ['Penicillin', 'Peanut', 'Shellfish'],
   tags: [
@@ -53,6 +55,7 @@ const fromSavedPatient = (saved) => {
   return {
     ...initialPatient,
     ...saved,
+    pulso: !!saved.pulso,
     birthdate: profile.dob || '',
     allergies: saved.allergies || [],
     tags: saved.tags || [],
@@ -195,7 +198,14 @@ function PatientCard({ patient, onCopyMrn }) {
           <span className="pl-row__top">
             <img className="pl-avatar" src={photo} alt={`Photo of ${patient.name}`} />
             <span className="pl-row__id">
-              <strong>{patient.name}</strong>
+              <span className="pl-row__name">
+                <strong>{patient.name}</strong>
+                {patient.pulso && (
+                  <span className="pl-tag pl-tag--pulso" title="Pulso ng Masa" aria-label="Pulso ng Masa survey answered">
+                    {pulsoIcon && <img className="pl-tagicon" src={pulsoIcon} alt="" />}
+                  </span>
+                )}
+              </span>
               <span className="pl-row__meta">
                 <button type="button" className="pl-tag pl-tag--mrn" onClick={onCopyMrn} aria-label="Copy medical record number">{patient.mrn || MRN}</button>
                 <span className="pl-tag pl-tag--active">{patient.status}</span>

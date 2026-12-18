@@ -9,19 +9,19 @@ function CheckMark() {
   )
 }
 
-export default function FilterSheet({ view, stage, filter, stageOptions, statusOptions, onSelect, onClose }) {
+export default function FilterSheet({ filter, statusOptions, onSelect, onClose }) {
   const drag = useSheetDrag(onClose)
-  const options = view === 'intake' ? stageOptions : statusOptions
+  const options = statusOptions
 
   return (
     <div className="ap-sheet-wrap">
       <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={onClose} />
       <div className={`ap-sheet ap-sheet--pick${drag.cls}`} style={drag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="pl-filter-t">
         <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
-        <h2 id="pl-filter-t">{view === 'intake' ? 'Filter intake' : 'Filter patients'}</h2>
+        <h2 id="pl-filter-t">Filter patients</h2>
         <div className="ap-pick">
           {options.map((option) => {
-            const on = (view === 'intake' ? stage : filter) === option
+            const on = filter === option
             return (
               <button key={option} type="button" className="ap-pick__row" aria-current={on ? 'true' : undefined}
                 onClick={() => onSelect(option)}>

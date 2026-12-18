@@ -1209,3 +1209,84 @@
 .chw-v1 .ap-sheet h2, .chw-v1 .pl-screen .ap-sheet--dialog h2 { font-size: 19.5px; }
 .chw-v1 .ap-sheet p, .chw-v1 .pl-screen .ap-sheet--dialog p { font-size: 15.5px; }
 .chw-v1 .pl-screen .ap-sheet--dialog .ap-btn { height: 52px; font-size: 15.5px; }
+
+/* ===== Upload Documents (minor) ===== */
+.chw-v1 .ap-form[hidden] { display: none; }
+.chw-v1 .ud-file {
+  display: grid; gap: 16px; padding: 14px;
+  border: 1px solid var(--gray-200); border-radius: 8px;
+  background: var(--white); box-shadow: var(--shadow-soft);
+  animation: pl-rise .35s var(--ease) both;
+}
+.chw-v1 .ud-file__head { display: flex; align-items: center; gap: 12px; }
+.chw-v1 .ud-file__icon {
+  display: grid; flex: none; place-items: center; width: 40px; height: 40px;
+  border-radius: 10px; background: var(--cyan-100); color: var(--cyan-700);
+}
+.chw-v1 .ud-file__txt { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.chw-v1 .ud-file__txt strong { overflow: hidden; color: var(--slate-700); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.chw-v1 .ud-file__txt small { color: var(--slate-500); font-size: 12px; }
+.chw-v1 .pl-screen .ud-x {
+  display: grid; flex: none; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--gray-100); color: var(--gray-600);
+  font-size: 20px; line-height: 1;
+}
+.chw-v1 .pl-screen .ud-x:hover { background: var(--gray-200); }
+
+/* ===== Upload Documents: hierarchy + typography ===== */
+.chw-v1 .ud-head { display: grid; gap: 6px; margin: 28px var(--pad-x) 0; }
+.chw-v1 .ud-eyebrow {
+  color: var(--cyan-700); font-family: var(--font-accent, var(--font-num));
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.chw-v1 .ud-title { margin: 0; color: var(--slate-700); font-family: var(--font-num); font-size: 20px; font-weight: 700; line-height: 1.25; }
+.chw-v1 .ud-desc { margin: 0; color: var(--slate-500); font-size: 14px; font-weight: 500; line-height: 1.5; }
+
+.chw-v1 .ud-note {
+  display: flex; align-items: center; gap: 10px; margin: 16px var(--pad-x) 0; padding: 10px 12px;
+  border: 1px solid var(--cyan-200); border-radius: 8px; background: var(--cyan-50);
+  color: var(--cyan-800); font-size: 13px; font-weight: 500; line-height: 1.4;
+}
+.chw-v1 .ud-note svg { flex: none; color: var(--cyan-600); }
+
+.chw-v1 .pl-screen .ud-card { margin-top: 16px; }
+.chw-v1 .pl-screen .ud-card .ap-fields { gap: 16px; }
+
+.chw-v1 .pl-screen button.ud-drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; min-height: 148px; padding: 24px 16px;
+  border: 1.5px dashed var(--cyan-300); border-radius: 8px; background: var(--white);
+  color: var(--cyan-700); box-shadow: none;
+}
+.chw-v1 .pl-screen button.ud-drop:hover { border-color: var(--cyan-500); background: var(--cyan-50); }
+.chw-v1 .ud-drop__icon {
+  display: grid; place-items: center; width: 48px; height: 48px;
+  border-radius: 50%; background: var(--cyan-100); color: var(--cyan-700);
+}
+.chw-v1 .ud-drop__txt { display: grid; gap: 2px; text-align: center; }
+.chw-v1 .ud-drop__txt b { color: var(--cyan-700); font-size: 15px; font-weight: 700; }
+.chw-v1 .ud-drop__txt small { color: var(--slate-500); font-size: 13px; font-weight: 500; }
+
+/* May file na: compact na row */
+.chw-v1 .pl-screen button.ud-drop.is-compact { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 0; padding: 12px 14px; }
+.chw-v1 .ud-drop.is-compact .ud-drop__icon { width: 36px; height: 36px; }
+.chw-v1 .ud-drop.is-compact .ud-drop__txt { text-align: left; }
+
+.chw-v1 .ud-count {
+  display: flex; align-items: center; justify-content: space-between;
+  color: var(--slate-500); font-family: var(--font-accent, var(--font-num));
+  font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+.chw-v1 .ud-count span {
+  min-width: 20px; padding: 2px 6px; border-radius: 999px;
+  background: var(--cyan-600); color: var(--white); font-size: 11px; font-weight: 700; text-align: center;
+}
+
+/* File card */
+.chw-v1 .ud-file { gap: 18px; padding: 16px; }
+.chw-v1 .ud-file__txt strong { font-size: 14.5px; }
+.chw-v1 .ud-file__txt small { font-size: 12.5px; }
+
+/* DOB hint */
+.chw-v1 .ud-minor { display: inline-flex; align-items: center; gap: 6px; color: var(--cyan-700); font-size: 13px; font-weight: 600; }
+.chw-v1 .ud-minor svg { flex: none; }

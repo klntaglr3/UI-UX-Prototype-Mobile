@@ -1349,7 +1349,7 @@
 .chw-v1 .pl-content { padding-left: 16px; padding-right: 16px; }
 .chw-v1 .pl-screen .pl-tools { margin: 0 -16px; padding: 14px 16px 12px; }
 /* ===== v1 scale +1.5 ===== */
-.chw-v1 .pl-topbar h1 { font-size: 19.5px; }
+.chw-v1 .pl-topbar h1 { font-size: 18px; }
 .chw-v1 .pl-search { height: 50px; }
 .chw-v1 .pl-search input { font-size: 15.5px; }
 .chw-v1 .pl-screen .pl-filterbtn { width: 50px; height: 50px; }
@@ -1357,10 +1357,387 @@
 .chw-v1 .pl-screen .pl-seg__count { font-size: 12.5px; }
 
 .chw-v1 .pl-list:not(.pl-list--compact) .pl-row__id strong,
-.chw-v1 .pl-screen .pl-list--compact .pl-row__id strong { font-size: 17.5px; }
-.chw-v1 .pl-row__sub { font-size: 15.5px; }
+.chw-v1 .pl-screen .pl-list--compact .pl-row__id strong { font-size: 16px; }
+.chw-v1 .pl-row__sub { font-size: 14px; }
 .chw-v1 .pl-list:not(.pl-list--compact) .pl-tag,
-.chw-v1 .pl-tag { height: 26px; font-size: 13.5px; }
-.chw-v1 .pl-tagicon { width: 15px; height: 15px; }
+.chw-v1 .pl-tag { height: 24px; font-size: 12.5px; }
+.chw-v1 .pl-tagicon { width: 14px; height: 14px; }
 .chw-v1 .pl-empty { font-size: 15.5px; }
 .chw-v1 .pl-toast { font-size: 14.5px; }
+
+/* ===== Search bar: mas maliit + shadow ===== */
+.chw-v1 .pl-screen .pl-searchrow .pl-search {
+  height: 44px;
+  padding: 0 8px 0 12px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 6px 14px -6px rgb(15 23 42 / .16);
+}
+
+.chw-v1 .pl-screen .pl-searchrow .pl-search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--cyan-500), 0 6px 14px -6px rgb(8 145 178 / .22);
+}
+
+.chw-v1 .pl-screen .pl-searchrow .pl-search input {
+  font-size: 14.5px;
+}
+
+.chw-v1 .pl-screen .pl-searchrow .pl-search svg {
+  flex: none;
+  color: var(--gray-500);
+}
+
+.chw-v1 .pl-screen .pl-searchrow .pl-filterbtn {
+  width: 44px;
+  height: 44px;
+}
+/* Card: spacing lang, parehong laki ng dati */
+.chw-v1 .pl-screen .pl-list:not(.pl-list--compact) .pl-row {
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.chw-v1 .pl-list:not(.pl-list--compact) .pl-row__top {
+  gap: 14px;
+}
+
+/* Pagitan ng name / tags / sub */
+.chw-v1 .pl-list:not(.pl-list--compact) .pl-row__id {
+  gap: 6px;
+}
+
+/* ===== Shadow tokens (ito ang nawawala) ===== */
+.chw-v1 .pl-screen {
+  --shadow-ctl: 0 1px 2px rgb(15 23 42 / .06), 0 4px 10px -4px rgb(15 23 42 / .14);
+  --shadow-card: 0 1px 3px rgb(15 23 42 / .07), 0 8px 18px -8px rgb(15 23 42 / .18);
+}
+
+/* Search + filter: iisang shadow */
+.chw-v1 .pl-screen .pl-searchrow .pl-search,
+.chw-v1 .pl-screen .pl-searchrow .pl-filterbtn {
+  box-shadow: var(--shadow-ctl);
+}
+
+.chw-v1 .pl-screen .pl-searchrow .pl-search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--cyan-500), var(--shadow-ctl);
+}
+
+/* Spacing lang */
+.chw-v1 .pl-searchrow { gap: 10px; }
+
+.chw-v1 .pl-screen .pl-tools { padding: 16px 16px 14px; }
+
+.chw-v1 .pl-screen .pl-list > li { margin-top: 14px; }
+.chw-v1 .pl-screen .pl-list > li:first-child { margin-top: 4px; }
+
+.chw-v1 .pl-list > li.pl-skel {
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Huwag matakpan ng FAB / nav ang huling card */
+.chw-v1 .pl-screen .pl-content { padding-bottom: calc(var(--nav-h) + 72px); }
+
+.chw-v1 .pl-screen .pl-fab {
+  box-shadow: 0 8px 18px -6px rgb(8 145 178 / .5), 0 2px 4px rgb(15 23 42 / .12);
+}
+
+/* ===== Empty state ===== */
+.chw-v1 .pl-screen .pl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.chw-v1 .pl-empty__art {
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin-bottom: 16px;
+  object-fit: contain;
+}
+
+.chw-v1 .pl-screen .pl-empty h2 {
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--slate-700);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.chw-v1 .pl-screen .pl-empty p {
+  max-width: 260px;
+  margin: 6px 0 0;
+  color: var(--slate-500);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ===== Filter chips + view switch ===== */
+.chw-v1 .pl-screen .pl-filters {
+  margin-top: 14px;
+  gap: 10px;
+}
+
+.chw-v1 .pl-screen .pl-chips {
+  padding: 2px 2px 8px;   /* room para sa shadow */
+  margin-bottom: -6px;
+}
+
+.chw-v1 .pl-screen .pl-chip {
+  height: 36px;
+  font-size: 13px;
+  box-shadow: var(--shadow-ctl);
+}
+
+.chw-v1 .pl-screen .pl-chip span { font-size: 11px; }
+
+
+.chw-v1 .pl-screen .pl-switch {
+  width: 36px;
+  height: 36px;
+  box-shadow: var(--shadow-ctl);
+}
+
+/* ===== List view: malinis ===== */
+.chw-v1 .pl-screen .pl-list.pl-list--compact {
+  margin-top: 14px;
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.chw-v1 .pl-screen .pl-list--compact > li { margin: 0; }
+
+.chw-v1 .pl-screen .pl-list--compact > li + li { border-top: 1px solid var(--gray-100); }
+
+.chw-v1 .pl-screen .pl-list--compact .pl-row {
+  padding: 14px 16px;
+  background: var(--white);
+}
+
+.chw-v1 .pl-screen .pl-list--compact .pl-row:hover { background: var(--gray-50); }
+
+.chw-v1 .pl-screen .pl-list--compact .pl-row__top { gap: 14px; }
+
+.chw-v1 .pl-screen .pl-list--compact .pl-avatar { width: 44px; height: 44px; }
+.chw-v1 .pl-screen .pl-list--compact .pl-avatar--user { font-size: 22px; }
+
+.chw-v1 .pl-screen .pl-list--compact .pl-row__id { gap: 3px; }
+
+.chw-v1 .pl-screen .pl-list--compact .pl-row__id strong {
+  font-size: 15px;
+  -webkit-line-clamp: 1;
+}
+
+.chw-v1 .pl-screen .pl-list--compact .pl-row__sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.chw-v1 .pl-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.chw-v1 .pl-dot--active { background: var(--emerald-500); }
+.chw-v1 .pl-dot--inactive { background: var(--gray-400); }
+
+/* ===== View switch sa search row ===== */
+.chw-v1 .pl-screen .pl-searchrow .pl-switch {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-ctl);
+}
+
+.chw-v1 .pl-screen .pl-filters { margin-top: 16px; }
+
+/* ===== List view: mas maluwag ===== */
+.chw-v1 .pl-screen .pl-list--compact .pl-row {
+  padding: 18px 16px;
+}
+
+.chw-v1 .pl-screen .pl-list--compact .pl-row__top { gap: 14px; }
+
+.chw-v1 .pl-screen .pl-list--compact .pl-row__id { gap: 8px; }
+
+.chw-v1 .pl-screen .pl-list--compact .pl-row__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+
+.chw-v1 .pl-screen .pl-list--compact .pl-row__sub--list {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chw-v1 .pl-screen .pl-list--compact .pl-tag--mrn { flex: none; }
+/* ===== Chips: liquid blob na lumilipat ===== */
+.chw-v1 .pl-screen .pl-chips {
+  position: relative;
+}
+
+.chw-v1 .pl-screen .pl-chip {
+  position: relative;
+  z-index: 1;
+  transition: color .35s ease, transform .25s var(--ease);
+}
+
+/* Active chip: transparent, ang blob ang may fill at border */
+.chw-v1 .pl-screen .pl-chip.is-on {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.chw-v1 .pl-chips__blob {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  z-index: 0;
+  height: 36px;
+  border: 1.5px solid var(--cyan-600);
+  border-radius: 999px;
+  background: var(--cyan-50);
+  box-shadow: var(--shadow-ctl);
+  pointer-events: none;
+  will-change: transform, width;
+  transition:
+    transform .45s cubic-bezier(.32, .72, 0, 1),
+    width .45s cubic-bezier(.32, .72, 0, 1);
+}
+
+/* Settle: sumasayad ang pill pagkatapos dumausdos */
+.chw-v1 .pl-chips__blob.is-morphing {
+  animation: pl-blob-settle .45s cubic-bezier(.32, .72, 0, 1);
+}
+
+@keyframes pl-blob-settle {
+  60%  { scale: .985 .97; }
+  100% { scale: 1 1; }
+}
+
+/* Text at count: lumilipat ng kulay kasabay ng pill */
+.chw-v1 .pl-screen .pl-chip {
+  transition: color .3s ease .08s, transform .25s var(--ease);
+}
+
+.chw-v1 .pl-screen .pl-chip span {
+  transition: background-color .3s ease .08s, color .3s ease .08s, transform .35s cubic-bezier(.34, 1.56, .64, 1) .1s;
+}
+
+.chw-v1 .pl-screen .pl-chip.is-on span {
+  transform: scale(1.08);
+}
+
+.chw-v1 .pl-screen .pl-chip:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chw-v1 .pl-chips__blob { transition: none; }
+  .chw-v1 .pl-chips__blob.is-morphing { animation: none; }
+}
+/* ===== Badges: kapareho ng v2 (kulay + border) ===== */
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--mrn      { background: var(--cyan-100);    border: 1px solid var(--cyan-200);    color: var(--cyan-800); }
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--active   { background: var(--emerald-100); border: 1px solid var(--emerald-200); color: var(--emerald-800); }
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--inactive,
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--more,
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--slate    { background: var(--gray-100);    border: 1px solid var(--gray-200);    color: var(--gray-700); }
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--lime     { background: var(--lime-100);    border: 1px solid var(--lime-200);    color: var(--lime-800); }
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--sky      { background: var(--sky-100);     border: 1px solid var(--sky-200);     color: var(--sky-800); }
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--emerald  { background: var(--emerald-100); border: 1px solid var(--emerald-200); color: var(--emerald-800); }
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--yellow   { background: var(--yellow-100);  border: 1px solid var(--yellow-200);  color: var(--yellow-800); }
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--purple   { background: var(--purple-100);  border: 1px solid var(--purple-200);  color: var(--purple-800); }
+.chw-v1 .pl-screen .pl-list .pl-row .pl-tag--red      { background: var(--red-100);     border: 1px solid var(--red-200);     color: var(--red-800); }
+
+/* ===== List view skeleton ===== */
+.chw-v1 .pl-screen .pl-list--compact > li.pl-skel {
+  gap: 14px;
+  padding: 18px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.chw-v1 .pl-screen .pl-list--compact > li.pl-skel + li.pl-skel { border-top: 1px solid var(--gray-100); }
+
+.chw-v1 .pl-screen .pl-skel--row .pl-skel__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.chw-v1 .pl-screen .pl-skel--row .pl-skel__lines { gap: 10px; }
+.chw-v1 .pl-screen .pl-skel--row .pl-skel__pills { gap: 8px; }
+
+/* "Loading more" dugtong sa parehong container */
+.chw-v1 .pl-screen .pl-list--compact:has(+ .pl-list--more) {
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: none;
+}
+
+.chw-v1 .pl-screen .pl-list--compact.pl-list--more {
+  margin-top: 0;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.chw-v1 .pl-screen .pl-list--more > li:first-child { border-top: 1px solid var(--gray-100); }
+/* ===== Spacing: chips -> list ===== */
+.chw-v1 .pl-screen .pl-tools {
+  padding-bottom: 6px;
+}
+
+.chw-v1 .pl-screen .pl-chips {
+  padding: 2px 2px 4px;
+  margin-bottom: 0;
+}
+
+.chw-v1 .pl-screen .pl-list.pl-list--compact {
+  margin-top: 8px;
+}
+
+.chw-v1 .pl-screen .pl-list > li:first-child {
+  margin-top: 8px;
+}
+
+/* ===== Pulso ng Masa indicator (icon only, katabi ng pangalan) ===== */
+.chw-v1 .pl-row__name {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.chw-v1 .pl-row__name strong { flex: 1; min-width: 0; }
+
+.chw-v1 .pl-list .pl-row .pl-tag.pl-tag--pulso {
+  flex: none;
+  width: auto;
+  height: auto;
+  margin-top: 1px;          /* align sa unang linya ng pangalan */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.chw-v1 .pl-tag--pulso .pl-tagicon { width: 18px; height: 18px; }
