@@ -29,6 +29,22 @@ const OPTIONS = {
 const DOC_TAGS = ['Birth certificate', 'Guardian ID', 'Consent form', 'Medical record', 'Other']
 const fmtSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`)
 
+// Mahabang filename: "4124218…png" (panatilihin ang extension)
+const shortName = (name, max = 22) => {
+  if (name.length <= max) return name
+  const dot = name.lastIndexOf('.')
+  const ext = dot > 0 && name.length - dot <= 6 ? name.slice(dot) : ''
+  return `${name.slice(0, Math.max(6, max - ext.length - 1))}…${ext}`
+}
+
+const MAX_FILES = 5
+const MAX_SIZE = 10 * 1024 * 1024 // 10 MB bawat file
+const fileKind = (f) => {
+  if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') return 'pdf'
+  if (/\.(jpe?g|png)$/i.test(f.name) || /^image\/(jpeg|png)$/.test(f.type)) return 'image'
+  return null
+}
+
 const INITIAL = {
   referral: 'Unknown', sss: '', sssNA: false, first: '', middle: '', last: '', suffix: '',
   dob: '', sex: 'Unknown', gender: 'Unknown', pronouns: 'Unknown',
@@ -94,6 +110,19 @@ const toPatient = (v) => {
 const Icon = (props) => <SolarIcon focusable={false} {...props} />
 const ART = { confirm: confirmArt, discard: errorArt, success: successArt }
 
+function Toast({ message, onDismiss }) {
+  return (
+    <div className="ap-toast" role="status">
+      <span className="ap-toast__icon"><Icon name="check" size={24} /></span>
+      <span className="ap-toast__text">{message}</span>
+      <button type="button" className="ap-toast__close" aria-label="Dismiss" onClick={onDismiss}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <span className="ap-toast__bar" />
+    </div>
+  )
+}
+
 function Field({ name, label, required, tag = 'Optional', error, hint, className = '', children }) {
   return (
     <div className={`ap-field ${className}`}>
@@ -141,8 +170,9 @@ function FormSection({ section, index, register, children }) {
 
 function CheckMark({ small }) {
   return (
-    <svg className={`ap-checkmark${small ? ' ap-checkmark--sm' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    <svg className={`ap-checkmark${small ? ' ap-checkmark--sm' : ''}`} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="currentColor" />
+      <path d="M7.5 12.5l3 3L16.5 9.5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -207,6 +237,8 @@ export default function AddPatient() {
   const [docs, setDocs] = useState([])
   const [docsTried, setDocsTried] = useState(false)
   const fileInput = useRef(null)
+  const replaceInput = useRef(null)
+  const replaceId = useRef(null)
   const scroller = useRef(null)
   const secs = useRef({})
   const keep = useRef(null)
@@ -221,21 +253,104 @@ export default function AddPatient() {
   const age = ageOf(v.dob)
   const minor = age !== '' && age <= 17
 
-  const addFiles = (e) => {
-    const next = [...e.target.files].map((f) => ({ id: `${Date.now()}-${Math.random()}`, name: f.name, size: f.size, tag: '', other: '' }))
-    setDocs((d) => [...d, ...next])
-    e.target.value = ''
+  const [docErrors, setDocErrors] = useState([])
+  const [toast, setToast] = useState(null)
+  const toastTimer = useRef(null)
+  const pending = useRef(null) // { kind: 'add' | 'replace', n }
+  const wasBusy = useRef(false)
+  const say = (message) => {
+    clearTimeout(toastTimer.current)
+    setToast({ message, id: Date.now() })
+    toastTimer.current = setTimeout(() => setToast(null), 3500)
+  }
+  useEffect(() => () => clearTimeout(toastTimer.current), [])
+  const [dragging, setDragging] = useState(false)
+  const busy = docs.some((d) => d.status === 'uploading')
+  const full = docs.length >= MAX_FILES
+  const drop = {
+    onDragEnter: (e) => { e.preventDefault(); setDragging(true) },
+    onDragOver: (e) => { e.preventDefault(); setDragging(true) },
+    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false) },
+    onDrop: (e) => { e.preventDefault(); setDragging(false); ingest(e.dataTransfer.files) },
+  }
+
+  // Toast kapag natapos na ang upload / pagpalit
+  useEffect(() => {
+    if (wasBusy.current && !busy && pending.current) {
+      const { kind, n } = pending.current
+      pending.current = null
+      say(kind === 'replace' ? 'File changed' : n === 1 ? 'File added' : `${n} files added`)
+    }
+    wasBusy.current = busy
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [busy])
+
+  const ingest = (list) => {
+    const incoming = [...(list || [])]
+    if (!incoming.length) return
+    const problems = []
+    const accepted = []
+    let room = MAX_FILES - docs.length
+    incoming.forEach((f) => {
+      const kind = fileKind(f)
+      if (!kind) problems.push(`${f.name} can’t be added. Please use a photo (JPG or PNG) or a PDF.`)
+      else if (f.size > MAX_SIZE) problems.push(`${f.name} is too big. Please choose a file under 10 MB.`)
+      else if (room <= 0) problems.push(`${f.name} wasn’t added. You can add up to ${MAX_FILES} files.`)
+      else {
+        room -= 1
+        accepted.push({ id: `${Date.now()}-${Math.random()}`, file: f, name: f.name, size: f.size, kind, tag: '', other: '', status: 'uploading', progress: 0, rate: 5 + Math.random() * 7 })
+      }
+    })
+    setDocErrors(problems)
+    if (accepted.length) {
+      pending.current = { kind: 'add', n: (pending.current?.kind === 'add' ? pending.current.n : 0) + accepted.length }
+      setDocs((d) => [...d, ...accepted])
+    }
   }
   const patchDoc = (id, patch) => setDocs((d) => d.map((x) => (x.id === id ? { ...x, ...patch } : x)))
-  const removeDoc = (id) => setDocs((d) => d.filter((x) => x.id !== id))
+  const removeDoc = (id, msg = 'File removed') => { setDocs((d) => d.filter((x) => x.id !== id)); say(msg) }
   const docMissing = (d) => !d.tag || (d.tag === 'Other' && !d.other.trim())
+
+  // Palitan ang file pero panatilihin ang tag. Kapag kinansela, ibabalik ang dati.
+  const replaceFile = (f) => {
+    const id = replaceId.current
+    replaceId.current = null
+    if (!f || !id) return
+    const kind = fileKind(f)
+    if (!kind) return setDocErrors([`${f.name} can’t be added. Please use a photo (JPG or PNG) or a PDF.`])
+    if (f.size > MAX_SIZE) return setDocErrors([`${f.name} is too big. Please choose a file under 10 MB.`])
+    setDocErrors([])
+    pending.current = { kind: 'replace', n: 1 }
+    setDocs((list) => list.map((d) => (d.id !== id ? d : {
+      ...d, prev: { file: d.file, name: d.name, size: d.size, kind: d.kind },
+      file: f, name: f.name, size: f.size, kind, status: 'uploading', progress: 0, rate: 5 + Math.random() * 7,
+    })))
+  }
+  const cancelDoc = (d) => {
+    pending.current = null
+    if (d.prev) { patchDoc(d.id, { ...d.prev, prev: null, status: 'done', progress: 100 }); say('Your original file was kept') }
+    else removeDoc(d.id, 'Upload cancelled')
+  }
   const submitDocs = (e) => {
     e.preventDefault()
-    if (saving || leaving) return
+    if (saving || leaving || busy) return
     setDocsTried(true)
     if (docs.some(docMissing)) return
     setDlg('confirm')
   }
+
+  // Simulated upload. Palitan ng totoong upload (gamitin ang d.file) kapag may API na.
+  useEffect(() => {
+    if (!busy) return undefined
+    const t = setInterval(() => {
+      setDocs((list) => list.map((d) => {
+        if (d.status !== 'uploading') return d
+        const next = d.progress + d.rate
+        return next >= 100 ? { ...d, progress: 100, status: 'done', prev: null } : { ...d, progress: next }
+      }))
+    }, 140)
+    return () => clearInterval(t)
+  }, [busy])
 
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
@@ -247,8 +362,8 @@ export default function AddPatient() {
     const { name, value } = e.target
     const clean =
       name === 'sss' ? fmtSSS(value) :
-      name === 'zip' ? digits(value).slice(0, 4) :
-      name === 'height' || name === 'weight' ? value.replace(/[^\d.]/g, '') : value
+        name === 'zip' ? digits(value).slice(0, 4) :
+          name === 'height' || name === 'weight' ? value.replace(/[^\d.]/g, '') : value
     setV((s) => ({ ...s, [name]: clean }))
   }
   const blur = (e) => setTouched((t) => ({ ...t, [e.target.name]: true }))
@@ -339,69 +454,126 @@ export default function AddPatient() {
         {step === 'docs' && (
           <form className="ap-form" noValidate onSubmit={submitDocs}>
             <div className="ap-scroll">
-              <div className="ud-head">
-                <span className="ud-eyebrow">Step 2 of 2</span>
-                <h2 className="ud-title">Supporting documents</h2>
-                <p className="ud-desc">Add the documents needed for a minor patient, then tag each file.</p>
-              </div>
               <div className="ud-note" role="note">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
-                <span>Examples: guardian ID, consent form, birth certificate.</span>
-              </div>
-              <section className="ap-card ud-card">
-                <div className="ap-fields">
-                  <input ref={fileInput} type="file" multiple hidden accept="image/*,.pdf" onChange={addFiles} />
-                  <button type="button" className={`ud-drop${docs.length ? ' is-compact' : ''}`} onClick={() => fileInput.current?.click()}>
-                    <span className="ud-drop__icon" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
-                    </span>
-                    <span className="ud-drop__txt">
-                      <b>{docs.length ? 'Add more files' : 'Tap to upload'}</b>
-                      <small>Images or PDF</small>
-                    </span>
-                  </button>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+                <span><b>Minor patient{age !== '' ? ` (${age} yrs old)` : ''}.</b> Please add a guardian ID, consent form, or birth certificate.</span>
+              </div>              <section className="dc-wrap" aria-labelledby="dc-t">
+                <input ref={fileInput} type="file" multiple hidden accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                  onChange={(e) => { ingest(e.target.files); e.target.value = '' }} />
+                <input ref={replaceInput} type="file" hidden accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                  onChange={(e) => { replaceFile(e.target.files?.[0]); e.target.value = '' }} />
 
-                  {docs.length > 0 && <div className="ud-count">Uploaded files <span className="pl-num">{docs.length}</span></div>}
-
-                  {docs.map((d) => {
-                    const noTag = docsTried && !d.tag
-                    const noOther = docsTried && d.tag === 'Other' && !d.other.trim()
-                    return (
-                      <div className="ud-file" key={d.id}>
-                        <div className="ud-file__head">
-                          <span className="ud-file__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5" /></svg></span>
-                          <span className="ud-file__txt"><strong>{d.name}</strong><small className="pl-num">{fmtSize(d.size)}</small></span>
-                          <button type="button" className="ud-x" aria-label={`Remove ${d.name}`} onClick={() => removeDoc(d.id)}>×</button>
-                        </div>
-                        <div className="ap-field">
-                          <label className="ap-label" htmlFor={`ap-doctag-${d.id}`}>Tag<span className="ap-req" aria-hidden="true">*</span></label>
-                          <button type="button" id={`ap-doctag-${d.id}`}
-                            className={`ap-input ap-select${d.tag ? '' : ' is-placeholder'}${noTag ? ' is-invalid' : ''}`}
-                            aria-haspopup="dialog"
-                            onClick={(e) => openPicker({ name: 'doctag', label: 'Tag', options: DOC_TAGS, value: d.tag, onChoose: (o) => patchDoc(d.id, { tag: o }) }, e.currentTarget)}>
-                            <span>{d.tag || 'Select tag'}</span>
-                            <Icon name="down" size={20} />
-                          </button>
-                          {noTag && <div className="ap-msg"><span className="ap-msg__err">Choose a tag.</span></div>}
-                        </div>
-                        {d.tag === 'Other' && (
-                          <div className="ap-field">
-                            <label className="ap-label" htmlFor={`ap-docother-${d.id}`}>Specify document<span className="ap-req" aria-hidden="true">*</span></label>
-                            <input id={`ap-docother-${d.id}`} className={`ap-input${noOther ? ' is-invalid' : ''}`} maxLength={40}
-                              placeholder="e.g. School ID" value={d.other} onChange={(e) => patchDoc(d.id, { other: e.target.value })} />
-                            {noOther && <div className="ap-msg"><span className="ap-msg__err">Enter the document type.</span></div>}
-                          </div>
-                        )}
-                      </div>
-                    )
-                  })}
+                <div className="dc-hd">
+                  <h2 id="dc-t">Documents</h2>
+                  {docs.length > 0 && <span className="pl-num">{docs.length} of {MAX_FILES}</span>}
                 </div>
-              </section>
-            </div>
+
+                {docErrors.length > 0 && (
+                  <div className="ud-alert" role="alert">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>
+                    <ul>{docErrors.map((m) => <li key={m}>{m}</li>)}</ul>
+                    <button type="button" aria-label="Dismiss" onClick={() => setDocErrors([])}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                    </button>
+                  </div>
+                )}
+
+                {docs.length > 0 && (
+                  <ul className="dc-list">
+                    {docs.map((d) => {
+                      const up = d.status === 'uploading'
+                      const pct = Math.min(100, Math.round(d.progress))
+                      const noTag = docsTried && !up && !d.tag
+                      const noOther = docsTried && !up && d.tag === 'Other' && !d.other.trim()
+                      return (
+                        <li className="dc-item" key={d.id}>
+                          <div className="dc-item__head">
+                            <span className="dc-ico" aria-hidden="true">
+                              {d.kind === 'image'
+                                ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
+                                : <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5" /></svg>}
+                            </span>
+                            <div className="dc-meta">
+                              <strong className="dc-name" title={d.name}>{shortName(d.name)}</strong>
+                              <span className="dc-size pl-num">{fmtSize(d.size)}</span>
+                            </div>
+                            <div className="dc-actions">
+                              {up ? (
+                                <button type="button" className="dc-btn" onClick={() => cancelDoc(d)}>Cancel</button>
+                              ) : (
+                                <>
+                                  <button type="button" className="dc-iconbtn" aria-label={`Change file ${d.name}`} title="Change file"
+                                    onClick={() => { replaceId.current = d.id; replaceInput.current?.click() }}>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 01-14 5.3M4 12a8 8 0 0114-5.3" /><path d="M18 3v4h-4M6 21v-4h4" /></svg>
+                                  </button>
+                                  <button type="button" className="dc-iconbtn dc-iconbtn--danger" aria-label={`Remove ${d.name}`} title="Remove"
+                                    onClick={() => removeDoc(d.id)}>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" /></svg>
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          {up ? (
+                            <div className="dc-prog">
+                              <div className="dc-prog__row"><span aria-live="polite">{d.prev ? 'Changing file…' : 'Adding file…'}</span><span className="pl-num">{pct}%</span></div>
+                              <div className="dc-bar" role="progressbar" aria-label={`Adding ${d.name}`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                                <i style={{ transform: `scaleX(${pct / 100})` }} />
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="ap-field dc-field">
+                                <label className="ap-label" htmlFor={`ap-doctag-${d.id}`}>What is this document?<span className="ap-req" aria-hidden="true">*</span></label>
+                                <button type="button" id={`ap-doctag-${d.id}`}
+                                  className={`ap-input ap-select${d.tag ? '' : ' is-placeholder'}${noTag ? ' is-invalid' : ''}`}
+                                  aria-haspopup="dialog"
+                                  onClick={(e) => openPicker({ name: 'doctag', label: 'What is this document?', options: DOC_TAGS, value: d.tag, onChoose: (o) => patchDoc(d.id, { tag: o }) }, e.currentTarget)}>
+                                  <span>{d.tag || 'Choose one'}</span>
+                                  <Icon name="down" size={20} />
+                                </button>
+                                {noTag && <div className="ap-msg"><span className="ap-msg__err">Please choose what this document is.</span></div>}
+                              </div>
+                              {d.tag === 'Other' && (
+                                <div className="ap-field dc-field">
+                                  <label className="ap-label" htmlFor={`ap-docother-${d.id}`}>Name of the document<span className="ap-req" aria-hidden="true">*</span></label>
+                                  <input id={`ap-docother-${d.id}`} className={`ap-input${noOther ? ' is-invalid' : ''}`} maxLength={40}
+                                    placeholder="e.g. School ID" value={d.other} onChange={(e) => patchDoc(d.id, { other: e.target.value })} />
+                                  {noOther && <div className="ap-msg"><span className="ap-msg__err">Please write the name of the document.</span></div>}
+                                </div>
+                              )}
+                            </>
+                          )}
+
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+
+                {docs.length === 0 ? (
+                  <div className={`dc-zone${dragging ? ' is-drag' : ''}`} role="group" aria-label="Add documents" {...drop}>
+                    <span className="dc-ico dc-ico--lg" aria-hidden="true">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M16 16l-4-4-4 4M12 12v9M20.4 18.4A5 5 0 0018 9h-1.3A8 8 0 103 16.3" /></svg>
+                    </span>
+                    <p className="dc-zone__title">Add the patient’s documents</p>
+                    <p className="dc-zone__hint">Photo or PDF, up to 10 MB each. You can add up to {MAX_FILES}.</p>
+                    <button type="button" className="dc-primary" onClick={() => fileInput.current?.click()}>Upload file</button>
+                  </div>
+                ) : full ? (
+                  <p className="dc-full">You’ve added the most files allowed ({MAX_FILES}).</p>
+                ) : (
+                  <button type="button" className={`dc-add${dragging ? ' is-drag' : ''}`} onClick={() => fileInput.current?.click()} {...drop}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    Add another file
+                  </button>
+                )}
+              </section>            </div>
             <footer className="ap-actions">
               <button type="button" className="ap-btn ap-btn--ghost" onClick={() => setStep('form')}>Back</button>
-              <button type="submit" className="ap-btn ap-btn--primary" disabled={saving} aria-busy={saving}>
-                {saving ? <><i className="ap-spin" />Saving…</> : 'Save patient'}
+              <button type="submit" className="ap-btn ap-btn--primary" disabled={saving || busy} aria-busy={saving || busy}>
+                {saving ? <><i className="ap-spin" />Saving…</> : busy ? <><i className="ap-spin" />Uploading…</> : 'Save patient'}
               </button>
             </footer>
           </form>
@@ -447,12 +619,12 @@ export default function AddPatient() {
               </Field>
 
               <div className="ap-row ap-row--dob">
-<Field name="dob" label="Date of birth" error={show('dob')} hint={minor ? <span className="ud-minor"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>Minor patient. Documents are needed next.</span> : undefined}>
-  <span className={`ap-date${v.dob ? '' : ' is-empty'}`}>
-    <input type="date" className={ic('dob')} max={todayISO()} autoComplete="bday" {...bind('dob')} />
-    <span className="ap-date__ph" aria-hidden="true">mm/dd/yyyy</span>
-  </span>
-</Field>
+                <Field name="dob" label="Date of birth" error={show('dob')} hint={minor ? <span className="ud-minor"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>Minor patient. Documents are needed next.</span> : undefined}>
+                  <span className={`ap-date${v.dob ? '' : ' is-empty'}`}>
+                    <input type="date" className={ic('dob')} max={todayISO()} autoComplete="bday" {...bind('dob')} />
+                    <span className="ap-date__ph" aria-hidden="true">mm/dd/yyyy</span>
+                  </span>
+                </Field>
                 <Field name="age" label="Age" tag="Auto">
                   <input id="ap-age" className="ap-input" readOnly tabIndex={-1} value={age} placeholder="—" aria-describedby="ap-age-msg" />
                 </Field>
@@ -556,12 +728,19 @@ export default function AddPatient() {
           </footer>
         </form>
 
+        {toast && <Toast key={toast.id} message={toast.message} onDismiss={() => setToast(null)} />}
+
         {picker && (
           <div className={`ap-sheet-wrap${pickerOut ? ' is-out' : ''}`}>
             <div className={`ap-sheet-scrim${pickerDrag.cls}`} style={pickerDrag.scrimStyle} onClick={closePicker} />
             <div className={`ap-sheet ap-sheet--pick${pickerDrag.cls}`} style={pickerDrag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="ap-pick-t">
               <span className="ap-sheet__grab" aria-hidden="true" {...pickerDrag.handlers} />
-              <h2 id="ap-pick-t">{picker.label}</h2>
+              <div className="ap-sheet__head">
+                <h2 id="ap-pick-t">{picker.label}</h2>
+                <button type="button" className="pl-round ap-sheet__x" aria-label="Close" onClick={closePicker}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+              </div>
               <div className="ap-pick">
                 {picker.options.map((o) => {
                   const on = (picker.onChoose ? picker.value : v[picker.name]) === o

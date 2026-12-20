@@ -217,17 +217,20 @@ export default function VitalsIntake({ onDone }) {
   if (state === 'done') {
     return (
       <div className="vi-page">
-        <div className="rp-body vi-body">
-          <div className="vi-card vi-result">
+        <div className="rp-body vi-body vi-body--done">
+          <div className="vi-done">
             <span className="vi-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
             <h2>Scanning Complete!</h2>
             <p className="vi-msg">Vitals have been recorded successfully. You may now proceed with the assessment.</p>
+          </div>
+          <section className="vi-results" aria-label="Recorded vitals">
+            <h3 className="vi-results__title">Results</h3>
             <dl className="vi-stats">
               {VITALS.map(([label, key, icon, unit]) => (
-                <div key={key}><dt><Solar name={icon} />{label}</dt><dd><b><CountUp to={result[key]} /></b> {unit}</dd></div>
+                <div key={key}><dt><Solar name={icon} />{label}</dt><dd><b><CountUp to={result[key]} /></b><span>{unit}</span></dd></div>
               ))}
             </dl>
-          </div>
+          </section>
         </div>
         <footer className="ap-actions">
           <button type="button" className="ap-btn ap-btn--primary" onClick={() => onDone(result)}>Continue</button>

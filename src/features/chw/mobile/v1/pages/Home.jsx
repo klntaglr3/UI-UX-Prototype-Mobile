@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SOLAR from '@/assets/solarIcons'
+import Icon from '@/features/chw/_shared/components/Icon/Icon'
 import { BellIcon } from '@solar-icons/react/linear/bell'
 import { RefreshIcon } from '@solar-icons/react/bold/refresh'
 import BottomNav from '@/features/chw/mobile/v1/components/BottomNav/BottomNav'
@@ -8,7 +9,13 @@ import SyncBanner from '@/features/chw/mobile/v1/components/SyncBanner/SyncBanne
 import { toggleSimulatedOffline } from '@/features/chw/_shared/hooks/useOfflineSync'
 import { versionPath } from '@/registry'
 import '@flaticon/flaticon-uicons/css/solid/rounded.css'
+import '@flaticon/flaticon-uicons/css/regular/straight.css'
+import patientPhoto from '@/features/chw/_shared/assets/patient-photo.jpg'
+import useSheetDrag from '@/features/chw/_shared/hooks/useSheetDrag'
+import { LockKeyholeIcon } from '@solar-icons/react/linear/lock-keyhole'
 import './PatientList.css'
+import './AddPatient.css'
+import Liveness from './Liveness'
 import './Home.css'
 
 function Toast({ message }) {
@@ -24,7 +31,9 @@ const A = {
   house: asset(import.meta.glob('@/features/chw/_shared/assets/household.svg', { eager: true, query: '?url', import: 'default' })),
   chw: asset(import.meta.glob('@/features/chw/_shared/assets/cwh.svg', { eager: true, query: '?url', import: 'default' })),
   ciba: asset(import.meta.glob('@/features/chw/_shared/assets/CIBA.svg', { eager: true, query: '?url', import: 'default' })),
+  pcu: asset(import.meta.glob(['@/features/chw/_shared/assets/pcu.svg', '@/features/chw/mobile/v1/assets/pcu.svg'], { eager: true, query: '?url', import: 'default' })),
   offline: asset(import.meta.glob(['@/features/chw/_shared/assets/offline.svg', '@/features/chw/mobile/v1/assets/offline.svg'], { eager: true, query: '?url', import: 'default' })),
+  pmrf: asset(import.meta.glob(['@/features/chw/_shared/assets/pmrf.svg', '@/features/chw/mobile/v1/assets/pmrf.svg'], { eager: true, query: '?url', import: 'default' })),
 }
 
 const USER = { name: 'David' }
@@ -33,14 +42,182 @@ const TILES = [
   { key: 'pulso', label: 'Pulso ng Masa', img: A.heart, fallback: <svg width="44" height="44" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: SOLAR.heartPulseBold }} /> },
   { key: 'households', label: 'My Households', img: A.house, fallback: <i className="fi fi-sr-house-chimney" /> },
   { key: 'chw', label: 'My Patients', img: A.chw, fallback: <i className="fi fi-sr-people-roof" /> },
+  { key: 'pmrf', label: 'PMRF Generation', img: A.pmrf, fallback: <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg> },
+  { key: 'liveness', label: 'Liveness Check', img: A.pcu, fallback: <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2" /><circle cx="12" cy="10.5" r="3" /><path d="M7 17c1-2.2 2.9-3.2 5-3.2s4 1 5 3.2" /></svg> },
   { key: 'offline', label: 'Offline Sync', img: A.offline, fallback: <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3l18 18M8.5 5.6A6 6 0 0 1 17 9a4 4 0 0 1 3 6.4M6 18a4 4 0 0 1-.6-7.9" /></svg> },
 ]
+
+// Palitan ng totoong contact ng sales/support
+const CONTACT = 'sales@enov8tive.com'
+
+// Sample lang: palitan ng 3 pinakahuling na-conduct na pasyente (pinakabago muna)
+const phIcon = asset(import.meta.glob('@/features/chw/_shared/assets/ph.svg', { eager: true, query: '?url', import: 'default' }))
+
+const RECENT = [
+  { mrn: 'MR-00128', name: 'Dangca, Gehlee', sex: 'Female', age: 43, photo: patientPhoto, detail: true, tags: [{ label: 'Philhealth', color: 'lime' }], extra: 4 },
+  { mrn: 'MR-00443', name: 'Santos, Maria', sex: 'Female', age: 21, tags: [{ label: 'Philhealth', color: 'lime' }], extra: 0 },
+  { mrn: 'MR-00066', name: 'Lim, Rafael', sex: 'Male', age: 32, tags: [], extra: 0 },
+]
+
+// Kapareho ng Avatar sa PatientList: may photo kung meron, user icon kung wala
+function Avatar({ patient }) {
+  return patient.photo
+    ? <img className="pl-avatar" src={patient.photo} alt="" />
+    : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><i className="fi fi-rs-user" /></span>
+}
+
+function RecentSheet({ onClose, onPick }) {
+  const [out, setOut] = useState(false)
+  const timer = useRef(null)
+  const close = (after) => {
+    if (timer.current) return
+    setOut(true)
+    const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220
+    timer.current = setTimeout(() => { onClose(); after?.() }, wait)
+  }
+  const drag = useSheetDrag(() => close())
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  return (
+    <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
+      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={() => close()} />
+      <div className={`ap-sheet ap-sheet--pick${drag.cls}`} style={drag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="hm-rc-t">
+        <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
+        <div className="ap-sheet__head">
+          <h2 id="hm-rc-t">Recently conducted</h2>
+          <button type="button" className="pl-round ap-sheet__x" aria-label="Close" onClick={() => close()}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <ul className="pl-list hm-rc-list">
+          {RECENT.map((p, i) => (
+            <li key={p.mrn} style={{ '--i': i }}>
+              <button type="button" className="pl-row" onClick={() => close(() => onPick(p))}>
+                <span className="pl-row__top">
+                  <Avatar patient={p} />
+                  <span className="pl-row__id">
+                    <span className="pl-row__name"><strong>{p.name}</strong></span>
+                    <span className="pl-row__meta">
+                      <span className="pl-tag pl-tag--mrn">{p.mrn}</span>
+                      {p.tags.map((t) => (
+                        <span key={t.label} className={`pl-tag pl-tag--${t.color}`}>
+                          {t.label === 'Philhealth' && phIcon && <img className="pl-tagicon" src={phIcon} alt="" />}
+                          <span className="pl-tag__txt">{t.label}</span>
+                        </span>
+                      ))}
+                      {p.extra > 0 && <span className="pl-tag pl-tag--more">+{p.extra}</span>}
+                    </span>
+                    <span className="pl-row__sub">{p.sex} · <span className="pl-num">{p.age} yrs old</span></span>
+                  </span>
+                  <Icon name="right" size={16} className="pl-row__chev" />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+const PREMIUM = {
+  pulso: {
+    title: 'Pulso ng Masa',
+    text: 'Find out what your community really needs. Turn quick household surveys into health insights for your barangay. Available with a paid plan.',
+  },
+  households: {
+    title: 'My Households',
+    text: 'See every family you serve in one place: members, visits, and health risks at a glance. Available with a paid plan.',
+  },
+}
+
+function LockSheet({ item, art, onClose, onContact }) {
+  const [out, setOut] = useState(false)
+  const timer = useRef(null)
+  const close = (after) => {
+    if (timer.current) return
+    setOut(true)
+    const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220
+    timer.current = setTimeout(() => { onClose(); after?.() }, wait)
+  }
+  const drag = useSheetDrag(() => close())
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  return (
+    <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
+      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={() => close()} />
+      <div className={`ap-sheet ap-sheet--dialog${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="hm-lock-t" aria-describedby="hm-lock-d">
+        <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
+        {art && <img className="ap-dlg__art" src={art} alt="" />}
+        <span className="pl-tag pl-tag--slate hm-badge">
+          <LockKeyholeIcon size={14} aria-hidden="true" />
+          Paid feature
+        </span>
+        <h2 id="hm-lock-t">{item.title}</h2>
+        <p id="hm-lock-d">{item.text}</p>
+        <button type="button" className="ap-btn ap-btn--primary" onClick={() => close(onContact)}>Talk to our team</button>
+        <button type="button" className="ap-btn ap-btn--ghost" onClick={() => close()}>Maybe later</button>
+      </div>
+    </div>
+  )
+}
+
+const LIVENESS_STEPS = [
+  'Enter your name and birthdate.',
+  'We record a short video of your face.',
+  'Follow the on-screen prompts, like blinking or turning your head.',
+  'We use it only to confirm you are a real person.',
+]
+
+function DisclaimerSheet({ onClose, onAgree }) {
+  const [agreed, setAgreed] = useState(false)
+  const [out, setOut] = useState(false)
+  const timer = useRef(null)
+  const close = (after) => {
+    if (timer.current) return
+    setOut(true)
+    const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220
+    timer.current = setTimeout(() => { onClose(); after?.() }, wait)
+  }
+  const drag = useSheetDrag(() => close())
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  return (
+    <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
+      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={() => close()} />
+      <div className={`ap-sheet ap-sheet--dialog hm-lv${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="hm-lv-t">
+        <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
+        <h2 id="hm-lv-t">Before we start</h2>
+        <p className="hm-lv__lead">A quick face check to confirm you are a real person.</p>
+
+        <ol className="hm-steps">
+          {LIVENESS_STEPS.map((s, i) => <li key={s}><b className="pl-num">{i + 1}</b><span>{s}</span></li>)}
+        </ol>
+
+        <div className="cg hm-lv__consent" role="group" aria-label="Consent" style={{ '--cols': 1 }}>
+          <label className={`cg__opt${agreed ? ' is-on' : ''}`}>
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span className="cg__txt">I agree to be recorded and to share my name, birthdate, and face scan for this check.</span>
+            <span className="cg__box" aria-hidden="true" />
+          </label>
+        </div>
+
+        <button type="button" className="ap-btn ap-btn--primary" disabled={!agreed} onClick={() => close(onAgree)}>Continue</button>
+        <button type="button" className="ap-btn ap-btn--ghost" onClick={() => close()}>Maybe later</button>
+      </div>
+    </div>
+  )
+}
 
 export default function Home({ overlay }) {
   const navigate = useNavigate()
   const timer = useRef(null)
   const [toast, setToast] = useState(null)
   const [syncing, setSyncing] = useState(false)
+  const [locked, setLocked] = useState(null)
+  const [liveness, setLiveness] = useState(false)
+  const [liveCheck, setLiveCheck] = useState(false)
+  const [recent, setRecent] = useState(false)
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -55,7 +232,10 @@ export default function Home({ overlay }) {
     setTimeout(() => { setSyncing(false); say('Everything is up to date') }, 1200)
   }
   const openTile = (key) => {
+    if (PREMIUM[key]) return setLocked(key)
+    if (key === 'liveness') return setLiveness(true)
     if (key === 'chw') return navigate(versionPath('/patients'))
+    if (key === 'pmrf') return say('PMRF Generation: not connected yet')
     if (key === 'offline') return say(toggleSimulatedOffline() ? 'Test: offline mode ON' : 'Test: back online')
     say('Not connected yet')
   }
@@ -92,8 +272,8 @@ export default function Home({ overlay }) {
         <section className="hm-resume" aria-label="Resume">
           <div>
             <strong>Pick up where you left off?</strong>
-            <button type="button" className="hm-link" onClick={() => say('Surveys: not connected yet')}>
-              Continue Surveys
+            <button type="button" className="hm-link" onClick={() => setRecent(true)}>
+              Continue Visit
               <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6" /></svg>
             </button>
           </div>
@@ -106,9 +286,16 @@ export default function Home({ overlay }) {
           <ul className="hm-grid">
             {TILES.map((t, i) => (
               <li key={t.key} style={{ '--i': i }}>
-                <button type="button" className="hm-tile" onClick={() => openTile(t.key)}>
-                  {t.img ? <img src={t.img} alt="" /> : <span className="hm-tile__fb">{t.fallback}</span>}
-                  <span>{t.label}</span>
+                <button type="button" className={`hm-tile${PREMIUM[t.key] ? ' hm-tile--locked' : ''}`} onClick={() => openTile(t.key)}>
+                  <span className="hm-tile__media">
+                    {t.img ? <img src={t.img} alt="" /> : <span className="hm-tile__fb">{t.fallback}</span>}
+                    {PREMIUM[t.key] && (
+                      <span className="hm-lock" aria-hidden="true">
+                        <LockKeyholeIcon size={16} />
+                      </span>
+                    )}
+                  </span>
+                  <span>{t.label}{PREMIUM[t.key] && <small className="hm-sr"> (paid feature)</small>}</span>
                 </button>
               </li>
             ))}
@@ -121,6 +308,22 @@ export default function Home({ overlay }) {
       </main>
 
       <BottomNav active="Home" onPress={onNav} />
+      {locked && (
+        <LockSheet item={PREMIUM[locked]} art={TILES.find((t) => t.key === locked)?.img}
+          onClose={() => setLocked(null)} onContact={() => say(`Email us at ${CONTACT}`)} />
+      )}
+      {liveness && (
+        <DisclaimerSheet onClose={() => setLiveness(false)}
+          onAgree={() => setLiveCheck(true)} />
+      )}
+      {liveCheck && <Liveness onClose={() => setLiveCheck(false)} />}
+      {recent && (
+        <RecentSheet onClose={() => setRecent(false)}
+          onPick={(p) => {
+            if (!p.detail) return say(`${p.name.split(',')[0]}: details not connected yet`)
+            navigate(versionPath('/patients/details'))
+          }} />
+      )}
       {toast && <Toast key={toast.id} message={toast.message} />}
       {overlay}
     </div>

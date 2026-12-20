@@ -1842,8 +1842,112 @@
 }
 
 /* Mas komportableng chips */
-.chw-v1 .pd-screen .pd-chip {
-  min-height: 32px;
-  height: 32px;
-  padding: 0 12px;
+/* ===== Spacing system (8pt scale): maluwag at consistent ===== */
+.chw-v1 .pd-screen {
+  --pd-section: 32px;   /* pagitan ng bawat section */
+  --pd-label: 12px;     /* title → container */
+  --pd-inset: 16px;     /* loob ng gray container */
+  --pd-field: 12px;     /* pagitan ng puting fields */
 }
+
+/* Page rhythm */
+.chw-v1 .pd-screen .pd-content {
+  padding: 16px var(--pad-x) calc(48px + env(safe-area-inset-bottom, 0px));
+}
+.chw-v1 .pd-screen .pd-recordbar { margin-top: 16px; padding-top: 12px; padding-bottom: 12px; }
+.chw-v1 .pd-screen .pd-recordbar + .pd-block { margin-top: 20px; }
+.chw-v1 .pd-screen .pd-block { margin-top: var(--pd-section); }
+.chw-v1 .pd-screen .pd-block__head { margin-bottom: var(--pd-label); }
+
+/* Gray container + puting fields */
+.chw-v1 .pd-screen .pd-box { padding: var(--pd-inset) !important; }
+.chw-v1 .pd-screen .pd-box .pd-line { min-height: 52px; padding: 14px var(--pd-inset); }
+.chw-v1 .pd-screen .pd-box .pd-line + .pd-line { margin-top: var(--pd-field); }
+.chw-v1 .pd-screen .pd-box .pd-chips { gap: 12px 10px; padding: var(--pd-inset); }
+
+/* Address */
+.chw-v1 .pd-screen .pd-box .pd-address { gap: 24px; padding: 4px 0; }
+.chw-v1 .pd-screen .pd-box .pd-address dt { margin-bottom: 8px; }
+.chw-v1 .pd-screen .pd-box .pd-address dd { padding: 14px var(--pd-inset); }
+
+/* Select Records sheet */
+.chw-v1 .pd-screen .pd-sheet__head { margin: 0 20px; padding: 16px 0; }
+.chw-v1 .pd-screen .pd-sheet__body { padding: 24px 20px 28px; }
+.chw-v1 .pd-screen .pd-sheet__foot {
+  padding: 16px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.chw-v1 .pd-screen .pd-group { display: grid; gap: var(--pd-field); }
+.chw-v1 .pd-screen .pd-group + .pd-group { margin-top: 28px; }
+.chw-v1 .pd-screen .pd-group__title { margin: 0 0 2px 2px; }
+.chw-v1 .pd-screen .pd-sheet .pd-record {
+  gap: 16px;
+  min-height: 68px;
+  margin-bottom: 0;          /* gap na ng .pd-group ang bahala */
+  padding: 0 18px;
+}
+
+/* Close button: mas malaking tap target, plain X */
+.chw-v1 .pd-screen .pd-sheet__close { width: 40px; height: 40px; }
+.chw-v1 .pd-screen .pd-sheet__close svg { width: 20px; height: 20px; }
+
+/* ===== Sticky header: "Patient Details" + Personal Information bar ===== */
+/* Manatili ang divider ng topbar kahit naka-stuck */
+.chw-v1 .pd-screen .pd-topbar.is-stuck {
+  border-bottom-color: var(--gray-200);
+}
+
+/* Dumikit sa pinakataas ng scroll area, buo ang puting padding sa paligid ng bar */
+.chw-v1 .pd-screen .pd-recordbar {
+  top: 0;
+}
+
+/* Pag naka-stuck: puting bar, manipis na divider, malambot na shadow lang */
+.chw-v1 .pd-screen .pd-recordbar.is-stuck {
+  border-bottom-color: var(--gray-200);
+  box-shadow: 0 8px 16px -12px rgb(15 23 42 / .18);
+}
+
+/* ===== Topbar + Personal Information bar = isang header ===== */
+
+/* Walang top padding sa scroll area para dumikit ang sticky bar (top: 0) sa topbar.
+   Ang 16px na espasyo sa taas ng patient card ay galing na sa margin ng card. */
+.chw-v1 .pd-screen .pd-content { padding-top: 0; }
+.chw-v1 .pd-screen .pd-plcard { margin-top: 16px; }
+
+/* Bar: sakto sa lapad ng content padding, puting background, walang gap sa taas */
+.chw-v1 .pd-screen .pd-recordbar {
+  top: 0;
+  margin-inline: calc(-1 * var(--pad-x));
+  padding-inline: var(--pad-x);
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid transparent;
+}
+
+/* Pag naka-stuck: walang linya sa pagitan ng topbar at bar, isang shadow lang sa ilalim */
+.chw-v1 .pd-screen .pd-topbar.is-stuck { border-bottom-color: transparent; }
+.chw-v1 .pd-screen .pd-recordbar.is-stuck {
+  border-bottom-color: var(--gray-200);
+  box-shadow: 0 10px 18px -12px rgb(15 23 42 / .22);
+}/* ===== Skeleton: kaparehong spacing ng totoong layout ===== */
+.chw-v1 .pd-screen .pd-skel { padding-top: 16px; }              /* = margin-top ng patient card */
+.chw-v1 .pd-screen .pd-skel__bar { display: block; margin-top: 16px; }  /* = recordbar */
+.chw-v1 .pd-screen .pd-skel__block { gap: 12px; margin-top: 32px; }     /* = --pd-section / --pd-label */
+
+/* ===== Skeleton: kapareho ng Patient List (card + shadow) ===== */
+.chw-v1 .pd-screen .pd-skel { padding-top: 0; }
+
+/* Puting card na may border + shadow, kapareho ng .pl-skel */
+.chw-v1 .pd-screen .pd-skel__panel {
+  padding: 16px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+/* Dropdown bar placeholder */
+.chw-v1 .pd-screen .pd-skel__bar { margin-top: 16px; padding: 16px; }
+
+/* Section: label → card, 32px sa pagitan ng sections (kapareho ng totoong layout) */
+.chw-v1 .pd-screen .pd-skel__block { gap: 12px; margin-top: 32px; }

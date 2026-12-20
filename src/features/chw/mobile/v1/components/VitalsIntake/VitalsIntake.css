@@ -96,3 +96,31 @@
 .chw-v1 .vi-stats dd { font-size: 15.5px; }
 .chw-v1 .vi-stats dd b { font-size: 30px; }
 .chw-v1 .pl-screen .ap-actions .vi-link { font-size: 15.5px; }
+
+/* ===== Result screen: flat, malinis, full width ===== */
+.chw-v1 .vi-body.vi-body--done { gap: 24px; padding: 28px var(--pad-x) 24px; background: var(--white); }
+
+.chw-v1 .vi-done { display: grid; justify-items: center; gap: 0; text-align: center; animation: pl-rise .5s var(--ease) both; }
+.chw-v1 .vi-done .vi-ok { width: 64px; height: 64px; box-shadow: 0 0 0 8px var(--emerald-50), 0 10px 20px -8px rgb(16 185 129 / .45); }
+.chw-v1 .vi-done .vi-ok svg { width: 30px; height: 30px; }
+.chw-v1 .vi-done h2 { margin: 20px 0 0; color: var(--slate-700); font-family: var(--font-num); font-size: 22px; font-weight: 700; line-height: 1.25; }
+.chw-v1 .vi-done p.vi-msg { max-width: 300px; margin: 8px 0 0; color: var(--slate-500); font-size: 15px; font-weight: 500; line-height: 1.5; text-wrap: balance; }
+
+/* Gray container + white rows (same sa forms) */
+.chw-v1 .vi-results { animation: pl-rise .55s var(--ease) .1s both; }
+.chw-v1 .vi-results__title { margin: 0 0 12px; color: var(--cyan-600); font-family: var(--font-num); font-size: 16px; font-weight: 700; }
+.chw-v1 .vi-results .vi-stats {
+  gap: 12px; margin: 0; padding: 16px;
+  border-radius: 8px; background: #F1F5F9;
+  box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 10px 24px -14px rgb(15 23 42 / .18);
+}
+.chw-v1 .vi-results .vi-stats > div {
+  min-height: 64px; padding: 12px 16px;
+  border: 0; border-radius: 8px; background: var(--white);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .05);
+}
+.chw-v1 .vi-results .vi-stats dt { gap: 12px; font-size: 15px; font-weight: 600; }
+.chw-v1 .vi-results .vi-stats dt svg { width: 22px; height: 22px; }
+.chw-v1 .vi-results .vi-stats dd { align-items: baseline; gap: 6px; }
+.chw-v1 .vi-results .vi-stats dd b { font-size: 28px; font-weight: 700; line-height: 1; }
+.chw-v1 .vi-results .vi-stats dd span { color: var(--slate-500); font-size: 13px; font-weight: 600; }

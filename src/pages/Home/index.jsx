@@ -6,22 +6,28 @@ import { FilterHorizontalIcon } from '@hugeicons/core-free-icons'
 import { WindowFrameIcon } from '@solar-icons/react/linear/window-frame'
 import { SquareBottomUpIcon } from '@solar-icons/react/linear/square-bottom-up'
 import VelocityBolt from '@/pages/Home/VelocityBolt'
+import { gsap } from 'gsap'
+import useSheetDrag from '@/features/chw/_shared/hooks/useSheetDrag'
 import { features, solutionLogo, solutionAlt } from '@/registry'
 import './responsive.css'
 import './Home.css'
 
 const PLATFORM_LABEL = { mobile: 'Mobile', desktop: 'Desktop', both: 'Mobile + Desktop' }
-const PLATFORM_FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'mobile', label: 'Mobile' },
-  { id: 'desktop', label: 'Desktop' },
-]
+const VERSION_TAG = { current: 'Current', pending: 'Not approved yet' }
+// Kapag walang logo file ang solution, gamitin ang title nito
+const solutionName = (id) =>
+  solutionLogo[id] ? solutionAlt(id) : features.find((f) => f.solution === id)?.title || id
+// Mobile lang muna: naka-hide ang platform filter
+// const PLATFORM_FILTERS = [
+//   { id: 'all', label: 'All' },
+//   { id: 'mobile', label: 'Mobile' },
+//   { id: 'desktop', label: 'Desktop' },
+// ]
 
 const formatDate = (iso) =>
   new Date(iso).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
-    year: 'numeric',
     timeZone: 'UTC',
   })
 
@@ -70,17 +76,36 @@ function useMedia(query) {
 /* ---------- Custom dropdown ---------- */
 function SolutionSelect({ value, onChange, options, counts, compact = false }) {
   const [open, setOpen] = useState(false)
+  const [out, setOut] = useState(false)
   const rootRef = useRef(null)
+  const closeTimer = useRef(null)
+
+  // Isang daan ng pagsara: may slide-out bago i-unmount, kapareho ng ibang sheets
+  const closeMenu = (after) => {
+    if (closeTimer.current) return
+    setOut(true)
+    const wait = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220
+    closeTimer.current = setTimeout(() => {
+      closeTimer.current = null
+      setOut(false)
+      setOpen(false)
+      after?.()
+    }, wait)
+  }
+  const drag = useSheetDrag(() => closeMenu())
+  const openMenu = () => { drag.reset(); setOpen(true) }
+  const toggle = () => (open ? closeMenu() : openMenu())
+
+  useEffect(() => () => clearTimeout(closeTimer.current), [])
 
   useEffect(() => {
     if (!open) return undefined
     const onPointer = (e) => {
-      if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false)
+      if (rootRef.current && !rootRef.current.contains(e.target)) closeMenu()
     }
     const onKey = (e) => {
       if (e.key === 'Escape') {
-        setOpen(false)
-        rootRef.current?.querySelector('.sd__trigger')?.focus()
+        closeMenu(() => rootRef.current?.querySelector('.sd__trigger')?.focus())
       }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault()
@@ -98,14 +123,16 @@ function SolutionSelect({ value, onChange, options, counts, compact = false }) {
     }
   }, [open])
 
+  // Sa desktop lang auto-focus. Sa phone, lalabas ang focus ring sa unang option na parang naka-select
   useEffect(() => {
-    if (open) rootRef.current?.querySelector('.sd__option.is-selected')?.focus()
+    if (open && window.matchMedia('(min-width: 561px)').matches) {
+      rootRef.current?.querySelector('.sd__option.is-selected')?.focus()
+    }
   }, [open])
 
   const pick = (id) => {
     onChange(id)
-    setOpen(false)
-    rootRef.current?.querySelector('.sd__trigger')?.focus()
+    closeMenu(() => rootRef.current?.querySelector('.sd__trigger')?.focus())
   }
 
   return (
@@ -116,8 +143,8 @@ function SolutionSelect({ value, onChange, options, counts, compact = false }) {
           className={`sd__trigger sd__trigger--icon${value !== 'all' ? ' has-filter' : ''}`}
           aria-haspopup="listbox"
           aria-expanded={open}
-          aria-label={value === 'all' ? 'Filter by solution' : `Filter by solution: ${solutionAlt(value)}`}
-          onClick={() => setOpen((o) => !o)}
+          aria-label={value === 'all' ? 'Filter by solution' : `Filter by solution: ${solutionName(value)}`}
+          onClick={toggle}
         >
           <HugeiconsIcon icon={FilterHorizontalIcon} size={22} aria-hidden="true" />
           {value !== 'all' && <i className="sd__dot" aria-hidden="true" />}
@@ -128,13 +155,15 @@ function SolutionSelect({ value, onChange, options, counts, compact = false }) {
           className="sd__trigger"
           aria-haspopup="listbox"
           aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
+          onClick={toggle}
         >
           <span className="sd__value">
             {value === 'all' ? (
               'All solutions'
             ) : (
-              <img className="sd__logo" src={solutionLogo[value]} alt={solutionAlt(value)} />
+              solutionLogo[value]
+                ? <img className="sd__logo" src={solutionLogo[value]} alt={solutionAlt(value)} />
+                : <span className="sd__text">{solutionName(value)}</span>
             )}
           </span>
           <FiChevronDown className="sd__chev" size={16} aria-hidden="true" />
@@ -142,9 +171,13 @@ function SolutionSelect({ value, onChange, options, counts, compact = false }) {
       )}
 
       {open && (
-        <div className="sd__menu" role="listbox" aria-label="Filter by solution">
+        <div className={`sd__scrim${out ? ' is-out' : ''}${drag.cls}`} style={drag.scrimStyle} aria-hidden="true" onClick={() => closeMenu()} />
+      )}
+
+      {open && (
+        <div className={`sd__menu${out ? ' is-out' : ''}${drag.cls}`} style={drag.sheetStyle} role="listbox" aria-label="Filter by solution">
           {compact && (
-            <div className="sd__head">
+            <div className="sd__head" {...drag.handlers}>
               <span className="sd__grab" aria-hidden="true" />
               <strong>Filter by solution</strong>
             </div>
@@ -170,7 +203,9 @@ function SolutionSelect({ value, onChange, options, counts, compact = false }) {
               onClick={() => pick(id)}
             >
               <span className="sd__name">
-                <img className="sd__logo" src={solutionLogo[id]} alt={solutionAlt(id)} />
+                {solutionLogo[id]
+                  ? <img className="sd__logo" src={solutionLogo[id]} alt={solutionAlt(id)} />
+                  : <span className="sd__text">{solutionName(id)}</span>}
               </span>
               <span className="sd__count">{counts[id]}</span>
               {value === id && <FiCheck size={16} aria-hidden="true" />}
@@ -186,14 +221,16 @@ function FeatureCard({ feature, open, onToggle }) {
   const panelId = `${feature.id}-versions`
   const count = feature.versions.length
   const logo = solutionLogo[feature.solution]
+  const wip = feature.status === 'wip'
 
   return (
-    <article className={`feature-card${open ? ' is-open' : ''}`} data-tone={feature.tone}>
+    <article className={`feature-card${open ? ' is-open' : ''}${wip ? ' is-wip' : ''}`} data-tone={feature.tone}>
       <button
         type="button"
         className="feature-card__trigger"
-        aria-expanded={open}
-        aria-controls={panelId}
+        aria-expanded={wip ? undefined : open}
+        aria-controls={wip ? undefined : panelId}
+        disabled={wip}
         onClick={onToggle}
       >
         <span className="feature-card__art" aria-hidden="true">
@@ -217,25 +254,36 @@ function FeatureCard({ feature, open, onToggle }) {
           {logo && <img className="feature-card__logo" src={logo} alt={solutionAlt(feature.solution)} />}
           <span className="feature-card__title">{feature.title}</span>
           <span className="feature-card__meta">
+            {wip && (
+              <span className="status-chip">
+                <i aria-hidden="true" />
+                In progress
+              </span>
+            )}
+            {/* Platform chip: naka-hide muna, mobile lang. Ibalik kapag bumalik ang desktop.
             <span className="platform-chip">
               <PlatformIcon platform={feature.platform} />
               {PLATFORM_LABEL[feature.platform]}
             </span>
+            */}
             <span>{count} {count === 1 ? 'version' : 'versions'}</span>
             <i className="dot" aria-hidden="true" />
-            <time dateTime={feature.updated}>Updated {formatDate(feature.updated)}</time>
+            <time dateTime={feature.updated}>{formatDate(feature.updated)}</time>
           </span>
         </span>
-        <FiChevronDown className="feature-card__chevron" size={20} aria-hidden="true" />
+        {!wip && <FiChevronDown className="feature-card__chevron" size={20} aria-hidden="true" />}
       </button>
 
       <div className="feature-card__panel" id={panelId} role="region" aria-hidden={!open}>
         <ul className="version-list">
           {feature.versions.map((version) => (
             <li key={version.id}>
-              <Link className="version-link" to={version.path} tabIndex={open ? 0 : -1}>
+              <Link className={`version-link${version.tag ? ` is-${version.tag}` : ''}`} to={version.path} tabIndex={open ? 0 : -1}>
                 <span className="version-link__text">
-                  <span className="version-link__label">{version.label}</span>
+                  <span className="version-link__label">
+                    {version.label}
+                    {version.tag && <span className={`version-tag version-tag--${version.tag}`}>{VERSION_TAG[version.tag]}</span>}
+                  </span>
                   <span className="version-link__desc">{version.description}</span>
                 </span>
                 <SquareBottomUpIcon className="version-link__arrow" size={18} aria-hidden="true" />
@@ -252,7 +300,7 @@ function FeatureCard({ feature, open, onToggle }) {
 function PreviewHub() {
   const [openId, setOpenId] = useState(null)
   const [query, setQuery] = useState('')
-  const [platform, setPlatform] = useState('all')
+  const [platform, setPlatform] = useState('all') // mobile lang muna
   const [solution, setSolution] = useState('all')
 
   const counts = useMemo(
@@ -270,7 +318,7 @@ function PreviewHub() {
         .join(' ')
         .toLowerCase()
         .includes(q)
-    })
+    }).sort((a, b) => (a.status === 'wip') - (b.status === 'wip')) // naka-WIP, laging nasa baba
   }, [query, platform, solution])
 
   const isFiltering = query || platform !== 'all' || solution !== 'all'
@@ -279,8 +327,9 @@ function PreviewHub() {
     setPlatform('all')
     setSolution('all')
   }
-  const platformIndex = PLATFORM_FILTERS.findIndex((p) => p.id === platform)
-  const mobile = useMedia('(max-width: 560px)')
+  // const platformIndex = PLATFORM_FILTERS.findIndex((p) => p.id === platform)
+  // Mobile-only muna. Ibalik ang useMedia('(max-width: 560px)') kapag bumalik ang desktop.
+  const mobile = true
   const solutionSelect = (
     <SolutionSelect value={solution} onChange={setSolution} options={Object.keys(counts)} counts={counts} compact={mobile} />
   )
@@ -291,12 +340,9 @@ function PreviewHub() {
         <h1 id="hub-title">
           <span className="hub-title__brand">Velocity</span>
           <VelocityBolt />
-          <span className="hub-title__rest">prototype previews.</span>
+          <span className="hub-title__rest">mobile previews.</span>
         </h1>
-        <p className="hub-intro">
-          Work-in-progress prototypes from the Velocity team.{' '}
-          <Link className="hub-intro__link" to="/design-system">Design system</Link>
-        </p>
+        <p className="hub-intro">Mobile Designers team, led by Russell Aguilar.</p>
         <div className="hub-toolbar">
           <div className="hub-searchrow">
           <label className="hub-search">
@@ -305,7 +351,7 @@ function PreviewHub() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search prototypes..."
+              placeholder="Search"
               aria-label="Search prototypes"
             />
             {query && (
@@ -317,35 +363,21 @@ function PreviewHub() {
           {mobile && solutionSelect}
           </div>
 
-          <div className="hub-filters">
-            <div className="hub-filter">
-              <div className="seg" role="tablist" aria-label="Filter by platform" data-active={platformIndex}>
-                <span className="seg__thumb" aria-hidden="true" />
-                {PLATFORM_FILTERS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={platform === p.id}
-                    className={`seg__btn${platform === p.id ? ' is-on' : ''}`}
-                    onClick={() => setPlatform(p.id)}
-                  >
-                    {p.id !== 'all' && <PlatformIcon platform={p.id} />}
-                    {p.label}
-                  </button>
-                ))}
-              </div>
+          {/* Platform filter (All / Mobile / Desktop): naka-hide muna
+          <div className="hub-filter">
+            <div className="seg" role="tablist" aria-label="Filter by platform" data-active={platformIndex}>
+              ...
             </div>
-
-            {!mobile && (
-              <div className="hub-filter hub-filter--select">
-                {solutionSelect}
-              </div>
-            )}
           </div>
+          */}
+          {!mobile && (
+            <div className="hub-filters">
+              <div className="hub-filter hub-filter--select">{solutionSelect}</div>
+            </div>
+          )}
 
           <div className="hub-results" aria-live="polite">
-            <span>    {filtered.length} {filtered.length === 1 ? 'prototype' : 'prototypes'}</span>
+            <span>{filtered.length} {filtered.length === 1 ? 'prototype' : 'prototypes'}</span>
           </div>
         </div>
 
@@ -381,8 +413,68 @@ function PreviewHub() {
   )
 }
 
-export default function Home() {
+/* ---------- Load intro: kidlat, flash, spark ---------- */
+const STRIKE = 'M70 0L58 70L84 110L52 190L88 240L60 320L74 400'
+const BRANCH = 'M84 110L112 150L100 195'
+
+function LoadIntro({ onReveal, onDone }) {
+  const root = useRef(null)
+  const tlRef = useRef(null)
+  const cb = useRef({ onReveal, onDone })
+  const [bolt, setBolt] = useState(false)
+
+  useEffect(() => { cb.current = { onReveal, onDone } })
+
+  useEffect(() => {
+    const el = root.current
+    const q = (s) => el.querySelector(s)
+    const ctx = gsap.context(() => {
+      gsap.set(q('.vi__word'), { opacity: 0, y: 8 })
+      const tl = gsap.timeline()
+      tlRef.current = tl
+      tl.fromTo(q('.vi__strike'), { clipPath: 'inset(0 0 100% 0)', opacity: 1 }, { clipPath: 'inset(0 0 0% 0)', duration: 0.16, ease: 'power2.in' }, 0.25)
+        .add(() => setBolt(true), 0.41)
+        .fromTo(q('.vi__flash'), { opacity: 0 }, { opacity: 0.85, duration: 0.05 }, 0.41)
+        .to(q('.vi__flash'), { opacity: 0.1, duration: 0.06 })
+        .to(q('.vi__flash'), { opacity: 0.6, duration: 0.04 })
+        .to(q('.vi__flash'), { opacity: 0, duration: 0.4, ease: 'power2.out' })
+        .to(q('.vi__strike'), { opacity: 0, duration: 0.25 }, 0.6)
+        .to(q('.vi__word'), { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 1)
+        .add(() => cb.current.onReveal(), 2.1)
+        .to(el, { opacity: 0, duration: 0.45, ease: 'power1.out' }, 2.1)
+        .add(() => cb.current.onDone(), 2.6)
+    }, el)
+    return () => ctx.revert()
+  }, [])
+
+  // Tap para i-skip
+  const skip = () => tlRef.current?.seek(2.05, false)
+
   return (
-    <PreviewHub />
+    <div className="vi" ref={root} onPointerDown={skip} aria-hidden="true">
+      <span className="vi__flash" />
+      <svg className="vi__strike" viewBox="0 0 140 400" preserveAspectRatio="none">
+        <path className="vi__glow" d={STRIKE} />
+        <path className="vi__line" d={STRIKE} />
+        <path className="vi__line vi__line--thin" d={BRANCH} />
+        <path className="vi__core" d={STRIKE} />
+      </svg>
+      <div className="vi__logo">
+        {bolt && <VelocityBolt firstStrike={140} />}
+        <span className="vi__word">Velocity</span>
+      </div>
+    </div>
+  )
+}
+
+export default function Home() {
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [showHub, setShowHub] = useState(!playing)
+
+  return (
+    <>
+      {showHub && <PreviewHub />}
+      {playing && <LoadIntro onReveal={() => setShowHub(true)} onDone={() => setPlaying(false)} />}
+    </>
   )
 }

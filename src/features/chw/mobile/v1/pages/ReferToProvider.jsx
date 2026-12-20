@@ -38,8 +38,24 @@ const ROLE_HINT = {
 
 // Mock lang: palitan ng p.patientCount / p.yakapSlots galing sa API
 const hash = (s) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 1000, 7)
+// MOCK LANG: realistic na bilang para makita ang daan-daan / libo. Burahin kapag may API na.
+const MOCK_LOAD = {
+  p1: { patients: 88, slots: 9 },
+  p2: { patients: 342, slots: 4 },
+  p3: { patients: 1248, slots: 0 },
+  p4: { patients: 2760, slots: 2 },
+  p5: { patients: 12480, slots: 12 },
+  p6: { patients: 126000, slots: 1 },
+}
+
+// 1,248 para sa libo; 125K pataas para hindi lumagpas sa column
+const fmtCount = (n) => (n >= 100000
+  ? new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
+  : n.toLocaleString('en-US'))
+
 const statsOf = (p) => {
   const h = hash(p.id)
+  if (MOCK_LOAD[p.id]) return MOCK_LOAD[p.id]
   return {
     patients: p.patientCount ?? 20 + (h % 180),
     slots: p.yakapSlots ?? (h % 5 === 0 ? 0 : 1 + (h % 12)),
@@ -87,7 +103,7 @@ function ProviderSheet({ provider, picks, byId, onAssign, onRemove, onClose }) {
         <dl className="rp-stats">
           <div>
             <dt>Current patients</dt>
-            <dd><b className="pl-num">{patients}</b><span>assigned now</span></dd>
+            <dd><b className="pl-num" title={patients.toLocaleString('en-US')}>{fmtCount(patients)}</b><span>assigned now</span></dd>
           </div>
           <div className={slots === 0 ? 'is-full' : undefined}>
             <dt>YAKAP slots</dt>

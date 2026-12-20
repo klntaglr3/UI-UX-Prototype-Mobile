@@ -2,7 +2,8 @@ import { lazy } from 'react'
 
 const Version1App = lazy(() => import('./features/chw/mobile/v1/index.jsx'))
 const Version2App = lazy(() => import('./features/chw/mobile/v2/index.jsx'))
-const Enov8tiveV2DesktopApp = lazy(() => import('./features/enov8tive-v2/desktop/index.jsx'))
+// Desktop: naka-hide muna, mobile lang
+// const Enov8tiveV2DesktopApp = lazy(() => import('./features/enov8tive-v2/desktop/index.jsx'))
 const Enov8tiveV2MobileApp = lazy(() => import('./features/enov8tive-v2/mobile/index.jsx'))
 
 const files = import.meta.glob('./assets/solutions/e8*.svg', {
@@ -64,17 +65,18 @@ export const features = [
     id: 'enov8tive-v2',
     title: 'enov8tive V2',
     solution: 'enov8tive-v2',
-    platform: 'both',
+    status: 'wip', // 'wip' = naka-grey at hindi mabubuksan. Alisin ang line na ito kapag ready na
+    platform: 'mobile', // 'both' kapag bumalik na ang desktop
     updated: '2026-12-16',
     tone: 'cyan',
     versions: [
-      {
-        id: 'desktop',
-        label: 'Desktop',
-        description: 'Desktop home dashboard preview.',
-        path: '/enov8tive-v2/desktop',
-        component: Enov8tiveV2DesktopApp,
-      },
+      // {
+      //   id: 'desktop',
+      //   label: 'Desktop',
+      //   description: 'Desktop home dashboard preview.',
+      //   path: '/enov8tive-v2/desktop',
+      //   component: Enov8tiveV2DesktopApp,
+      // },
       {
         id: 'mobile',
         label: 'Mobile',
@@ -95,14 +97,16 @@ export const features = [
       {
         id: 'v1',
         label: 'Version 1',
-        description: 'Patient list, patient details, intake forms, and referral flow.',
+        tag: 'current', // ito ang sinusundin ng team
+        description: 'Patient records, intake, vitals, and referrals.',
         path: solutionVersionPath('ci', 'v1'),
         component: Version1App,
       },
       {
         id: 'v2',
         label: 'Version 2',
-        description: 'Refreshed patient list and detail screens.',
+        tag: 'pending', // hindi pa approved
+        description: 'Redesigned home, patients, households, and surveys.',
         path: solutionVersionPath('ci', 'v2'),
         component: Version2App,
       },

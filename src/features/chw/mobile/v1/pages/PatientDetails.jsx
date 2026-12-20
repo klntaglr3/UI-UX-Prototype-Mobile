@@ -127,7 +127,11 @@ function BottomSheet({ title, onClose, footer, children }) {
           <div className="pd-sheet__grabber" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
           <div className="pd-sheet__head">
             <h2>{title}</h2>
-            <button className="pd-round pd-sheet__close" aria-label="Close" onClick={() => dismiss()}><Icon name="close" size={18} /></button>
+            <button className="pd-round pd-sheet__close" aria-label="Close" onClick={() => dismiss()}>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+</button>
           </div>
         </div>
         <div className="pd-sheet__body">{children}</div>
@@ -315,7 +319,12 @@ function RecordsSheet({ selected, onConfirm, onClose }) {
                 <button key={label} role="radio" aria-checked={on} className={`pd-record${on ? ' is-selected' : ''}`} onClick={() => setPicked(label)}>
                   <Icon name={`${icon}Bold`} size={26} className="pd-record__icon" />
                   <span>{label}</span>
-                  <span className="pd-record__check"><Icon name="check" size={24} /></span>
+<span className="pd-record__check">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="11" fill="currentColor" />
+    <path d="M7.5 12.5l3 3L16.5 9.5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+</span>
                 </button>
               )
             })}
@@ -325,29 +334,39 @@ function RecordsSheet({ selected, onConfirm, onClose }) {
     </BottomSheet>
   )
 }
-
 function DetailsSkeleton() {
   return (
     <div className="pd-skel" aria-busy="true" aria-label="Loading patient details">
-      <div className="pd-skel__card">
-        <i className="sk sk--circle" style={{ width: 92, height: 92, flex: 'none' }} />
-        <div className="pd-skel__info">
-          <i className="sk" style={{ width: '80%', height: 20 }} />
-          <div className="pd-skel__row"><i className="sk" style={{ width: 78, height: 26 }} /><i className="sk" style={{ width: 58, height: 26 }} /></div>
-          <i className="sk" style={{ width: '55%', height: 16 }} />
-        </div>
+      {/* Kapareho ng skeleton card ng Patient List */}
+      <ul className="pl-list pd-plcard" aria-hidden="true">
+        <li className="pl-skel">
+          <i className="sk pl-skel__avatar" />
+          <div className="pl-skel__lines">
+            <i className="sk" style={{ width: '100%', height: 20 }} />
+            <div className="pl-skel__pills">
+              <i className="sk" style={{ width: 54, height: 14 }} />
+              <i className="sk" style={{ width: 54, height: 14 }} />
+            </div>
+            <i className="sk" style={{ width: 96, height: 14 }} />
+          </div>
+        </li>
+      </ul>
+
+      <div className="pd-skel__panel pd-skel__bar" aria-hidden="true">
+        <i className="sk" style={{ width: '45%', height: 22 }} />
       </div>
-      <i className="sk" style={{ height: 54, borderRadius: 12, marginTop: 8 }} />
-      {[64, 96, 64, 64].map((h, i) => (
-        <div className="pd-skel__block" key={i}>
-          <i className="sk" style={{ width: 110, height: 14 }} />
-          <i className="sk" style={{ height: h, borderRadius: 12 }} />
+
+      {[28, 64, 28, 28].map((h, i) => (
+        <div className="pd-skel__block" key={i} aria-hidden="true">
+          <i className="sk" style={{ width: 110, height: 16 }} />
+          <div className="pd-skel__panel">
+            <i className="sk" style={{ width: '100%', height: h, borderRadius: 6 }} />
+          </div>
         </div>
       ))}
     </div>
   )
 }
-
 /* ==================== MAIN SCREEN ==================== */
 
 export default function PatientDetails() {
@@ -407,7 +426,7 @@ export default function PatientDetails() {
     const bar = box.querySelector('.pd-recordbar')
     const isStuck = !!bar && bar.getBoundingClientRect().top - box.getBoundingClientRect().top <= 1
     setStuck(isStuck)
-    setCompact(isStuck)
+    setCompact(false) // laging "Patient Details" ang title, parang reference
   }
 
 

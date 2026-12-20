@@ -26,7 +26,29 @@ function jagged([sx, sy], angle, len) {
   return d
 }
 
-export default function VelocityBolt() {
+/* Midpoint displacement: parang totoong kidlat, iba-iba bawat strike */
+function lightning([x1, y1], [x2, y2], rough = 12, iters = 4) {
+  let pts = [[x1, y1], [x2, y2]]
+  let off = rough
+  for (let i = 0; i < iters; i++) {
+    const next = [pts[0]]
+    for (let j = 0; j < pts.length - 1; j++) {
+      const [ax, ay] = pts[j]
+      const [bx, by] = pts[j + 1]
+      const dx = bx - ax
+      const dy = by - ay
+      const len = Math.hypot(dx, dy) || 1
+      const o = rand(-off, off)
+      next.push([(ax + bx) / 2 + (-dy / len) * o, (ay + by) / 2 + (dx / len) * o], pts[j + 1])
+    }
+    pts = next
+    off *= 0.55
+  }
+  return pts
+}
+const toPath = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')
+
+export default function VelocityBolt({ firstStrike = 600 }) {
   const root = useRef(null)
   const uid = useId().replace(/:/g, '')
 
@@ -69,6 +91,31 @@ export default function VelocityBolt() {
       })
     }
 
+    const zapGlow = q('.vb__zap-glow')
+    const zapMain = q('.vb__zap-main')
+    const zapCore = q('.vb__zap-core')
+    const branches = qa('.vb__zap-branch')
+    const zapAll = [zapGlow, zapMain, zapCore, ...branches]
+    const streaks = qa('.vb__streak')
+
+    // Gumagawa ng bagong kidlat na dumadaan mula sa itaas papunta sa bolt
+    const buildZap = () => {
+      const start = [rand(14, 50), -38]
+      const end = Math.random() > 0.5 ? [40, 2] : VERTS[Math.floor(Math.random() * VERTS.length)]
+      const main = lightning(start, end, rand(9, 15), 4)
+      const d = toPath(main)
+      zapGlow.setAttribute('d', d)
+      zapMain.setAttribute('d', d)
+      zapCore.setAttribute('d', d)
+      branches.forEach((b) => {
+        const from = main[Math.floor(rand(main.length * 0.2, main.length * 0.75))]
+        const ang = Math.PI / 2 + rand(-1.1, 1.1)
+        const len = rand(14, 26)
+        const to = [from[0] + Math.cos(ang) * len, from[1] + Math.sin(ang) * len]
+        b.setAttribute('d', toPath(lightning(from, to, 5, 3)))
+      })
+    }
+
     const arcFlash = () => {
       arcs.forEach((p) => {
         const [x, y] = VERTS[Math.floor(Math.random() * VERTS.length)]
@@ -78,20 +125,44 @@ export default function VelocityBolt() {
     }
 
     const strike = () => {
+      buildZap()
       const tl = gsap.timeline()
-      tl.to(q('.vb__core'), { opacity: 1, scale: 1.5, duration: 0.05 })
-        .to(q('.vb__glow'), { opacity: 1, scale: 1.3, duration: 0.05 }, 0)
-        .to(q('.vb__rings'), { opacity: 1, duration: 0.05 }, 0)
-        .to(q('.vb__core'), { opacity: 0.25, duration: 0.06 })
-        .to(q('.vb__core'), { opacity: 0.9, duration: 0.04 })
-        .to(q('.vb__core'), { opacity: 0.35, scale: 1, duration: 0.5, ease: 'power2.out' })
-        .to(q('.vb__glow'), { opacity: 0.5, scale: 1, duration: 0.5, ease: 'power2.out' }, '<')
-        .to(q('.vb__rings'), { opacity: 0.45, duration: 0.5 }, '<')
-      arcFlash()
-      later(arcFlash, 90)
-      for (let i = 0; i < 12; i++) later(spark, i * 18)
+
+      // 1) Leader stroke: mabilis na bumababa ang kidlat (~70ms)
+      tl.set(zapAll, { opacity: 1, strokeDashoffset: 1 })
+        .to(zapAll, { strokeDashoffset: 0, duration: 0.07, ease: 'none', stagger: 0.012 })
+
+        // 2) Return stroke: sabog na liwanag pagtama sa bolt
+        .to(q('.vb__core'), { opacity: 1, scale: 1.7, duration: 0.04 }, 0.07)
+        .to(q('.vb__glow'), { opacity: 1, scale: 1.45, duration: 0.04 }, 0.07)
+        .to(q('.vb__rings'), { opacity: 1, duration: 0.04 }, 0.07)
+        .to(q('.vb__bolt'), { x: 'random(-1.2, 1.2)', y: 'random(-0.8, 0.8)', duration: 0.03, repeat: 5, yoyo: true, ease: 'none' }, 0.07)
+
+        // 3) Flicker ng kidlat (parang totoong thunder)
+        .to(zapAll, { opacity: 0.15, duration: 0.04 }, 0.12)
+        .to(zapAll, { opacity: 1, duration: 0.03 })
+        .to(zapAll, { opacity: 0.25, duration: 0.05 })
+        .to(zapAll, { opacity: 0.9, duration: 0.03 })
+        .to(zapAll, { opacity: 0, duration: 0.22, ease: 'power2.out' })
+
+        // 4) Afterglow
+        .to(q('.vb__core'), { opacity: 0.35, scale: 1, duration: 0.6, ease: 'power2.out' }, 0.2)
+        .to(q('.vb__glow'), { opacity: 0.5, scale: 1, duration: 0.6, ease: 'power2.out' }, 0.2)
+        .to(q('.vb__rings'), { opacity: 0.45, duration: 0.6 }, 0.2)
+        .set(q('.vb__bolt'), { x: 0, y: 0 })
+
+      // Velocity: speed streaks sa kaliwa
+      gsap.fromTo(
+        streaks,
+        { x: 12, opacity: 0.9, scaleX: 1 },
+        { x: -16, opacity: 0, scaleX: 0.4, duration: 0.35, stagger: 0.035, ease: 'power3.out', svgOrigin: '0 0' },
+      )
+
+      later(arcFlash, 70)
+      later(arcFlash, 150)
+      for (let i = 0; i < 14; i++) later(spark, 70 + i * 16)
       stars.forEach((s) => {
-        gsap.fromTo(s, { scale: 0, opacity: 1, rotation: 0 }, { scale: rand(1, 1.6), opacity: 0, rotation: 90, duration: 0.7, ease: 'power2.out' })
+        gsap.fromTo(s, { scale: 0, opacity: 1, rotation: 0 }, { scale: rand(1, 1.6), opacity: 0, rotation: 90, duration: 0.7, ease: 'power2.out', delay: 0.07 })
       })
     }
 
@@ -100,6 +171,8 @@ export default function VelocityBolt() {
       gsap.set(q('.vb__core'), { svgOrigin: origin, opacity: 0.35 })
       gsap.set(q('.vb__rings'), { svgOrigin: origin, opacity: 0.45 })
       gsap.set(arcs, { opacity: 0 })
+      gsap.set(zapAll, { opacity: 0, strokeDashoffset: 1 })
+      gsap.set(streaks, { opacity: 0 })
       stars.forEach((s, i) => {
         const [x, y] = SPARKLES[i]
         gsap.set(s, { svgOrigin: `${x} ${y}`, scale: reduce ? 1 : 0, opacity: reduce ? 0.8 : 0 })
@@ -134,11 +207,13 @@ export default function VelocityBolt() {
     }, el)
 
     if (!reduce) {
-      later(strike, 600)
+      later(strike, firstStrike)
       const bigLoop = () => {
         if (!alive) return
         strike()
-        later(bigLoop, rand(1800, 3600))
+        // 45% chance ng double strike, gaya ng totoong kidlat
+        if (Math.random() < 0.45) later(() => alive && strike(), rand(110, 200))
+        later(bigLoop, rand(2200, 4200))
       }
       later(bigLoop, 2400)
 
@@ -188,6 +263,13 @@ export default function VelocityBolt() {
           </filter>
         </defs>
 
+        {/* speed streaks (velocity) */}
+        <g stroke="#fbbf24" strokeWidth="1.2" strokeLinecap="round" fill="none">
+          <path className="vb__streak" d="M-6 22 H-30" />
+          <path className="vb__streak" d="M-10 46 H-40" />
+          <path className="vb__streak" d="M-4 70 H-26" />
+        </g>
+
         {/* outer glow */}
         <path className="vb__glow" d={BOLT} fill="#fbbf24" filter={`url(#${uid}-blur)`} />
 
@@ -212,6 +294,15 @@ export default function VelocityBolt() {
         <g className="vb__rings" fill="none" stroke="#fff" strokeWidth="0.6">
           <ellipse cx={CENTER[0]} cy={CENTER[1]} rx="30" ry="8" transform={`rotate(-35 ${CENTER[0]} ${CENTER[1]})`} />
           <ellipse cx={CENTER[0]} cy={CENTER[1]} rx="24" ry="14" transform={`rotate(25 ${CENTER[0]} ${CENTER[1]})`} opacity=".6" />
+        </g>
+
+        {/* realistic lightning strike */}
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path className="vb__zap-glow" pathLength="1" strokeDasharray="1" stroke="#fbbf24" strokeWidth="5" filter={`url(#${uid}-soft)`} opacity=".7" />
+          <path className="vb__zap-main" pathLength="1" strokeDasharray="1" stroke="#fde68a" strokeWidth="1.6" />
+          <path className="vb__zap-core" pathLength="1" strokeDasharray="1" stroke="#ffffff" strokeWidth="0.7" />
+          <path className="vb__zap-branch" pathLength="1" strokeDasharray="1" stroke="#fde68a" strokeWidth="0.9" />
+          <path className="vb__zap-branch" pathLength="1" strokeDasharray="1" stroke="#fde68a" strokeWidth="0.9" />
         </g>
 
         {/* electric arcs */}
