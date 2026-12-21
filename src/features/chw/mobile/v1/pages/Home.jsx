@@ -123,11 +123,13 @@ function RecentSheet({ onClose, onPick }) {
 const PREMIUM = {
   pulso: {
     title: 'Pulso ng Masa',
-    text: 'Find out what your community really needs. Turn quick household surveys into health insights for your barangay. Available with a paid plan.',
+    headline: 'Know what your community needs',
+    text: 'Turn quick household surveys into health insights for your barangay.',
   },
   households: {
     title: 'My Households',
-    text: 'See every family you serve in one place: members, visits, and health risks at a glance. Available with a paid plan.',
+    headline: 'See every family in one place',
+    text: 'View members, visits, and health risks at a glance.',
   },
 }
 
@@ -146,27 +148,40 @@ function LockSheet({ item, art, onClose, onContact }) {
   return (
     <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
       <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={() => close()} />
-      <div className={`ap-sheet ap-sheet--dialog${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="hm-lock-t" aria-describedby="hm-lock-d">
+      <div className={`ap-sheet hm-lk${drag.cls}`} style={drag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="hm-lock-t" aria-describedby="hm-lock-d">
         <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
-        {art && <img className="ap-dlg__art" src={art} alt="" />}
-        <span className="pl-tag pl-tag--slate hm-badge">
-          <LockKeyholeIcon size={14} aria-hidden="true" />
-          Paid feature
-        </span>
-        <h2 id="hm-lock-t">{item.title}</h2>
-        <p id="hm-lock-d">{item.text}</p>
-        <button type="button" className="ap-btn ap-btn--primary" onClick={() => close(onContact)}>Talk to our team</button>
-        <button type="button" className="ap-btn ap-btn--ghost" onClick={() => close()}>Maybe later</button>
+        <div className="hm-lk__body">
+          {art && <img className="hm-lk__art" src={art} alt="" />}
+          <span className="pl-tag pl-tag--slate">
+            <LockKeyholeIcon size={14} aria-hidden="true" />
+            Paid plan
+          </span>
+          <h2 id="hm-lock-t">{item.title}</h2>
+          <div id="hm-lock-d" className="hm-lk__copy">
+            <p className="hm-lk__lead">{item.headline}.</p>
+            <p className="hm-lk__text">{item.text}</p>
+          </div>
+        </div>
+
+        <div className="hm-lk__actions">
+          <button type="button" className="ap-btn ap-btn--primary" onClick={() => close(onContact)}>Talk to our team</button>
+          <button type="button" className="ap-btn ap-btn--ghost" onClick={() => close()}>Maybe later</button>
+        </div>
       </div>
     </div>
   )
 }
 
 const LIVENESS_STEPS = [
-  'Enter your name and birthdate.',
-  'We record a short video of your face.',
-  'Follow the on-screen prompts, like blinking or turning your head.',
-  'We use it only to confirm you are a real person.',
+  { title: 'Choose the patient', text: 'Select them from the list.' },
+  { title: 'Record 3 short videos', text: 'About 25 seconds each, using the front camera.' },
+  { title: 'Guide the patient', text: 'Ask them to follow the on-screen prompts.' },
+]
+
+const LIVENESS_DATA = [
+  { term: 'Collected', text: 'Patient’s name, birthdate, and 3 face videos. No audio.' },
+  { term: 'Used for', text: 'Only to confirm the patient is a real person.' },
+  { term: 'Patient’s control', text: 'They can watch each video before sending, or retake it.' },
 ]
 
 function DisclaimerSheet({ onClose, onAgree }) {
@@ -181,29 +196,57 @@ function DisclaimerSheet({ onClose, onAgree }) {
   }
   const drag = useSheetDrag(() => close())
   useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && close()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   return (
     <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
       <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={() => close()} />
-      <div className={`ap-sheet ap-sheet--dialog hm-lv${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="hm-lv-t">
+      <div className={`ap-sheet ap-sheet--pick hm-lv${drag.cls}`} style={drag.sheetStyle} role="dialog" aria-modal="true" aria-labelledby="hm-lv-t">
         <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
-        <h2 id="hm-lv-t">Before we start</h2>
-        <p className="hm-lv__lead">A quick face check to confirm you are a real person.</p>
-
-        <ol className="hm-steps">
-          {LIVENESS_STEPS.map((s, i) => <li key={s}><b className="pl-num">{i + 1}</b><span>{s}</span></li>)}
-        </ol>
-
-        <div className="cg hm-lv__consent" role="group" aria-label="Consent" style={{ '--cols': 1 }}>
-          <label className={`cg__opt${agreed ? ' is-on' : ''}`}>
-            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-            <span className="cg__txt">I agree to be recorded and to share my name, birthdate, and face scan for this check.</span>
-            <span className="cg__box" aria-hidden="true" />
-          </label>
+        <div className="ap-sheet__head">
+          <h2 id="hm-lv-t">Before we start</h2>
+          <button type="button" className="pl-round ap-sheet__x" aria-label="Close" onClick={() => close()}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
         </div>
 
-        <button type="button" className="ap-btn ap-btn--primary" disabled={!agreed} onClick={() => close(onAgree)}>Continue</button>
-        <button type="button" className="ap-btn ap-btn--ghost" onClick={() => close()}>Maybe later</button>
+        <div className="hm-lv__body">
+          <section className="hm-lv__group" aria-labelledby="hm-lv-how">
+            <h3 className="hm-eyebrow" id="hm-lv-how">How it works</h3>
+            <ol className="hm-steps">
+              {LIVENESS_STEPS.map((s, i) => (
+                <li key={s.title}>
+                  <b className="pl-num" aria-hidden="true">{i + 1}</b>
+                  <span className="hm-steps__txt"><strong>{s.title}</strong><span>{s.text}</span></span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="hm-lv__group" aria-labelledby="hm-lv-data">
+            <h3 className="hm-eyebrow" id="hm-lv-data">Patient information</h3>
+            <dl className="hm-facts">
+              {LIVENESS_DATA.map((d) => (
+                <div key={d.term}><dt>{d.term}</dt><dd>{d.text}</dd></div>
+              ))}
+            </dl>
+          </section>
+        </div>
+
+        <div className="hm-lv__actions">
+          <div className="cg hm-lv__consent" role="group" aria-label="Consent" style={{ '--cols': 1 }}>
+            <label className={`cg__opt${agreed ? ' is-on' : ''}`}>
+              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+              <span className="cg__txt">The patient agrees to a face video recording and to sharing their name and birthdate.</span>
+              <span className="cg__box" aria-hidden="true" />
+            </label>
+          </div>
+          <button type="button" className="ap-btn ap-btn--primary" disabled={!agreed} onClick={() => close(onAgree)}>Continue</button>
+        </div>
       </div>
     </div>
   )
@@ -316,7 +359,12 @@ export default function Home({ overlay }) {
         <DisclaimerSheet onClose={() => setLiveness(false)}
           onAgree={() => setLiveCheck(true)} />
       )}
-      {liveCheck && <Liveness onClose={() => setLiveCheck(false)} />}
+      {liveCheck && (
+        <Liveness
+          onClose={() => setLiveCheck(false)}
+          onComplete={() => say('Liveness check submitted')}
+        />
+      )}
       {recent && (
         <RecentSheet onClose={() => setRecent(false)}
           onPick={(p) => {

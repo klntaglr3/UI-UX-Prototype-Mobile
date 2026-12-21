@@ -3,6 +3,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { versionPath } from '@/registry'
 import SolarIcon from '@/features/chw/_shared/components/Icon/Icon'
 import { StethoscopeIcon } from '@solar-icons/react/linear/stethoscope'
+import { StarIcon } from '@solar-icons/react/bold/star'
+import { UserIcon } from '@solar-icons/react/bold/user'
+import { UsersGroupTwoRoundedIcon } from '@solar-icons/react/bold/users-group-two-rounded'
 import confirmArt from '@/features/chw/_shared/assets/confirm.svg'
 import errorArt from '@/features/chw/_shared/assets/error.svg'
 import successArt from '@/features/chw/_shared/assets/success.svg'
@@ -289,18 +292,20 @@ export default function ReferToProvider() {
                             : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><StethoscopeIcon size={22} /></span>}
                           <span className="pl-row__id">
                             <strong>{p.name}</strong>
-                            {role && (
-                              <span className="pl-row__meta">
-                                <span className={`pl-tag ${role === 'primary' ? 'pl-tag--mrn' : 'pl-tag--slate'}`}>
-                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    {role === 'primary'
-                                      ? <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" />
-                                      : <circle cx="12" cy="12" r="5" />}
-                                  </svg>
+                            <span className="pl-row__meta">
+                              <span className="pl-tag pl-tag--slate pl-num">
+                                <UsersGroupTwoRoundedIcon size={12} aria-hidden="true" />
+                                {fmtCount(statsOf(p).patients)} {statsOf(p).patients === 1 ? 'patient' : 'patients'}
+                              </span>
+                              {role && (
+                                <span className={`pl-tag pl-tag--${role === 'primary' ? 'sky' : 'lime'}`}>
+                                  {role === 'primary'
+                                    ? <StarIcon size={12} aria-hidden="true" />
+                                    : <UserIcon size={12} aria-hidden="true" />}
                                   {ROLE_LABEL[role]}
                                 </span>
-                              </span>
-                            )}
+                              )}
+                            </span>
                             <span className="pl-row__sub">{p.address}</span>
                           </span>
                         </span>

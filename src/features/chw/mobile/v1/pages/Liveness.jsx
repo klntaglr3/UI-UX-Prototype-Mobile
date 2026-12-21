@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import SolarIcon from '@/features/chw/_shared/components/Icon/Icon'
 import errorArt from '@/features/chw/_shared/assets/error.svg'
+import confirmArt from '@/features/chw/_shared/assets/confirm.svg'
+import successArt from '@/features/chw/_shared/assets/success.svg'
 import useSheetDrag from '@/features/chw/_shared/hooks/useSheetDrag'
 import useFaceGuidance from './useFaceGuidance'
 import LivenessGuide from './LivenessGuide'
+import PatientPicker from './PatientPicker'
+import { MinimalisticMagnifierIcon } from '@solar-icons/react/linear/minimalistic-magnifier'
+import { VideocameraRecordIcon } from '@solar-icons/react/linear/videocamera-record'
+import './PatientList.css'
 import './AddPatient.css'
 import './Liveness.css'
+
+// hinahanap ang orb.svg kahit anong folder
+const orbArt = Object.values(import.meta.glob('@/features/chw/**/orb.svg', { eager: true, query: '?url', import: 'default' }))[0]
 
 const Icon = (props) => <SolarIcon focusable={false} {...props} />
 
@@ -22,12 +31,11 @@ const PROMPTS = [
   { key: 'right', text: 'Turn your head to the right', sub: 'Slowly, then face forward.', ms: 4500 },
 ]
 
-const TITLES = { details: 'Liveness Check', guide: 'Get Ready', scan: 'Liveness Check', result: 'Review recording' }
-const INITIAL = { last: '', first: '', middle: '', noMiddle: false, suffix: '', dob: '' }
+const TOTAL = 3 // ilang video bawat patient
+const ORDINAL = ['1st', '2nd', '3rd']
+const TITLES = { select: 'Select Patient', guide: 'Get Ready', scan: 'Liveness Check', done: 'Liveness Check', result: 'Review recording' }
 const COUNTDOWN = 4
 const RING_PATH = 'M130 6a124 164 0 1 1 0 328a124 164 0 1 1 0-328' // nagsisimula sa taas, clockwise
-
-const todayISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const pickMime = () => {
@@ -36,30 +44,73 @@ const pickMime = () => {
   return list.find((t) => window.MediaRecorder.isTypeSupported?.(t)) || ''
 }
 const clock = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
-const mb = (b) => `${(b / 1048576).toFixed(1)} MB`
 
-const validate = (v) => {
-  const e = {}
-  if (!v.last.trim()) e.last = 'Last name is required.'
-  if (!v.first.trim()) e.first = 'First name is required.'
-  if (!v.noMiddle && !v.middle.trim()) e.middle = 'Enter a middle name, or tick “No middle name”.'
-  if (!v.dob) e.dob = 'Date of birth is required.'
-  else if (v.dob > todayISO()) e.dob = "Date of birth can't be in the future."
-  return e
-}
 
-function Field({ id, label, required, error, children }) {
+// Custom video preview: walang native controls
+function ClipPlayer({ url, duration }) {
+  const ref = useRef(null)
+  const [playing, setPlaying] = useState(false)
+  const [t, setT] = useState(0)
+  const [dur, setDur] = useState(duration)
+
+  const toggle = () => {
+    const v = ref.current
+    if (!v) return
+    if (v.paused) v.play().catch(() => { })
+    else v.pause()
+  }
+  const seek = (e) => {
+    const v = ref.current
+    if (!v) return
+    const to = (Number(e.target.value) / 1000) * dur
+    v.currentTime = to
+    setT(to)
+  }
+  const pct = dur ? Math.min(100, (t / dur) * 100) : 0
+
   return (
-    <div className="ap-field">
-      <label className="ap-label" htmlFor={id}>
-        {label}
-        {required ? <span className="ap-req" aria-hidden="true">*</span> : <span className="ap-opt">Optional</span>}
-      </label>
-      {children}
-      <div className="ap-msg" aria-live="polite">{error && <span className="ap-msg__err">{error}</span>}</div>
+    <div className="lv-pwrap">
+      <div className={`lv-player${playing ? ' is-playing' : ''}`}>
+        <video
+          ref={ref}
+          className="lv-player__video"
+          src={`${url}#t=0.1`}
+          playsInline
+          preload="metadata"
+          aria-label="Recorded video"
+          onClick={toggle}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => { setPlaying(false); setT(0); if (ref.current) ref.current.currentTime = 0 }}
+          onLoadedMetadata={(e) => { const d = e.currentTarget.duration; if (Number.isFinite(d) && d > 0) setDur(d) }}
+          onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
+        />
+
+        {!playing && (
+          <button type="button" className="lv-player__big" aria-label="Play video" onClick={toggle}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z" /></svg>
+          </button>
+        )}
+
+      </div>
+      <div className="lv-player__bar">
+        <button type="button" className="lv-player__btn" aria-label={playing ? 'Pause video' : 'Play video'} onClick={toggle}>
+          {playing
+            ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+            : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z" /></svg>}
+        </button>
+        <input
+          type="range" className="lv-player__seek" min="0" max="1000" step="1"
+          value={dur ? Math.round((t / dur) * 1000) : 0}
+          onChange={seek} aria-label="Seek video"
+          style={{ '--p': `${pct}%` }}
+        />
+        <span className="lv-player__time pl-num">{clock(Math.floor(t))} / {clock(Math.round(dur))}</span>
+      </div>
     </div>
   )
 }
+
 
 const Arrow = ({ dir }) => (
   <span className={`lv-cue lv-cue--${dir}`} aria-hidden="true">
@@ -69,35 +120,28 @@ const Arrow = ({ dir }) => (
   </span>
 )
 
-// Kumpirmasyon bago umalis habang nagre-record: kapareho ng ConfirmSheet ng Vitals (art, danger-solid, Esc, slide-out)
-// Hihinto ang timer at recording habang nakabukas.
-function ConfirmLeave({ onKeep, onLeave }) {
-  const [out, setOut] = useState(false)
-  const timer = useRef(null)
-  const closeWith = (after) => {
-    if (timer.current) return
-    setOut(true)
-    timer.current = setTimeout(() => after?.(), reduce() ? 0 : 220)
-  }
-  const drag = useSheetDrag(() => closeWith(onKeep))
+const ART = { confirm: confirmArt, discard: errorArt, success: successArt }
 
-  useEffect(() => () => clearTimeout(timer.current), [])
+// Iisang dialog sheet, kapareho ng ConfirmSheet ng Add Patient at Refer to Provider (+ Esc)
+function ConfirmSheet({ kind, title, text, ok, okTone = 'primary', cancel, busy, busyLabel = 'Saving…', out, onOk, onCancel, closeOnScrim = true }) {
+  const drag = useSheetDrag(onCancel)
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') closeWith(onKeep) }
+    const onKey = (e) => { if (e.key === 'Escape' && !busy) onCancel() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
-
   return (
     <div className={`ap-sheet-wrap${out ? ' is-out' : ''}`}>
-      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={() => closeWith(onKeep)} />
-      <div className={`ap-sheet ap-sheet--dialog${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="lv-leave-t" aria-describedby="lv-leave-d">
-        <span className="ap-sheet__grab" aria-hidden="true" {...drag.handlers} />
-        <img className="ap-dlg__art" src={errorArt} alt="" />
-        <h2 id="lv-leave-t">Stop the recording?</h2>
-        <p id="lv-leave-d">This will end the current recording and delete the video. You can start again when you’re ready.</p>
-        <button type="button" className="ap-btn ap-btn--danger-solid" onClick={() => closeWith(onLeave)}>Stop Recording</button>
-        <button type="button" className="ap-btn ap-btn--ghost" onClick={() => closeWith(onKeep)}>Keep Recording</button>
+      <div className={`ap-sheet-scrim${drag.cls}`} style={drag.scrimStyle} onClick={closeOnScrim ? onCancel : undefined} />
+      <div className={`ap-sheet ap-sheet--dialog${drag.cls}`} style={drag.sheetStyle} role="alertdialog" aria-modal="true" aria-labelledby="ap-dlg-t" aria-describedby="ap-dlg-d">
+        <span className="ap-sheet__grab" aria-hidden="true" {...(!busy ? drag.handlers : {})} />
+        <img className="ap-dlg__art" src={ART[kind]} alt="" />
+        <h2 id="ap-dlg-t">{title}</h2>
+        <p id="ap-dlg-d">{text}</p>
+        <button type="button" className={`ap-btn ap-btn--${okTone}`} disabled={busy} aria-busy={busy} onClick={onOk}>
+          {busy ? <><i className="ap-spin" />{busyLabel}</> : ok}
+        </button>
+        {cancel && <button type="button" className="ap-btn ap-btn--ghost" disabled={busy} onClick={onCancel}>{cancel}</button>}
       </div>
     </div>
   )
@@ -108,18 +152,25 @@ function ConfirmLeave({ onKeep, onLeave }) {
  * Ang `blob` ang totoong video recording (i-upload ito sa backend).
  */
 export default function Liveness({ onClose, onComplete }) {
-  const [step, setStep] = useState('details') // details | guide | scan | result
+  const [step, setStep] = useState('select') // select | guide | scan | done | result
   const [phase, setPhase] = useState('count') // count | rec  (nasa loob ng scan)
   const [count, setCount] = useState(COUNTDOWN)
-  const [v, setV] = useState(INITIAL)
-  const [tried, setTried] = useState(false)
   const [camErr, setCamErr] = useState('')
   const [starting, setStarting] = useState(false)
   const [i, setI] = useState(0)
   const [elapsed, setElapsed] = useState(0)
-  const [clip, setClip] = useState(null)
+  const [clips, setClips] = useState([])
+  const [slot, setSlot] = useState(0) // aling video ang nire-record
+  const [view, setView] = useState(0) // aling video ang pinapanood
+  const [saved, setSaved] = useState(false)
+  const [picked, setPicked] = useState(null)
+  const [searchHidden, setSearchHidden] = useState(false)
+  const searchRef = useRef(null)
   const [leaving, setLeaving] = useState(false)
-  const [confirmLeave, setConfirmLeave] = useState(false)
+  const [dlg, setDlg] = useState(null) // null | 'leave' | 'submit' | 'success'
+  const [dlgOut, setDlgOut] = useState(false)
+  const [sending, setSending] = useState(false)
+  const confirmLeave = dlg === 'leave'
 
   const videoRef = useRef(null)
   const streamRef = useRef(null)
@@ -127,25 +178,20 @@ export default function Liveness({ onClose, onComplete }) {
   const chunksRef = useRef([])
   const startedAt = useRef(0)
   const timer = useRef(null)
-  const clipUrl = useRef(null)
+  const urls = useRef(new Set())
+  const slotRef = useRef(0)
   const iRef = useRef(0)
   const pausedRef = useRef(false)
   const pausedAt = useRef(0)
+  const dlgTimer = useRef(null)
+  const sendTimer = useRef(null)
+  useEffect(() => () => { clearTimeout(dlgTimer.current); clearTimeout(sendTimer.current) }, [])
 
   const guide = useFaceGuidance(videoRef, step === 'scan')
-
-  const errors = validate(v)
-  const err = (k) => (tried ? errors[k] : undefined)
-
   /* ---------- camera + recorder helpers ---------- */
   const stopCam = () => {
     streamRef.current?.getTracks().forEach((t) => t.stop())
     streamRef.current = null
-  }
-  const dropClip = () => {
-    if (clipUrl.current) URL.revokeObjectURL(clipUrl.current)
-    clipUrl.current = null
-    setClip(null)
   }
   // Itapon ang recording (back, cancel, lumipat ng tab)
   const discard = () => {
@@ -156,7 +202,7 @@ export default function Liveness({ onClose, onComplete }) {
     chunksRef.current = []
     stopCam()
   }
-  useEffect(() => () => { discard(); if (clipUrl.current) URL.revokeObjectURL(clipUrl.current) }, [])
+  useEffect(() => () => { discard(); urls.current.forEach((u) => URL.revokeObjectURL(u)) }, [])
 
   const startRecorder = () => {
     const stream = streamRef.current
@@ -171,8 +217,17 @@ export default function Liveness({ onClose, onComplete }) {
         const type = rec.mimeType || mimeType || 'video/webm'
         const blob = new Blob(chunksRef.current, { type })
         const url = URL.createObjectURL(blob)
-        clipUrl.current = url
-        setClip({ blob, url, mimeType: type, size: blob.size, duration: Math.max(1, Math.round((Date.now() - startedAt.current) / 1000)) })
+        urls.current.add(url)
+        const idx = slotRef.current
+        const next = { blob, url, mimeType: type, size: blob.size, duration: Math.max(1, Math.round((Date.now() - startedAt.current) / 1000)) }
+        setClips((prev) => {
+          const list = [...prev]
+          if (list[idx]) URL.revokeObjectURL(list[idx].url) // napalitan ng retake
+          list[idx] = next
+          return list
+        })
+        setView(idx)
+        setSaved(true)
       }
       rec.start(500) // chunk kada 0.5s para hindi mawala lahat kapag nag-crash
       startedAt.current = Date.now()
@@ -186,9 +241,15 @@ export default function Liveness({ onClose, onComplete }) {
     clearTimeout(timer.current)
     if (recRef.current?.state === 'recording') recRef.current.stop()
     stopCam()
-    setStep('result')
+    setStep('done')
   }
 
+    // Lumipat sa review kapag handa na ang video, may maikling pause para makita ang bouncing orb
+  useEffect(() => {
+    if (step !== 'done' || !saved) return undefined
+    const t = setTimeout(() => setStep('result'), reduce() ? 0 : 1600) // sapat para makita ang dalawang talbog
+    return () => clearTimeout(t)
+  }, [step, saved])  
   /* ---------- navigation ---------- */
   const close = () => {
     if (leaving) return
@@ -197,37 +258,28 @@ export default function Liveness({ onClose, onComplete }) {
     timer.current = setTimeout(onClose, reduce() ? 0 : 340)
   }
 
-  const set = (e) => {
-    const { name, value, type, checked } = e.target
-    setV((s) => ({ ...s, [name]: type === 'checkbox' ? checked : value, ...(name === 'noMiddle' && checked ? { middle: '' } : {}) }))
-  }
-
-  const toGuide = (e) => {
-    e.preventDefault()
-    setTried(true)
-    if (Object.keys(errors).length) return
-    setStep('guide')
-  }
-
-  const startScan = async () => {
+  const startScan = async (index) => {
     if (starting) return
+    setSlot(index)
+    slotRef.current = index
     if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) {
       setCamErr('This browser can’t record video. Open the app in an up-to-date Chrome, Edge, Firefox or Safari.')
       return
     }
     setStarting(true)
     setCamErr('')
-    setConfirmLeave(false)
+    setDlg(null)
     pausedRef.current = false
     try {
       streamRef.current = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } },
         audio: false,
       })
-      dropClip()
+      setSaved(false)
       setStep('scan')
     } catch {
       setCamErr('We couldn’t open the camera. Allow camera access in your browser settings, then try again.')
+      setStep('guide')
     }
     setStarting(false)
   }
@@ -275,6 +327,7 @@ export default function Liveness({ onClose, onComplete }) {
     const onHide = () => {
       if (!document.hidden) return
       discard()
+      setDlg(null)
       setCamErr('The check stopped because you left the screen. Start again when you’re ready.')
       setStep('guide')
     }
@@ -283,52 +336,90 @@ export default function Liveness({ onClose, onComplete }) {
   }, [step])
 
   const pauseForConfirm = () => {
-    if (confirmLeave) return
+    if (dlg) return
     pausedRef.current = true
     pausedAt.current = Date.now()
     clearTimeout(timer.current)
     if (recRef.current?.state === 'recording') recRef.current.pause()
-    setConfirmLeave(true)
+    setDlg('leave')
   }
   const keepRecording = () => {
     pausedRef.current = false
     startedAt.current += Date.now() - pausedAt.current // hindi isinasama ang oras ng pause sa timer
     if (recRef.current?.state === 'paused') recRef.current.resume()
-    setConfirmLeave(false)
   }
   const stopAndLeave = () => {
     pausedRef.current = false
-    setConfirmLeave(false)
     discard()
-    setStep('guide')
+    setStep(clips.length ? 'result' : 'guide')
   }
 
   const back = () => {
-    if (leaving) return
-    if (step === 'guide') return setStep('details')
+    if (leaving || dlg || step === 'done') return
+    // Kapag may video na, hindi na puwedeng magpalit ng patient (iwas maling record)
+    if (step === 'guide') return setStep(clips.length ? 'result' : 'select')
     if (step === 'scan') return pauseForConfirm()
-    if (step === 'result') { dropClip(); return setStep('guide') }
+    if (step === 'result') return setDlg('exit')
     close()
   }
 
-  const retry = () => { dropClip(); setCamErr(''); setStep('guide') }
+  const closeDlg = (after) => {
+    if (dlgTimer.current) return
+    setDlgOut(true)
+    dlgTimer.current = setTimeout(() => {
+      dlgTimer.current = null
+      setDlg(null); setDlgOut(false); after?.()
+    }, reduce() ? 0 : 220)
+  }
+  // Simulated pa ang pag-send: ilagay dito ang totoong upload, at ipakita lang ang success kapag nagtagumpay
   const submit = () => {
-    if (clip) onComplete?.({ ...clip, person: { ...v } })
-    close()
+    if (sending || clips.length < TOTAL) return
+    setSending(true)
+    sendTimer.current = setTimeout(() => {
+      setSending(false)
+      closeDlg(() => { onComplete?.({ videos: clips, person: { ...picked } }); setDlg('success') })
+    }, 700)
+  }
+
+  const fullName = picked?.name ?? ''
+  const DLG = {
+    leave: {
+      kind: 'discard', title: 'Stop the recording?',
+      text: 'This will end the current recording and delete the video. You can start again when you’re ready.',
+      ok: 'Stop Recording', okTone: 'danger-solid', cancel: 'Keep Recording',
+      onOk: () => closeDlg(stopAndLeave), onCancel: () => closeDlg(keepRecording),
+    },
+    submit: {
+      kind: 'confirm', title: `Submit ${TOTAL} videos?`,
+      text: `The videos of ${fullName || 'this patient'} will be sent for the liveness check.`,
+      ok: 'Yes, Submit', cancel: 'Cancel', busy: sending, busyLabel: 'Submitting…',
+      closeOnScrim: !sending, onOk: submit, onCancel: () => !sending && closeDlg(),
+    },
+    exit: {
+      kind: 'discard', title: 'Discard the videos?',
+      text: 'The recorded videos for this patient will be deleted.',
+      ok: 'Yes, Discard', okTone: 'danger-solid', cancel: 'Keep Videos',
+      onOk: () => closeDlg(close), onCancel: () => closeDlg(),
+    },
+    success: {
+      kind: 'success', title: 'Videos Submitted!',
+      text: `${TOTAL} videos were sent for the liveness check.`,
+      ok: 'Done', closeOnScrim: false, onOk: () => closeDlg(close), onCancel: () => closeDlg(close),
+    },
   }
 
   const recording = step === 'scan' && phase === 'rec'
   const cur = PROMPTS[i]
-  const fullName = `${v.first.trim()} ${v.last.trim()}`.trim()
+  const clip = clips[view]
   // Gabay mula sa totoong face tracking (hindi nito binabago ang timeline ng mga prompt)
   const track = recording ? guide.status : 'idle'
   const warn = track === 'none' || track === 'far' || track === 'close'
   const subText = phase === 'count' ? 'Recording starts in a moment.'
     : track === 'none' ? 'We can’t see your face. Keep it in the oval.'
-    : track === 'far' ? 'You’re too far away. Move a little closer.'
-    : track === 'close' ? 'You’re too close. Move back a little.'
-    : track === 'ok' && cur.key === 'closer' ? 'Perfect, stay at this distance.'
-    : cur.sub
+      : track === 'far' ? 'You’re too far away. Move a little closer.'
+        : track === 'close' ? 'You’re too close. Move back a little.'
+          : track === 'ok' && cur.key === 'closer' ? 'Perfect, stay at this distance.'
+            : cur.sub
   const ringPct = recording ? ((i + 1) / PROMPTS.length) * 100 : 0
 
   return (
@@ -338,62 +429,37 @@ export default function Liveness({ onClose, onComplete }) {
         <header className="pl-topbar">
           <button type="button" className="pl-round" aria-label="Back" onClick={back}><Icon name="back" size={18} className="pl-chev" /></button>
           <h1 id="lv-title">{TITLES[step]}</h1>
-          <span className="pl-topbar__spacer" />
+          {step === 'select' ? (
+            <button type="button" className={`pl-round pl-topsearch${searchHidden ? ' is-shown' : ''}`} aria-label="Search patients"
+              onClick={() => { searchRef.current?.closest('.pl-content')?.scrollTo({ top: 0, behavior: 'smooth' }); searchRef.current?.focus({ preventScroll: true }) }}>
+              <MinimalisticMagnifierIcon size={20} aria-hidden="true" />
+            </button>
+          ) : <span className="pl-topbar__spacer" />}
         </header>
 
-        {step === 'details' && (
-          <form className="ap-form" noValidate onSubmit={toGuide}>
-            <div className="ap-scroll">
-              <section className="ap-card">
-                <header className="ap-card__head"><div><h2>Who is being checked?</h2></div></header>
-                <div className="ap-fields">
-                  <Field id="lv-last" label="Last name" required error={err('last')}>
-                    <input id="lv-last" name="last" className={`ap-input${err('last') ? ' is-invalid' : ''}`} autoComplete="family-name" placeholder="Enter last name" value={v.last} onChange={set} />
-                  </Field>
-                  <Field id="lv-first" label="First name" required error={err('first')}>
-                    <input id="lv-first" name="first" className={`ap-input${err('first') ? ' is-invalid' : ''}`} autoComplete="given-name" placeholder="Enter first name" value={v.first} onChange={set} />
-                  </Field>
-                  <Field id="lv-middle" label="Middle name" required={!v.noMiddle} error={err('middle')}>
-                    <input id="lv-middle" name="middle" className={`ap-input${err('middle') ? ' is-invalid' : ''}`} disabled={v.noMiddle} placeholder="Enter middle name" value={v.middle} onChange={set} />
-                    <label className="ap-switch">
-                      <input type="checkbox" role="switch" name="noMiddle" checked={v.noMiddle} onChange={set} />
-                      <span className="ap-switch__track" aria-hidden="true"><i /></span>
-                      <span>No middle name</span>
-                    </label>
-                  </Field>
-                  <Field id="lv-suffix" label="Suffix">
-                    <input id="lv-suffix" name="suffix" className="ap-input" placeholder="e.g. Jr." value={v.suffix} onChange={set} />
-                  </Field>
-                  <Field id="lv-dob" label="Date of birth" required error={err('dob')}>
-                    <span className={`ap-date${v.dob ? '' : ' is-empty'}`}>
-                      <input id="lv-dob" name="dob" type="date" max={todayISO()} className={`ap-input${err('dob') ? ' is-invalid' : ''}`} value={v.dob} onChange={set} />
-                      <span className="ap-date__ph" aria-hidden="true">mm/dd/yyyy</span>
-                    </span>
-                  </Field>
-                </div>
-              </section>
-            </div>
+        {step === 'select' && (
+          <div className="ap-form lv-picker">
+            <PatientPicker selected={picked} onSelect={setPicked} searchRef={searchRef} onScrolledPast={setSearchHidden} />
             <footer className="ap-actions">
-              <button type="button" className="ap-btn ap-btn--ghost" onClick={close}>Cancel</button>
-              <button type="submit" className="ap-btn ap-btn--primary">Continue</button>
+              <button type="button" className="ap-btn ap-btn--primary" disabled={!picked} onClick={() => setStep('guide')}>Continue</button>
             </footer>
-          </form>
+          </div>
         )}
-
+      
         {step === 'guide' && (
           <div className="ap-form">
             <div className="ap-scroll lv-guide">
 
               <div className="lv-intro">
                 <h2>Fit your face inside the oval</h2>
-                <p>Follow the prompts on screen. We record a short video, about 25 seconds.</p>
+                <p>Video {slot + 1} of {TOTAL} for {fullName}. Follow the prompts on screen.</p>
               </div>
               <LivenessGuide />
               {camErr && <p className="lv-err" role="alert">{camErr}</p>}
             </div>
             <footer className="ap-actions">
-              <button type="button" className="ap-btn ap-btn--primary" disabled={starting} onClick={startScan}>
-                {starting ? <><i className="ap-spin" />Opening camera…</> : 'Start liveness check'}
+              <button type="button" className="ap-btn ap-btn--primary" disabled={starting} onClick={() => startScan(slot)}>
+                {starting ? <><i className="ap-spin" />Opening camera…</> : <><VideocameraRecordIcon size={20} aria-hidden="true" />Start {ORDINAL[slot]} video</>}
               </button>
             </footer>
           </div>
@@ -402,7 +468,7 @@ export default function Liveness({ onClose, onComplete }) {
         {step === 'scan' && (
           <div className="ap-form lv-scan">
             <span className={`pl-tag lv-rec ${recording ? 'pl-tag--red' : 'pl-tag--slate'}`} role="status">
-              <i aria-hidden="true" />{recording ? <>REC <b>{clock(elapsed)}</b></> : 'Ready'}
+              <i aria-hidden="true" />{recording ? <>REC <b>{clock(elapsed)}</b></> : 'Ready'} · {slot + 1}/{TOTAL}
             </span>
 
             <div className={`lv-stage${recording ? ' is-rec' : ''}${warn ? ' is-warn' : ''}`}>
@@ -428,36 +494,64 @@ export default function Liveness({ onClose, onComplete }) {
           </div>
         )}
 
-        {step === 'scan' && confirmLeave && <ConfirmLeave onKeep={keepRecording} onLeave={stopAndLeave} />}
-
+        {step === 'done' && (
+          <div className="ap-form lv-finish" role="status">
+            <div className="lv-bounce" aria-hidden="true">
+              <span><img src={orbArt} alt="" /></span>
+              <i />
+            </div>
+            <h2>Getting ready</h2>
+          </div>
+        )}
         {step === 'result' && (
           <div className="ap-form">
             <div className="ap-scroll lv-result">
               {clip ? (
                 <>
-                  <span className="lv-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-                  <h2>Recording complete</h2>
-                  <p>{fullName ? `Review the video of ${fullName}, then submit.` : 'Review the video, then submit.'}</p>
+                  <section className="lv-sec" aria-label="Video preview">
+                    <ClipPlayer key={clip.url} url={clip.url} duration={clip.duration} />
+                  </section>
 
-                  <div className="lv-clip">
-                    <video className="lv-clip__video" src={clip.url} controls playsInline preload="metadata" aria-label="Recorded video" />
-                  </div>
-                  <ul className="lv-tags lv-tags--center" aria-label="Recording details">
-                    <li><span className="pl-tag pl-tag--mrn">{clock(clip.duration)}</span></li>
-                    <li><span className="pl-tag pl-tag--slate">{mb(clip.size)}</span></li>
-                    <li><span className="pl-tag pl-tag--slate">{clip.mimeType.includes('mp4') ? 'MP4' : 'WebM'}</span></li>
-                  </ul>
+                  <section className="lv-sec" aria-labelledby="lv-det-t">
+                    <h3 id="lv-det-t">Details</h3>
+                    <dl className="lv-box lv-meta">
+                      {fullName && <div><dt>Name</dt><dd>{fullName}</dd></div>}
+                      <div><dt>Length</dt><dd className="pl-num">{clock(clip.duration)}</dd></div>
+                    </dl>
+                  </section>
                 </>
               ) : (
                 <p className="lv-wait" role="status"><i className="ap-spin" />Saving your recording…</p>
               )}
             </div>
             <footer className="ap-actions">
-              <button type="button" className="ap-btn ap-btn--primary" disabled={!clip} onClick={submit}>Submit recording</button>
-              <button type="button" className="ap-btn ap-btn--ghost" onClick={retry}>Record again</button>
+              <div className="lv-thumbs" role="group" aria-label="Choose a video to review">
+                {Array.from({ length: TOTAL }, (_, n) => {
+                  const c = clips[n]
+                  return (
+                    <button key={n} type="button" disabled={!c} aria-pressed={view === n}
+                      aria-label={c ? `Review video ${n + 1}` : `Video ${n + 1} not recorded yet`}
+                      className={`lv-thumb${c && view === n ? ' is-on' : ''}`} onClick={() => setView(n)}>
+                      {c && <video key={c.url} src={`${c.url}#t=1`} muted playsInline preload="metadata" aria-hidden="true" />}
+                      <span>{n + 1}</span>
+                    </button>
+                  )
+                })}
+              </div>
+              {clips.length < TOTAL ? (
+                <button type="button" className="ap-btn ap-btn--primary" disabled={starting} onClick={() => startScan(clips.length)}>
+                  {starting
+                    ? <><i className="ap-spin" />Opening camera…</>
+                    : <><VideocameraRecordIcon size={20} aria-hidden="true" />Start {ORDINAL[clips.length]} video</>}
+                </button>
+              ) : (
+                <button type="button" className="ap-btn ap-btn--primary" onClick={() => setDlg('submit')}>Submit videos</button>
+              )}
+              <button type="button" className="ap-btn ap-btn--ghost" onClick={() => { setSlot(view); setStep('guide') }}>Retake video {view + 1}</button>
             </footer>
           </div>
-        )}
+        )}  
+        {dlg && <ConfirmSheet key={dlg} out={dlgOut} {...DLG[dlg]} />}
       </section>
     </div>
   )

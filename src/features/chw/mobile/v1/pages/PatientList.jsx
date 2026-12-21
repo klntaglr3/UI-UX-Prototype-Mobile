@@ -24,7 +24,7 @@ function Avatar({ patient }) {
     : <span className="pl-avatar pl-avatar--user" aria-hidden="true"><i className="fi fi-rs-user" /></span>
 }
 
-function ListRowSkeleton({ compact }) {
+export function ListRowSkeleton({ compact }) {
   if (compact) {
     return (
       <li className="pl-skel pl-skel--row" aria-hidden="true">
@@ -56,7 +56,7 @@ const pulsoIcon = Object.values(import.meta.glob('@/features/chw/_shared/assets/
 
 /* ==================== DATA ==================== */
 // Si Dizon lang ang may totoong detail screen. Mock data ang iba (galing sa Figma).
-const PATIENTS = [
+export const PATIENTS = [
   { mrn: 'MR-00128', name: 'Dangca, Gehlee', sex: 'Female', age: 43, status: 'Active', photo, detail: true, more: 0, pulso: true,
     tags: [{ label: 'Philhealth', color: 'lime' }, { label: 'Admitted', color: 'emerald' }, { label: 'Dengue', color: 'yellow' }, { label: 'Braces', color: 'purple' }, { label: "Jam's Patient", color: 'red' }] },
   { mrn: 'MR-00443', name: 'Santos, Maria', sex: 'Female', age: 21, status: 'Active', more: 0, pulso: true, tags: [{ label: 'Philhealth', color: 'lime' }] },
@@ -133,7 +133,7 @@ function PulsoTag() {
   )
 }
 
-function Row({ patient, index, compact, onOpen }) {
+export function Row({ patient, index, compact, onOpen, selectable, selected }) {
   const total = patient.tags.length + patient.more
   const shown = patient.tags.slice(0, 1)
   const extra = total - shown.length
@@ -142,13 +142,19 @@ function Row({ patient, index, compact, onOpen }) {
 
   return (
     <li style={{ '--i': index % 10 }}>  
-      <button className="pl-row" onClick={() => onOpen(patient)}>
+      <button type="button" className={`pl-row${selectable ? ' is-pickable' : ''}${selected ? ' is-on' : ''}`} aria-pressed={selectable ? selected : undefined} onClick={() => onOpen(patient)}>
         <span className="pl-row__top">
           <Avatar patient={patient} />
           <span className="pl-row__id">
             <span className="pl-row__name">
               <strong>{patient.name}</strong>
-              {patient.pulso && <PulsoTag />}
+              {selectable ? (
+<span className="pl-check" aria-hidden="true">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" />
+  </svg>
+</span>
+              ) : patient.pulso && <PulsoTag />}
             </span>
             {compact ? (
               <span className="pl-row__meta">{mrn}{status}{total > 0 && <span className="pl-tag pl-tag--more">+{total}</span>}</span>
@@ -163,7 +169,7 @@ function Row({ patient, index, compact, onOpen }) {
               </>
             )}
           </span>
-          {compact && <Icon name="right" size={16} className="pl-row__chev" />}
+          {compact && !selectable && <Icon name="right" size={16} className="pl-row__chev" />}
         </span>
       </button>
     </li>
