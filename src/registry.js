@@ -2,9 +2,9 @@ import { lazy } from 'react'
 
 const Version1App = lazy(() => import('./features/chw/mobile/v1/index.jsx'))
 const Version2App = lazy(() => import('./features/chw/mobile/v2/index.jsx'))
-// Desktop: naka-hide muna, mobile lang
-// const Enov8tiveV2DesktopApp = lazy(() => import('./features/enov8tive-v2/desktop/index.jsx'))
+const Enov8tiveV2DesktopApp = lazy(() => import('./features/enov8tive-v2/desktop/index.jsx'))
 const Enov8tiveV2MobileApp = lazy(() => import('./features/enov8tive-v2/mobile/index.jsx'))
+const Yakap2DesktopApp = lazy(() => import('./features/yakap-2/desktop/index.jsx'))
 
 const files = import.meta.glob('./assets/solutions/e8*.svg', {
   eager: true,
@@ -24,6 +24,7 @@ export const solutionAlt = (id) => (id ? `enov8tive${id.toUpperCase()}` : '')
 export const solutions = [
   { id: 'ci', slug: 'community-intelligence', name: 'CI', group: 'Community Intelligence', desc: 'Community Intelligence' },
   { id: 'enov8tive-v2', slug: 'enov8tive-v2', name: 'V2', group: 'Mobile Apps' },
+  { id: 'yakap-2', slug: 'yakap-2', name: 'YAKAP 2.0', group: 'Mobile Apps' },
   { id: 'md', name: 'MD', group: 'Mobile Apps' },
   { id: 'health', name: 'HEALTH', group: 'Mobile Apps' },
   { id: 'care', name: 'CARE', group: 'Mobile Apps' },
@@ -65,24 +66,40 @@ export const features = [
     id: 'enov8tive-v2',
     title: 'enov8tive V2',
     solution: 'enov8tive-v2',
-    status: 'wip', // 'wip' = naka-grey at hindi mabubuksan. Alisin ang line na ito kapag ready na
-    platform: 'mobile', // 'both' kapag bumalik na ang desktop
+    platform: 'both',
     updated: '2026-12-16',
     tone: 'cyan',
     versions: [
-      // {
-      //   id: 'desktop',
-      //   label: 'Desktop',
-      //   description: 'Desktop home dashboard preview.',
-      //   path: '/enov8tive-v2/desktop',
-      //   component: Enov8tiveV2DesktopApp,
-      // },
+      {
+        id: 'desktop',
+        label: 'Desktop',
+        description: 'Desktop home dashboard preview.',
+        path: '/enov8tive-v2/desktop',
+        component: Enov8tiveV2DesktopApp,
+      },
       {
         id: 'mobile',
         label: 'Mobile',
         description: 'Standalone mobile prototype.',
         path: '/enov8tive-v2/mobile',
         component: Enov8tiveV2MobileApp,
+      },
+    ],
+  },
+  {
+    id: 'yakap-2',
+    title: 'YAKAP 2.0',
+    solution: 'yakap-2',
+    platform: 'desktop',
+    updated: '2026-12-22',
+    tone: 'cyan',
+    versions: [
+      {
+        id: 'desktop',
+        label: 'Desktop',
+        description: 'YAKAP 2.0 desktop preview.',
+        path: '/yakap-2/desktop',
+        component: Yakap2DesktopApp,
       },
     ],
   },

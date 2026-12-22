@@ -1,0 +1,170 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+.yk {
+  --brand: #189CC2;
+  --brand-nav: #2AA9CD;
+  --brand-btn: #0a95b9;
+  --nav-active: linear-gradient(90deg, #3ec8e0 0%, #238bad 100%);
+  /* Figma linear gradient: stop position, hex, opacity */
+  --page-gradient: linear-gradient(117deg,
+    rgb(241 245 249 / .90) 10%,  /* F1F5F9 */
+    rgb(232 243 248 / .70) 13%,  /* E8F3F8 */
+    rgb(217 239 246 / .50) 15%,  /* D9EFF6 */
+    rgb(203 235 244 / .40) 16%,  /* CBEBF4 */
+    rgb(181 230 241 / .30) 17%,  /* B5E6F1 */
+    rgb(135 218 236 / .20) 19%,  /* 87DAEC */
+    rgb(90 207 230 / .15) 19%,   /* 5ACFE6 */
+    rgb(0 184 219 / .10) 20%,    /* 00B8DB */
+    rgb(82 202 227 / .14) 30%,   /* 52CAE3 */
+    rgb(129 212 231 / .17) 40%,  /* 81D4E7 */
+    rgb(181 222 236 / .25) 60%,  /* B5DEEC */
+    rgb(217 232 240 / .35) 80%,  /* ESTIMATE: not visible in Figma screenshot */
+    rgb(241 245 249 / .90) 100%  /* ESTIMATE: not visible in Figma screenshot */
+  );
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template: 82px minmax(0, 1fr) / 256px minmax(0, 1fr);
+  background: var(--page-gradient), var(--white);
+  color: var(--slate-700);
+  font: 400 14px/20px 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.yk button, .yk input { font: inherit; color: inherit; }
+.yk button { border: 0 solid transparent; background: none; cursor: pointer; }
+.yk button:disabled { cursor: default; opacity: .5; }
+.yk input { flex: 1; min-width: 0; border: 0; padding: 0; background: none; }
+.yk h1, .yk p, .yk ul { margin: 0; padding: 0; }
+.yk-icon { width: 20px; height: 20px; flex: none; }
+.yk-icon--mask { display: inline-block; background: currentColor; mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; }
+
+.yk-top { grid-column: 1 / -1; display: flex; align-items: center; min-width: 0; padding: 0 6px 0 41px; }
+.yk-logo { width: 64px; height: 64px; flex: none; object-fit: contain; }
+.yk-quick { display: flex; align-items: center; gap: 6px; width: 256px; height: 42px; margin-left: 42px; padding: 0 12px; background: var(--white); border-radius: 8px; box-shadow: var(--shadow-soft); color: var(--slate-500); }
+.yk-quick kbd { font: 500 14px/16px 'Inter', sans-serif; color: var(--slate-700); border: 1px solid var(--slate-200); border-radius: 6px; padding: 4px 6px; }
+.yk-facility { width: 312px; height: 72px; margin: 0 0 0 auto; display: flex; align-items: center; background: var(--white); border: 1px solid var(--slate-200); border-radius: 6px; box-shadow: var(--shadow-soft); }
+.yk-facility span { display: grid; place-items: center; width: 72px; height: 100%; flex: none; border-right: 1px solid var(--slate-200); color: var(--purple-800); font-size: 28px; }
+.yk-facility p { padding: 0 12px; font-weight: 500; }
+.yk-user { display: flex; align-items: center; gap: 10px; height: 42px; margin-left: 28px; padding: 0 7px 0 9px; border: 1px solid var(--slate-200); border-radius: 8px; font-weight: 500; }
+.yk-user b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--emerald-300); color: var(--emerald-700); font-size: 16px; font-weight: 500; }
+
+.yk-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; margin: 3px 28px 61px; padding: 16px; background: var(--white); border-radius: 16px; box-shadow: 0 4px 16px rgb(15 23 42 / .06); scrollbar-width: none; }
+.yk .yk-side button { display: flex; flex: none; align-items: center; gap: 12px; height: 60px; padding: 0 15px; border: 1px solid transparent; border-radius: 16px; color: var(--brand-nav); font-weight: 600; text-align: left; }
+.yk .yk-side button:hover { background: var(--cyan-50); }
+.yk .yk-side button[aria-current] { background: var(--nav-active); color: var(--white); border-color: #22c3e0; box-shadow: 0 12px 24px -6px rgb(14 143 168 / .28); }
+.yk-side .yk-icon { width: 26px; height: 26px; }
+.yk-side .yk-icon.yk-icon--Referrals { width: 30px; height: 30px; margin: 0 -2px; }
+.yk-chat .yk-icon { width: 28px; height: 28px; }
+
+.yk-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; overflow: auto; margin-bottom: 40px; padding: 24px 23px 24px 24px; background: var(--slate-50); border-radius: 12px 0 0 12px; }
+.yk-title { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 71px; margin-top: -1px; }
+.yk-title h1 { color: var(--brand); font-size: 24px; line-height: 32px; font-weight: 600; }
+.yk-title p { font-size: 16px; line-height: 24px; margin-top: 8px; color: var(--slate-800); }
+.yk-buttons { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 10px; }
+.yk .yk-btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 42px; padding: 0 15px; border: 1px solid var(--slate-300); border-radius: 6px; background: var(--white); font-size: 16px; font-weight: 500; color: var(--slate-800); box-shadow: var(--shadow-soft); }
+.yk .yk-btn--primary { border-color: var(--brand-btn); background: var(--brand-btn); color: var(--white); box-shadow: var(--shadow-primary); }
+
+.yk-card { flex: none; background: var(--white); border: 1px solid var(--slate-200); border-radius: 8px; box-shadow: var(--shadow-soft); }
+.yk-search { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 15px 0 16px; border-bottom: 1px solid var(--slate-200); }
+.yk-search input::placeholder { font-style: italic; color: var(--slate-500); }
+.yk .yk-search button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 36px; min-width: 34px; border: 1px solid var(--slate-100); border-radius: 6px; color: var(--slate-500); }
+.yk .yk-search button[type='submit'] { width: 98px; background: var(--slate-50); }
+.yk-tabs { display: flex; gap: 8px; height: 48px; align-items: center; padding: 0 15px 0 16px; background: var(--slate-50); border-radius: 0 0 8px 8px; }
+.yk .yk-tabs button { height: 24px; padding: 0 10px; border-radius: 4px; text-transform: uppercase; font-weight: 500; letter-spacing: .03em; color: var(--slate-900); }
+.yk .yk-tabs button[aria-pressed='true'] { background: var(--slate-200); }
+
+.yk-table { flex: 1; min-height: 260px; overflow-y: scroll; }
+.yk-row { display: grid; grid-template-columns: 548fr 563fr 158fr minmax(170px, 300fr); align-items: center; padding: 15px 8px 16px 23px; border-bottom: 1px solid var(--slate-100); color: var(--slate-600); }
+.yk-head { position: sticky; top: 0; height: 48px; padding-block: 0; background: var(--slate-50); color: var(--slate-500); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; border-bottom-color: var(--slate-200); }
+.yk-person { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.yk-person > i, .yk-person > img { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--slate-100); object-fit: cover; }
+.yk-person small { display: block; font-size: 12px; line-height: 16px; }
+.yk-person > i { display: grid; place-items: center; color: var(--slate-500); }
+.yk-person > i svg { width: 24px; height: 24px; }
+.yk-sort { width: 16px; height: 16px; margin-left: 4px; vertical-align: -4px; color: var(--slate-400); }
+.yk-pages svg { width: 18px; height: 18px; margin: auto; display: block; }
+.yk address { font-style: normal; }
+.yk .yk-link { display: block; padding: 0; color: var(--brand); font-weight: 500; line-height: 20px; text-align: left; }
+.yk .yk-link:hover { text-decoration: underline; }
+.yk .yk-name { font-size: 16px; line-height: 24px; margin-top: 5px; }
+.yk-person ul { display: flex; flex-wrap: wrap; gap: 4px 8px; max-width: 420px; margin-top: 4px; list-style: none; }
+.yk-person li { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px 0 9px; border: 1px solid; border-radius: 6px; font-weight: 500; background: var(--yellow-100); border-color: var(--yellow-200); color: var(--yellow-800); }
+.yk-person li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--dot, var(--yellow-500)); }
+.yk-person li[data-tag='Discharged'] { background: var(--purple-100); border-color: var(--purple-200); color: var(--purple-800); }
+.yk-person li[data-tag='Admitted'], .yk-person li[data-tag='Philhealth'] { background: var(--emerald-100); border-color: var(--emerald-200); color: var(--emerald-800); }
+.yk-person li[data-tag='Pregnant'] { background: var(--red-100); border-color: var(--red-200); color: var(--red-700); }
+.yk em { font-style: normal; font-weight: 500; padding: 4px 10px; border-radius: 6px; background: var(--emerald-100); color: var(--emerald-800); }
+.yk em.is-off { background: var(--slate-100); color: var(--slate-600); }
+.yk .yk-empty { padding: 40px 24px; text-align: center; }
+
+.yk-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; }
+.yk-pages { display: flex; background: var(--white); border: 1px solid var(--slate-200); border-radius: 6px; box-shadow: var(--shadow-soft); }
+.yk .yk-pages button { min-width: 38px; width: 42px; height: 36px; border: 1px solid transparent; border-right-color: var(--slate-200); font-weight: 500; }
+.yk .yk-pages button:first-child, .yk .yk-pages button:last-child { width: 36px; }
+.yk .yk-pages button[aria-current] { border-color: var(--cyan-500); background: var(--cyan-50); }
+.yk .yk-chat { position: fixed; right: 4px; bottom: 30px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #428eaf; color: var(--white); box-shadow: 0 8px 18px -4px rgb(15 23 42 / .25); }
+.yk-chat b { position: absolute; top: -7px; right: -3px; width: 20px; height: 20px; border-radius: 50%; background: var(--red-500); font-size: 12px; font-weight: 500; }
+.yk .yk-menu, .yk-scrim { display: none; }
+
+.yk-btn .yk-icon { width: 24px; height: 24px; }
+.yk-card { box-shadow: 0 4px 12px -2px rgb(15 23 42 / .07); }
+.yk-person li[data-tag='YAKAP'] { --dot: #f59e0b; background: #fef3c7; border-color: #fde68a; color: #92400e; }
+.yk-person li[data-tag='Discharged'] { --dot: #d946ef; background: #fae8ff; border-color: #f5d0fe; color: #a21caf; }
+.yk-person li[data-tag='Admitted'], .yk-person li[data-tag='Philhealth'] { --dot: var(--emerald-500); }
+.yk-person li[data-tag='Pregnant'] { --dot: var(--red-500); }
+.yk-row > div > em { margin-left: -5px; }
+.yk-head span { white-space: nowrap; }
+.yk .yk-pages button { width: 43px; opacity: 1; color: var(--slate-900); }
+.yk .yk-pages button:first-child, .yk .yk-pages button:last-child { width: 37px; font-size: 22px; }
+.yk-facility span img { width: 56px; height: 56px; object-fit: contain; }
+
+.yk .yk-main--profile { padding: 12px; gap: 0; }
+
+/* Cyan focus border on every search bar and field */
+.yk input:focus, .yk textarea:focus, .yk input:focus-visible, .yk textarea:focus-visible { outline: none; }
+.yk input[type='radio']:focus-visible, .yk input[type='checkbox']:focus-visible { outline: 2px solid var(--cyan-500); outline-offset: 2px; }
+.yk-quick:focus-within, .yk-search:focus-within { box-shadow: 0 0 0 2px var(--cyan-500); }
+.yk-search { border-radius: 8px 8px 0 0; }
+.yk-search:focus-within { position: relative; border-radius: 8px; border-bottom-color: transparent; }
+
+/* Tablet: icon rail */
+@media (max-width: 1100px) {
+  .yk-row > div > em { margin-left: 0; }
+  .yk { grid-template-columns: 88px minmax(0, 1fr); }
+  .yk-top { padding-left: 12px; }
+  .yk-quick { margin-left: 0; }
+  .yk-facility p, .yk-user span { display: none; }
+  .yk-side { margin: 2px 10px 16px; padding: 8px; }
+  .yk .yk-side button { justify-content: center; padding: 0; min-height: 52px; }
+  .yk-side span:not(.yk-icon) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .yk-main { margin-bottom: 0; padding: 18px; }
+  .yk-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 70px; gap: 12px 16px; }
+  .yk-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; padding-left: 56px; }
+  .yk-head span:last-child { display: none; }
+}
+
+/* Mobile: drawer and stacked cards */
+@media (max-width: 640px) {
+  .yk { grid-template-columns: minmax(0, 1fr); }
+  .yk-top { gap: 8px; padding: 0 10px; }
+  .yk .yk-menu { display: grid; padding: 8px; }
+  .yk-logo, .yk-facility, .yk-quick kbd, .yk-head { display: none; }
+  .yk-quick { flex: 1; width: auto; min-width: 0; }
+  .yk-user { margin-left: 0; }
+  .yk-side { display: none; position: fixed; z-index: 30; inset: 0 auto 0 0; width: 260px; margin: 0; border-radius: 0; }
+  .yk-side.is-open { display: flex; }
+  .yk .yk-side button { justify-content: flex-start; padding: 0 16px; flex: none; }
+  .yk-side span:not(.yk-icon) { position: static; width: auto; height: auto; clip-path: none; }
+  .yk-scrim { display: block; position: fixed; inset: 0; z-index: 20; background: rgb(15 23 42 / .4); }
+  .yk-main { grid-column: 1; padding: 16px 12px 80px; border-radius: 0; overflow-x: hidden; }
+  .yk-buttons, .yk-buttons .yk-btn { width: 100%; }
+  .yk-buttons { gap: 8px; }
+  .yk-table { flex: none; overflow: visible; }
+  .yk-row { grid-template-columns: minmax(0, 1fr) auto; padding: 16px; }
+  .yk-row > :first-child, .yk-row address, .yk-actions { grid-column: 1 / -1; }
+  .yk-row address { padding-left: 56px; }
+  .yk-row > div:nth-child(3) { padding-left: 56px; }
+  .yk-foot { justify-content: center; padding: 0; }
+}
+
+.yk .yk-status { display: flex; flex-direction: column; align-items: center; gap: 8px; width: fit-content; }

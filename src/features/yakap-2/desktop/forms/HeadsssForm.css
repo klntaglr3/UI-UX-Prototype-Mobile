@@ -1,0 +1,41 @@
+.af-search { position: sticky; z-index: 5; top: -20px; margin: -8px -24px 0; padding: 10px 24px; background: rgb(255 255 255 / .8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); .af-search { transition: box-shadow .25s ease; }
+.af-search.is-stuck { box-shadow: 0 6px 10px -8px rgb(15 23 42 / .25); } }
+/* form title, same look as section titles */
+.af-card { margin-top: 16px; scroll-margin-top: 80px; }
+.af-head { display: flex; align-items: center; gap: 12px; padding: 16px 22px; background: var(--slate-50); border: 1px solid #e8eef5; border-radius: 8px; box-shadow: var(--card, 0 4px 12px -4px rgb(15 23 42 / .10)); }
+.yk .nm .af-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 20px; line-height: 28px; }
+.yk .nm .af-toggle { width: 100%; padding: 0; font: inherit; font-weight: 600; text-align: left; color: var(--brand); }
+.yk .nm .af-btn { display: grid; flex: none; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--slate-200); border-radius: 50%; background: var(--white); color: var(--slate-700); }
+.af-arrow svg { transition: rotate .2s ease; }
+.af-arrow[aria-expanded=true] svg { rotate: 180deg; }
+.af-body:not([hidden]) { margin-top: 14px; }
+
+/* questions: same as NCD list */
+.hs-pair { display: flex; flex-direction: column; gap: 20px; }
+.am .hs-part .nm-field[role=radiogroup] { display: block; padding-bottom: 20px; border-bottom: 1px solid var(--slate-200); }
+.am .hs-part .nm-field[role=radiogroup] > .nm-inline { display: flex; flex-wrap: wrap; gap: 12px; }
+.yk .nm.am .hs-part .nm-field[role=radiogroup] .nm-inline label.nm-opt:has(> input[type=radio]) { flex: none; width: auto; min-width: 140px; height: 44px; min-height: 44px; }
+
+/* checkboxes */
+.hs-pair .nm-field textarea { min-height: 116px; }
+.am .nm-two.hs-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.am .nm-two.hs-flags { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+
+/* red flags */
+.yk .nm .hs-redflags h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--slate-700); }
+.yk .nm .hs-redflags p { margin: 4px 0 12px; font-size: 14px; font-style: italic; color: var(--red-600); }
+
+@media (max-width: 640px) {
+  .af-search { top: -12px; margin-inline: -12px; padding-inline: 12px; }
+  .am-assess .af-search { top: 0; }
+  .am .nm-two.hs-picks, .am .nm-two.hs-flags { grid-template-columns: minmax(0, 1fr); }
+  .yk .nm.am .hs-part .nm-field[role=radiogroup] .nm-inline label.nm-opt:has(> input[type=radio]) { flex: 1 1 100%; }
+}
+/* buong form sa iisang container */
+.af-card { border: 1px solid #e8eef5; border-radius: 10px; background: var(--white); box-shadow: 0 2px 8px -4px rgb(15 23 42 / .08); }
+.af-card .af-head { border: 0; border-radius: 9px; box-shadow: none; }
+.af-card:has(> .af-body:not([hidden])) > .af-head { border-bottom: 1px solid #e8eef5; border-radius: 9px 9px 0 0; }
+.af-card > .af-body:not([hidden]) { margin-top: 0; padding: 16px; }
+@media (max-width: 640px) {
+  .af-card > .af-body:not([hidden]) { padding: 8px; }
+}

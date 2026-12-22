@@ -1,0 +1,79 @@
+.vp { position: relative; margin-left: auto; margin-right: 8px; }
+.yk .nm .vp .vp-btn { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--slate-200); border-radius: 8px; box-shadow: var(--shadow-soft); color: var(--slate-700); }
+.yk .nm .vp .vp-btn[aria-expanded=true] { border-color: var(--cyan-500); background: var(--cyan-50); }
+.vp-menu { position: absolute; z-index: 20; top: 40px; right: 0; width: 180px; padding: 4px; background: var(--white); border: 1px solid var(--slate-200); border-radius: 8px; box-shadow: 0 10px 20px -4px rgb(15 23 42 / .18); }
+.yk .nm .vp-menu button { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border-radius: 6px; font-size: 14px; text-align: left; }
+.yk .nm .vp-menu button:hover { background: var(--slate-100); }
+.vp-menu svg { margin-left: auto; color: var(--brand); }
+.vp-dot { width: 18px; height: 18px; border: 1px solid var(--slate-300); border-radius: 4px; background: var(--slate-50); }
+.vp-dot--glass { background: linear-gradient(92deg, var(--slate-100), var(--cyan-100)); box-shadow: 0 2px 3px rgb(0 0 0 / .2); }
+
+/* ---------- Variant 1: Glass (from Figma) ---------- */
+.yk .nm.am[data-variant=glass] :is(.nm-group, .nm-card, .am-fields) {
+  border-color: rgb(255 255 255 / .6);
+  background: linear-gradient(92deg, rgb(241 245 249 / .15) 0%, rgb(207 250 254 / .15) 100%);
+  -webkit-backdrop-filter: blur(32px);
+  backdrop-filter: blur(32px);
+  box-shadow: 0 4px 5px rgb(0 0 0 / .25), inset 0 -1px 0 rgb(255 255 255 / .8), inset 0 -14px 18px -12px rgb(15 23 42 / .06);
+}
+/* ---------- Variant 2: Frost (from Figma) ----------
+   Figma layer opacity 85% is multiplied into each color, so text stays solid. */
+.vp-dot--frost { background: rgb(241 245 249 / .6); box-shadow: 0 2px 4px rgb(0 0 0 / .21); }
+
+.yk .nm.am[data-variant=frost] :is(.nm-group, .nm-card, .am-fields) {
+  border-color: rgb(255 255 255 / .51);             /* 60% x 85% */
+  background: rgb(241 245 249 / .17);               /* F1F5F9 20% x 85% */
+  -webkit-backdrop-filter: blur(4px);               /* Frost 4 */
+  backdrop-filter: blur(4px);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / .21),                     /* 25% x 85% */
+    inset -1px -1px 0 rgb(255 255 255 / .68),
+    inset -10px -12px 18px -14px rgb(15 23 42 / .05);
+}
+
+/* ---------- Variant 3: Mist (from Figma) ---------- */
+.vp-dot--mist { border-color: transparent; background: linear-gradient(91deg, #F9FAFB, #EFFBFD); box-shadow: 0 2px 6px rgb(0 0 0 / .23); }
+
+.yk .nm.am[data-variant=mist] :is(.nm-group, .nm-card, .am-fields) {
+  border-color: transparent;                        /* no stroke */
+  background: linear-gradient(91deg, var(--gray-50) 2%, #EFFBFD 118%) border-box;
+  box-shadow: 0 5px 19px rgb(0 0 0 / .23);
+}
+
+/* ---------- Variant 4: Soft (from Figma) ---------- */
+.vp-dot--soft { background: rgb(241 245 249 / .6); box-shadow: 0 2px 3px rgb(0 0 0 / .25); }
+
+.yk .nm.am[data-variant=soft] :is(.nm-group, .nm-card, .am-fields) {
+  border-color: rgb(255 255 255 / .6);
+  background: rgb(241 245 249 / .2);
+  -webkit-backdrop-filter: blur(32px);
+  backdrop-filter: blur(32px);
+  box-shadow: 0 4px 5px rgb(0 0 0 / .25), inset 0 -1px 0 rgb(255 255 255 / .8), inset 0 -14px 18px -12px rgb(15 23 42 / .06);
+}
+
+/* fix: keep the lab search dropdown above the next container (blur traps its z-index) */
+.yk .nm.am .nm-group:has(.nm-search ul) { position: relative; z-index: 3; }
+
+/* ---------- Delight: clean glassmorphism ---------- */
+.vp-dot--delight { border-color: var(--slate-300); background: linear-gradient(225deg, var(--cyan-50), var(--white) 60%); }
+
+/* glass lives inside the container; the page stays white */
+.yk .nm.am[data-variant=delight] :is(.nm-group, .nm-card, .am-fields) {
+  border-color: rgb(203 213 225 / .55);
+  background:
+    radial-gradient(360px 180px at 100% 0%, rgb(165 243 252 / .10), transparent 70%),
+    linear-gradient(145deg, rgb(248 250 252 / .55), rgb(241 245 249 / .35));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 2px 6px rgb(15 23 42 / .04),
+    0 10px 30px -8px rgb(15 23 42 / .10),
+    inset 0 0 0 1px rgb(255 255 255 / .9);
+}
+
+/* inputs and choices stay solid for readability */
+.yk .nm.am[data-variant=delight] .nm-body :is(input:not([type=checkbox], [type=radio]), textarea, select) { background-color: var(--white); border-color: #d5dee8; box-shadow: 0 1px 2px rgb(15 23 42 / .03); }
+.yk .nm.am[data-variant=delight] .nm-body div.nm-opt,
+.yk .nm.am[data-variant=delight] .nm-body label.nm-opt:has(> input):not(div.nm-opt > label) { box-shadow: 0 1px 2px rgb(15 23 42 / .04); }
+
+.yk .nm.am[data-variant=delight] .nm-group:has(.nm-search ul) { position: relative; z-index: 3; }

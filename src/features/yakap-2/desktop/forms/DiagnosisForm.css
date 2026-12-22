@@ -1,0 +1,9 @@
+.am .dx-row { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.am .dx-row > .nm-field { margin: 0; }
+.yk .nm .dx-del { position: absolute; top: 0; right: 0; padding: 0; color: var(--red-600); }
+.yk .nm.am .nm-body section .nm-group > .nm-btn.dx-add { justify-self: end; }
+.am .nm-two.dx-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) {
+  .am .dx-row, .am .nm-two.dx-picks { grid-template-columns: minmax(0, 1fr); }
+}       
+.am .dx-row > .nm-field.dx-full { grid-column: 1 / -1; }

@@ -1,0 +1,9 @@
+.ft { position: fixed; inset: 20px 20px auto auto; box-sizing: border-box; width: max-content; min-width: min(440px, calc(100vw - 32px)); max-width: calc(100vw - 32px); margin: 0; padding: 18px 16px 21px 20px; overflow: hidden; border: 1px solid var(--slate-200); border-radius: 12px; background: var(--white); color: var(--slate-700); font-size: 16px; font-weight: 600; box-shadow: 0 10px 30px rgb(15 23 42 / .16); }   
+.ft:popover-open { display: flex; align-items: center; gap: 14px; animation: ft-in .3s ease; }
+.yk .nm .ft .ft-icon { width: 28px; height: 28px; color: var(--emerald-500); }
+.ft-text { flex: 1; min-width: 0; }
+.yk .nm .ft .ft-undo { padding: 6px 8px; color: var(--brand); font-weight: 700; }
+.yk .nm .ft .ft-close { display: grid; place-items: center; padding: 4px; color: var(--slate-500); }
+.ft-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: var(--emerald-400); transform-origin: left; animation: ft-bar 5s linear forwards; }
+@keyframes ft-in { from { opacity: 0; transform: translateX(16px); } }
+@keyframes ft-bar { to { transform: scaleX(0); } }

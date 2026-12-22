@@ -1,0 +1,14 @@
+.dg-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 32px; gap: 16px; align-items: end; }
+.am .dg-row .nm-field { margin: 0; }
+.am .dg-row .nm-field .nm-opt { min-height: 44px; }
+.am .dg-row .nm-inline { flex-wrap: nowrap; }
+.am .dg-row .nm-inline > * { min-width: 0; }
+
+@media (max-width: 1280px) {
+  .dg-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px; }
+  .dg-row > .nm-field:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .dg-row { grid-template-columns: minmax(0, 1fr); }
+  .dg-row > span:empty { display: none; }
+}

@@ -1,0 +1,44 @@
+.am .nm-two.pe-overall { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+.pe-count, .pe-source { font-size: 13px; color: var(--slate-500); }
+.yk .nm .pe-title { margin: 8px 0; font-size: 14px; font-weight: 600; color: var(--brand); }
+
+.pe-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--slate-200); }
+.am .pe-row .nm-field { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr); gap: 12px; align-items: center; margin: 0; }
+.am .pe-row .nm-field > span { margin: 0; }
+.am .pe-row .nm-inline > * { flex: 1 1 0; min-width: 0; }
+.yk .nm.am .pe-row .nm-inline label.nm-opt { min-width: 0; padding-inline: 8px; }
+
+.yk .nm.am .nm-body .pe-row input.pe-other { grid-column: 1 / -1; margin-top: 10px; }
+
+
+@media (max-width: 1280px) {
+  .am .pe-row .nm-field { grid-template-columns: minmax(0, 1fr); }
+  .am .nm-two.pe-overall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .am .nm-two.pe-overall { grid-template-columns: minmax(0, 1fr); }
+  .am .pe-row .nm-inline > * { flex: 1 1 40%; }
+}
+
+/* edad */
+.or-toggle.pe-ages { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; }
+.yk .nm .or-toggle.pe-ages button { flex: 1 0 auto; height: 44px; padding: 0 18px; font-size: 16px; white-space: nowrap; }
+
+/* milestones */
+.pe-visit:not([hidden]) { display: flex; flex-direction: column; gap: 8px; }
+.pe-domains { display: flex; flex-direction: column; }
+.pe-domain { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--slate-200); }
+.yk .nm .pe-domain h4 { margin: 0; font-size: 16px; line-height: 56px; font-weight: 600; color: var(--slate-800); }
+.pe-signs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.am .pe-signs div.nm-opt, .am .pe-signs div.nm-opt > label.nm-opt { min-height: 56px; }
+.pe-none { display: flex; align-items: center; min-height: 56px; margin: 0; font-size: 15px; color: var(--slate-500); }
+
+/* iisang laki ng maliliit na text */
+.yk .nm .pe-title { margin: 12px 0; font-size: 16px; line-height: 24px; }
+
+@media (max-width: 1280px) { .pe-signs { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .pe-domain { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .yk .nm .pe-domain h4 { line-height: 24px; }
+}
+.am .pe-row label.nm-opt:has(> input[type=radio]) { min-height: 44px; }

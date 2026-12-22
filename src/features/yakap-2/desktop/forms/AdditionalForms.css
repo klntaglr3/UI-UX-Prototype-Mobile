@@ -1,0 +1,60 @@
+/* Iisang sukat para sa lahat ng additional forms, kapareho ng main sections (AssessModal.css). */
+
+/* titles */
+.yk .nm.am .af-card :is(.nm-group > h3, .or > h3) { font-size: 17px; line-height: 24px; font-weight: 600; color: var(--slate-800); }
+.yk .nm.am .af-card :is(.pe-title, .pe-domain h4, .hs-redflags h4) { font-size: 15px; line-height: 22px; }
+
+/* field labels at tanong */
+.yk .nm.am .af-card :is(.nm-field > span:not(.dd), .nm-field legend) { font-size: 14.5px; line-height: 20px; font-weight: 500; color: var(--slate-600); }
+.yk .nm.am .af-card :is(.hs-part, .ad-part, .pe-row) .nm-field[role=radiogroup] > span { font-size: 15px; line-height: 22px; color: var(--slate-700); }
+
+/* maliliit na text */
+.yk .nm.am .af-card :is(.nm-hint, .pe-count, .pe-source, .pe-none, .pl-link, .hs-redflags p) { font-size: 14px; line-height: 20px; }
+
+/* controls */
+.yk .nm.am .af-card .nm-inline label.nm-opt:has(> input[type=radio]) { min-height: 44px; }
+.yk .nm.am .af-card .or-toggle button { height: 44px; padding-block: 0; font-size: 15px; }
+.yk .nm.am .af-card .hs-pair .nm-field textarea { min-height: 76px; }
+
+/* checkbox cards */
+.yk .nm.am .af-card .pe-signs div.nm-opt { min-height: 52px; }
+.yk .nm.am .af-card .pe-signs div.nm-opt > label.nm-opt { min-height: 50px; }
+.yk .nm.am .af-card .pe-none { min-height: 52px; }
+.yk .nm.am .af-card .pe-domain h4 { line-height: 52px; }
+
+@media (max-width: 640px) {
+  .yk .nm.am .af-card .pe-domain h4 { line-height: 22px; }
+}
+
+/* mahahabang choices: lumapad ayon sa text */
+.yk .nm.am .af-card .ad-part .nm-inline label.nm-opt:has(> input[type=radio]) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 140px !important;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 44px;
+  padding: 8px 16px !important;
+  white-space: normal !important;
+}
+
+@media (max-width: 640px) {
+  .yk .nm.am .af-card .ad-part .nm-inline label.nm-opt:has(> input[type=radio]) {
+    flex: 1 1 100% !important;
+  }
+}
+
+/* smooth collapse / expand */
+.af-wrap { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility .3s; }
+.af-wrap.is-open { grid-template-rows: 1fr; visibility: visible; }
+.af-clip { min-height: 0; overflow: hidden; transition: overflow .3s allow-discrete; }
+/* visible kapag bukas na, para hindi maputol ang dropdown menus */
+.af-wrap.is-open > .af-clip { overflow: visible; }
+.yk .nm.am .af-card .af-body { margin: 0; padding: 16px; }
+.af-head { transition: border-color .3s; border-bottom: 1px solid transparent !important; }
+.af-card:has(> .af-wrap.is-open) > .af-head { border-bottom-color: #e8eef5 !important; border-radius: 9px 9px 0 0; }
+
+@starting-style { .af-wrap.is-open { grid-template-rows: 0fr; } }
+
+@media (max-width: 640px) { .yk .nm.am .af-card .af-body { padding: 8px; } }
+@media (prefers-reduced-motion: reduce) { .af-wrap, .af-clip, .af-head { transition: none; } }
