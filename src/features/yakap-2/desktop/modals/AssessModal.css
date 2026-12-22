@@ -308,3 +308,36 @@
 @media (min-width: 1101px) {
   .yk .nm.am[data-layout=redesign][open] :is(.nm-head, .nm-nav, .am-side) { background: var(--white); }
 }
+
+.nm.am-assess .am-side .nm-nav { display: none; }
+@media (min-width: 1101px) {
+  .nm.am-assess[data-layout=redesign] .am-side { overflow-y: auto; }
+  .nm.am-assess[data-layout=redesign] .am-side .nm-nav { display: flex; flex: none; overflow: visible; margin-top: 16px; padding: 16px 0 0; }
+}
+.nm.am-assess[data-layout=redesign] .am-body > section { display: none; margin: 0; padding-top: 0; border: 0; animation: am-tab-in .28s ease both; }
+.nm.am-assess[data-layout=redesign] .am-body[data-tab="0"] > section:nth-of-type(1),
+.nm.am-assess[data-layout=redesign] .am-body[data-tab="1"] > section:nth-of-type(2),
+.nm.am-assess[data-layout=redesign] .am-body[data-tab="2"] > section:nth-of-type(3),
+.nm.am-assess[data-layout=redesign] .am-body[data-tab="3"] > section:nth-of-type(4),
+.nm.am-assess[data-layout=redesign] .am-body[data-tab="4"] > section:nth-of-type(5),
+.nm.am-assess[data-layout=redesign] .am-body[data-tab="5"] > section:nth-of-type(6),
+.nm.am-assess[data-layout=redesign] .am-body[data-tab="6"] > section:nth-of-type(7) { display: block; }
+
+@keyframes am-tab-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .nm.am-assess[data-layout=redesign] .am-body > section { animation: none; } } 
+
+/* ---------- Collapsible visit details ---------- */
+.am-fold { display: none; }
+.am-clip, .am-inner { display: contents; }
+
+@media (min-width: 1101px) {
+  .nm.am.am-assess[data-layout=redesign] .am-fields { gap: 0; }
+  .yk .nm.am.am-assess[data-layout=redesign] .am-fold { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0; font-size: 15px; font-weight: 600; color: var(--slate-800); }
+  .am-fold svg { transition: rotate .3s ease; }
+  .am-fold[aria-expanded=true] svg { rotate: 180deg; }
+  .nm.am.am-assess[data-layout=redesign] .am-clip { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s ease, visibility .3s; }
+  .nm.am.am-assess[data-layout=redesign] .is-folded .am-clip { grid-template-rows: 0fr; visibility: hidden; }
+  .nm.am.am-assess[data-layout=redesign] .am-inner { display: block; min-height: 0; overflow: hidden; margin: 0 -4px; padding: 0 4px; }
+  .nm.am.am-assess[data-layout=redesign] .am-inner > * { display: block; margin-top: 16px; }
+  .nm.am.am-assess[data-layout=redesign] .am-inner > :last-child { margin-bottom: 4px; }
+}

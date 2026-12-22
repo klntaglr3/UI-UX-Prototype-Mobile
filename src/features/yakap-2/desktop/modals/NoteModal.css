@@ -247,3 +247,71 @@ html:not(.show-switchers) .yk .nm :is(.nm-layouts, .vp) { display: none; }
   .yk .nm[data-layout=redesign] .nm-nav button,
   .yk .nm[data-layout=redesign] .nm-nav button[aria-current] { box-shadow: 0 1px 2px rgb(15 23 42 / .03), 0 4px 16px -6px rgb(15 23 42 / .08); }
 }
+/* bahagyang mas mahabang patient card, Original layout lang */
+@media (min-width: 641px) {
+  .nm.md-note[data-layout=original] .nm-head .nm-pcard { box-sizing: border-box; width: 380px; max-width: 100%; }
+}
+
+/* ---------- Redesign: mas malinis na sidebar ---------- */
+@media (min-width: 1101px) {
+  .nm[data-layout=redesign] .nm-head { padding-bottom: 16px; }
+
+  /* visit details sa sariling container */
+  .nm[data-layout=redesign] .nm-side { box-sizing: border-box; padding: 16px; border: 1px solid var(--slate-200); border-radius: 10px; background: var(--white); }
+  .nm[data-layout=redesign] .nm-side__title { padding-right: 40px; font-size: 15px; line-height: 22px; }
+  .nm[data-layout=redesign] .nm-more { top: 10px; right: 10px; }
+  .yk .nm[data-layout=redesign] .nm-more__btn { width: 32px; height: 32px; border-color: transparent; background: transparent; box-shadow: none; }
+  .nm[data-layout=redesign] .nm-when { margin-top: 12px; font-size: 14px; line-height: 20px; }
+  .nm[data-layout=redesign] .nm-break { height: 4px; border-top: 1px solid var(--slate-100); margin-top: 4px; }
+
+  /* isang linya lang sa pagitan, at manipis na scrollbar */
+  .nm[data-layout=redesign] .nm-nav { gap: 10px; padding-top: 16px; border-top: 1px solid var(--slate-200); scrollbar-width: thin; scrollbar-color: var(--slate-300) transparent; }
+  .nm[data-layout=redesign] .nm-nav::before { display: none; }
+}
+
+@media (min-width: 1101px) {
+  /* soft shadow, gaya ng patient card */
+  .nm[data-layout=redesign] .nm-side { box-shadow: 0 2px 6px rgb(15 23 42 / .04), 0 10px 24px -12px rgb(15 23 42 / .14); }
+
+  /* isang section lang kada tab */
+  .nm.md-note[data-layout=redesign] .am-body > section { display: none; margin: 0; padding-top: 0; border: 0; }
+  .nm.md-note[data-layout=redesign] .am-body[data-tab="0"] > section:nth-of-type(1),
+  .nm.md-note[data-layout=redesign] .am-body[data-tab="1"] > section:nth-of-type(2),
+  .nm.md-note[data-layout=redesign] .am-body[data-tab="2"] > section:nth-of-type(3),
+  .nm.md-note[data-layout=redesign] .am-body[data-tab="3"] > section:nth-of-type(4),
+  .nm.md-note[data-layout=redesign] .am-body[data-tab="4"] > section:nth-of-type(5),
+  .nm.md-note[data-layout=redesign] .am-body[data-tab="5"] > section:nth-of-type(6),
+  .nm.md-note[data-layout=redesign] .am-body[data-tab="6"] > section:nth-of-type(7) { display: block; }
+
+}
+/* ---------- Smooth na lipat ng tabs ---------- */
+@media (min-width: 1101px) {
+  /* papasok ang napiling section */
+  .nm.md-note[data-layout=redesign] .am-body > section { animation: nm-tab-in .28s ease both; }
+
+  /* kulay at border ng tabs */
+  .yk .nm[data-layout=redesign] .nm-nav button { transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+  .nm[data-layout=redesign] .nm-nav button::before { transition: background-color .2s ease, color .2s ease; }
+}
+
+@keyframes nm-tab-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nm.md-note[data-layout=redesign] .am-body > section { animation: none; }
+  .yk .nm[data-layout=redesign] .nm-nav button,
+  .nm[data-layout=redesign] .nm-nav button::before { transition: none; }
+}
+
+
+/* check kapag kumpleto na ang section */
+.nm-done { display: none; }
+@media (min-width: 1101px) {
+  .nm[data-layout=redesign] .nm-nav button { counter-increment: step; }
+  .nm[data-layout=redesign] .nm-nav button::before { counter-increment: none; }
+  .nm[data-layout=redesign] .nm-nav button[data-done]::before { display: none; }
+  .nm[data-layout=redesign] .nm-done { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--emerald-500); color: var(--white); }
+  .nm[data-layout=redesign] .nm-done svg { width: 16px; height: 16px; }
+}

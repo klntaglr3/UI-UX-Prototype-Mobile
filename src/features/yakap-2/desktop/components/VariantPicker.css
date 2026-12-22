@@ -77,3 +77,19 @@
 .yk .nm.am[data-variant=delight] .nm-body label.nm-opt:has(> input):not(div.nm-opt > label) { box-shadow: 0 1px 2px rgb(15 23 42 / .04); }
 
 .yk .nm.am[data-variant=delight] .nm-group:has(.nm-search ul) { position: relative; z-index: 3; }
+
+/* ---------- Glass Soft: Glass na background, Delight na shadow ---------- */
+.vp-dot--glass-soft { border-color: var(--slate-300); background: linear-gradient(92deg, var(--slate-100), var(--cyan-100)); }
+
+.yk .nm.am[data-variant=glass-soft] :is(.nm-group, .nm-card, .am-fields) {
+  border-color: rgb(203 213 225 / .55);
+  background: linear-gradient(92deg, rgb(241 245 249 / .15) 0%, rgb(207 250 254 / .15) 100%);
+  -webkit-backdrop-filter: blur(32px);
+  backdrop-filter: blur(32px);
+  box-shadow:
+    0 2px 6px rgb(15 23 42 / .04),
+    0 10px 30px -8px rgb(15 23 42 / .10),
+    inset 0 0 0 1px rgb(255 255 255 / .9);
+}
+
+.yk .nm.am[data-variant=glass-soft] .nm-group:has(.nm-search ul) { position: relative; z-index: 3; }

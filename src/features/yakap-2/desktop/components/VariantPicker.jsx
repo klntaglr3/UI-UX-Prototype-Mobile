@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SwatchIcon, CheckIcon } from '@heroicons/react/24/outline'
 import './VariantPicker.css'
 
-export const VARIANTS = [['original', 'Original'], ['glass', 'Glass'], ['frost', 'Frost'], ['mist', 'Mist'], ['soft', 'Soft'], ['delight', 'Delight']]
+export const VARIANTS = [['original', 'Original'], ['glass', 'Glass'], ['frost', 'Frost'], ['mist', 'Mist'], ['soft', 'Soft'], ['delight', 'Delight'], ['glass-soft', 'Glass Soft']]
 
 export default function VariantPicker({ value, onChange }) {
   const root = useRef(null)

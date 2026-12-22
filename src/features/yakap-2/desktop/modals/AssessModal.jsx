@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { XMarkIcon } from '@heroicons/react/24/outline'
+import { XMarkIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
 import { ArrowDownOnSquareIcon } from '@heroicons/react/20/solid'
 import { MinimalisticMagnifierIcon } from '@solar-icons/react/linear/minimalistic-magnifier'
 import { Blank } from '../components/NoteFields'
-import NoteSections from '../components/NoteSections'
-import { PatientCard } from './NoteModal'
+import NoteSections, { SECTIONS } from '../components/NoteSections'
+import { PatientCard, REQUIRED } from './NoteModal'
+import { CheckIcon as SolarCheckIcon } from '@solar-icons/react/linear/check'
 import VariantPicker from '../components/VariantPicker'
 import useVariant from '../hooks/useVariant'
 import './NoteModal.css'
@@ -16,6 +17,15 @@ export default function AssessModal({ patient: p, onClose, onAction }) {
   const dialog = useRef(null)
   const [now] = useState(() => new Date())
   const [error, setError] = useState('')
+  const [tab, setTab] = useState(0)
+  const [folded, setFolded] = useState(false)
+  const body = useRef(null)
+  const [done, setDone] = useState([])
+  const check = () => {
+    const data = new FormData(body.current.closest('form'))
+    setDone(Object.keys(REQUIRED).filter((i) => REQUIRED[i].every((n) => String(data.get(n) || '').trim())).map(Number))
+  }
+  const openTab = (i) => { setTab(i); body.current.scrollTop = 0 }
   const [variant, pickVariant] = useVariant()
 
   const [layout, setLayout] = useState(() => {
@@ -37,7 +47,7 @@ export default function AssessModal({ patient: p, onClose, onAction }) {
   const save = (e) => {
     const data = new FormData(e.currentTarget.form)
     const missing = [['date', 'Date'], ['time', 'Time'], ['provider', 'Provider']].filter(([k]) => !data.get(k)?.trim()).map(([, l]) => l)
-    if (missing.length) return setError(`Required: ${missing.join(', ')}`)
+    if (missing.length) { setFolded(false); return setError(`Required: ${missing.join(', ')}`) }
     onAction?.('Save assessment', p, data)
     onClose()
   }
@@ -51,11 +61,13 @@ export default function AssessModal({ patient: p, onClose, onAction }) {
           ))}
         </div>
         <VariantPicker value={variant} onChange={pickVariant} /><button type="button" aria-label="Close" onClick={onClose}><XMarkIcon /></button></header>
-      <form className="am-form" onSubmit={(e) => e.preventDefault()} onChange={() => setError('')}>
+      <form className="am-form" onSubmit={(e) => e.preventDefault()} onChange={() => { setError(''); check() }}>
         <div className="am-main">
           <aside className="am-side">
             <PatientCard patient={p} full />
-            <div className="am-fields">
+            <div className={`am-fields ${folded ? 'is-folded' : ''}`}>
+            <button type="button" className="am-fold" aria-expanded={!folded} onClick={() => setFolded(!folded)}>Visit details<ChevronDownIcon aria-hidden="true" /></button>
+            <div className="am-clip"><div className="am-inner">
             <fieldset>
               <legend>Date / Time *</legend>
               <div className="am-when">
@@ -67,10 +79,15 @@ export default function AssessModal({ patient: p, onClose, onAction }) {
               <span className="am-search"><input name="provider" placeholder="Search..." autoComplete="off" /><MinimalisticMagnifierIcon aria-hidden="true" /></span>
             </label>
             <label><span>Reason for Consultation</span><textarea name="reason" rows="2" /></label>
+            </div></div>
             </div>
             <dl>{info.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || '-'}</dd></div>)}</dl>
+            <nav className="nm-nav" aria-label="Note sections">
+              {SECTIONS.map((s, i) => <button type="button" key={s} aria-current={i === tab ? 'step' : undefined} data-done={done.includes(i) || undefined} onClick={() => openTab(i)}>{done.includes(i) && <span className="nm-done" role="img" aria-label="Complete"><SolarCheckIcon aria-hidden="true" /></span>}{s}</button>)}
+            </nav>
           </aside>
-          <div className="nm-body am-body">
+          <div className="nm-body am-body" ref={body} data-tab={tab}>
+
             <Blank.Provider value={true}><NoteSections /></Blank.Provider>
           </div>
         </div>

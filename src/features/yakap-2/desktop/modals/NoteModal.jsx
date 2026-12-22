@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { XMarkIcon, UserIcon, CalendarIcon, ClockIcon, CheckIcon, ArrowsRightLeftIcon, PaperClipIcon, CalendarDaysIcon, EllipsisVerticalIcon } from '@heroicons/react/24/outline'
 import { DocumentDuplicateIcon, UsersIcon, PrinterIcon, ArrowDownOnSquareIcon } from '@heroicons/react/20/solid'
+import { CheckIcon as SolarCheckIcon } from '@solar-icons/react/linear/check'
 import NoteSections, { SECTIONS } from '../components/NoteSections'
 import VariantPicker from '../components/VariantPicker'
 import useVariant from '../hooks/useVariant'
 import './NoteModal.css'
 import './AssessModal.css'
+
+// halimbawa lang: section number (0 = una) : `name` ng required fields
+export const REQUIRED = {
+  1: ['language'],
+  2: ['surgery', 'family-known', 'smoking', 'alcohol', 'drugs', 'active'],
+  5: ['fatsalt', 'vegetables', 'fruits', 'activity', 'diabetes', 'risk'],
+}
 
 const TOOLS = [['Transfer', ArrowsRightLeftIcon], ['Copy', DocumentDuplicateIcon], ['Care team', UsersIcon], ['Attachments', PaperClipIcon], ['Schedule', CalendarDaysIcon], ['Print', PrinterIcon]]
 
@@ -35,6 +43,12 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
   const body = useRef(null)
   const nav = useRef(null)
   const [active, setActive] = useState(0)
+  const [done, setDone] = useState('')
+  const check = () => {
+    const data = new FormData(body.current)
+    setDone(Object.keys(REQUIRED).filter((i) => REQUIRED[i].every((n) => String(data.get(n) || '').trim())).join(','))
+  }
+  useEffect(check)
   const [variant, pickVariant] = useVariant()
   const [layout, setLayout] = useState(() => {
     try { return localStorage.getItem('note-layout') || 'original' } catch { return 'original' }
@@ -62,13 +76,19 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
   const spy = () => {
     const el = body.current
     if (el.scrollTop > 0) setError(true) // the original shows the notice once the form is scrolled
+    if (tabbed()) return
     const top = el.getBoundingClientRect().top + 80
     let current = 0
     sections().forEach((s, i) => { if (s.getBoundingClientRect().top <= top) current = i })
     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) current = SECTIONS.length - 1
     setActive(current)
   }
-  const go = (i) => sections()[i].scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const tabbed = () => layout === 'redesign' && window.matchMedia('(min-width: 1101px)').matches
+  const go = (i) => {
+    if (!tabbed()) return sections()[i].scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setActive(i)
+    body.current.scrollTop = 0
+  }
   const submit = (action) => {
     setError(true) // demo: replace with real required-field validation
     if (action === 'Save') setUpdated(new Date().toLocaleString('en-US').replace(',', ''))
@@ -108,9 +128,9 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
 
       <div className="nm-main">
         <nav ref={nav} className="nm-nav" aria-label="Note sections">
-          {SECTIONS.map((s, i) => <button type="button" key={s} aria-current={i === active ? 'step' : undefined} onClick={() => go(i)}>{s}</button>)}
+          {SECTIONS.map((s, i) => <button type="button" key={s} aria-current={i === active ? 'step' : undefined} data-done={done.split(',').includes(String(i)) || undefined} onClick={() => go(i)}>{done.split(',').includes(String(i)) && <span className="nm-done" role="img" aria-label="Complete"><SolarCheckIcon aria-hidden="true" /></span>}{s}</button>)}
         </nav>
-        <form className="nm-body am-body" ref={body} onScroll={spy} onSubmit={(e) => e.preventDefault()}>
+        <form className="nm-body am-body" data-tab={active} ref={body} onScroll={spy} onChange={check} onSubmit={(e) => e.preventDefault()}>
           <NoteSections />
         </form>
       </div>
