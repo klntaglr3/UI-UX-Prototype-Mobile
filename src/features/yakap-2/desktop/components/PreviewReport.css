@@ -9,6 +9,8 @@
 .pr-bar { display: flex; flex: none; gap: 12px; padding: 12px 24px; }
 .yk .pr .pr-btn { display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: 128px; height: 38px; border: 1px solid var(--slate-300); border-radius: 6px; background: var(--white); color: var(--slate-800); font-weight: 500; text-decoration: none; }
 .pr-doc { flex: 1; min-height: 0; width: 100%; border: 0; background: #282828; }
+.pr-fallback { display: grid; place-content: center; gap: 12px; height: 100%; padding: 24px; background: var(--white); color: var(--slate-700); text-align: center; }
+.pr-fallback a { color: var(--brand); font-weight: 600; }
 @keyframes pr-in { from { translate: 100% 0; } to { translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .pr[open] { animation: none; } }
 @media (max-width: 640px) { .yk .pr .pr-btn { flex: 1; } }
