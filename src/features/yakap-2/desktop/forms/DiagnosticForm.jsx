@@ -1,41 +1,55 @@
 import { useState } from 'react'
 import { TrashIcon } from '@heroicons/react/24/outline'
-import { PlusIcon } from '@heroicons/react/20/solid'
 import Dropdown from '../components/Dropdown'
-import { Radios } from '../components/NoteFields'
+import { Condition, Radios, Text } from '../components/NoteFields'
 import './OptometryForm.css'
 import './DiagnosticForm.css'
 
-// Galing sa screenshots. Palitan ng totoong listahan.
-const LAB = ['Hematology: HEMOGLOBIN', 'Hematology: HEMATOCRIT', 'Hematology: DIFFERENTIAL COUNT']
-const IMAGING = ['EMG-NCV: Initial 2 Segments', 'Skeletal X-Ray']
+// Palitan ng kumpletong listahan ng services
+const LAB = [
+  'Complete Blood Count', 'Urine HCG Pregnancy Test', 'Urinalysis', 'Urinary Albumin-Creatinine Ratio', 'HBsAg Test', 'HIV Rapid Diagnostic Test',
+  'Rapid Plasma Reagin (RPR)', 'VDRL', 'Blood Smear Microscopy for Malaria', 'Rapid Diagnostic Test for Malaria', 'Filariasis Test Strip',
+  'Blood Smear Microscopy for Filariasis', 'Fasting Blood Sugar (FBS)', 'HbA1c', 'Oral Glucose Tolerance Test (OGTT)', 'Fecalysis', 'Fecalysis (Kato-Katz)',
+  'Fecal Occult Blood Test (gFOBT)', 'Fecal Immunochemical Test (FIT)', 'Lipid Profile', 'Alpha Fetoprotein (AFP)', 'ALT / SGPT', 'AST / SGOT',
+  'Serum Creatinine', 'Pap Smear Cytology', 'Visual Inspection with Acetic Acid (VIA)', 'Sputum Smear Microscopy', 'Alkaline Phosphatase (ALP)',
+  'Serum Albumin', 'Serum Electrolytes',
+]
+const IMAGING = ['Chest X-Ray', 'Low Dose Chest CT Scan', 'Breast Ultrasound', 'Liver Ultrasound', 'Mammography', '12-Lead ECG', 'Colonoscopy', 'Spirometry']
 
-function Row({ name, options, onRemove }) {
-  const [type, setType] = useState('')
-  return (
-    <div className="dg-row">
-      <div className="nm-field">
-        <span>Type of Service</span>
-        <Dropdown label="Type of Service" name={`${name} type`} value={type} options={options} onChange={setType} />
-      </div>
-      <Radios label="Doctor Recommendation" name={`${name} recommendation`} options={['Yes', 'No']} stacked />
-      <Radios label="Client Refused" name={`${name} refused`} options={['Yes', 'No']} stacked />
-      {onRemove ? <button type="button" className="or-del" aria-label="Remove service" onClick={onRemove}><TrashIcon /></button> : <span />}
+const Answers = ({ name }) => (
+  <>
+    <Radios label="Doctor Recommendation *" name={`${name} recommendation`} options={['Yes', 'No']} stacked />
+    <div className="nm-field">
+      <span>Client</span>
+      <Condition group={`${name} client`} label="Refuse" />
     </div>
-  )
-}
+  </>
+)
 
-function Service({ title, addLabel, options }) {
-  const [others, setOthers] = useState([])
+function Service({ title, options }) {
+  const [picked, setPicked] = useState([])
   return (
     <div className="nm-group">
-      <h3>{title} Service</h3>
-      <Row name={`${title} primary`} options={options} />
-      {others.length > 0 && <h3>Other {title} Service</h3>}
-      {others.map((id) => (
-        <Row key={id} name={`${title} other-${id}`} options={options} onRemove={() => setOthers(others.filter((x) => x !== id))} />
+      <h3>{title} *</h3>
+      <p className="nm-hint">Select at least one. Only the selected tests appear below.</p>
+      <div className="nm-field">
+        <Dropdown searchable label={`Search ${title} services`} placeholder={`Search ${title.toLowerCase()} services...`}
+          options={options.filter((o) => !picked.includes(o))} onChange={(o) => setPicked([...picked, o])} />
+      </div>
+
+      {picked.map((test) => (
+        <div className="dg-row" key={test}>
+          <label className="nm-field"><span>Type of Service</span><input className="nm-readonly" name={`${title} service`} value={test} readOnly /></label>
+          <Answers name={`${title} ${test}`} />
+          <button type="button" className="or-del" aria-label={`Remove ${test}`} onClick={() => setPicked(picked.filter((x) => x !== test))}><TrashIcon /></button>
+        </div>
       ))}
-      <button type="button" className="nm-btn or-add" onClick={() => setOthers([...others, Date.now()])}><PlusIcon />{addLabel}</button>
+
+      <div className="dg-row">
+        <div><Text label="Not on the listed services" name={`${title} unlisted`} /></div>
+        <Answers name={`${title} unlisted`} />
+        <span />
+      </div>
     </div>
   )
 }
@@ -43,8 +57,8 @@ function Service({ title, addLabel, options }) {
 export default function DiagnosticForm() {
   return (
     <div className="or">
-      <Service title="Laboratory" addLabel="Add Other Lab Services" options={LAB} />
-      <Service title="Imaging" addLabel="Add Other Imaging Services" options={IMAGING} />
+      <Service title="Laboratory" options={LAB} />
+      <Service title="Imaging" options={IMAGING} />
     </div>
   )
 }

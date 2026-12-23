@@ -2,7 +2,14 @@ import { createContext, useContext, useId, useState } from 'react'
 
 // true = new form: ignore the sample values
 export const Blank = createContext(false)
-
+// click ulit sa naka-select na chip para matanggal
+export const clearable = {
+  onPointerDown: (e) => { e.target.dataset.was = e.target.checked },
+  onClick: (e) => {
+    if (e.target.dataset.was === 'true') e.target.checked = false
+    delete e.target.dataset.was
+  },
+}
 // A question with its choices. Yes/No questions can sit on one row (.nm-q) unless `stacked`.
 export function Question({ label, stacked, children }) {
   const id = useId()
@@ -14,11 +21,11 @@ export function Question({ label, stacked, children }) {
   )
 }
 
-export const Radios = ({ label, name, options, value, keep, stacked }) => {
+export const Radios = ({ label, name, options, value, keep, stacked, format }) => {
   const blank = useContext(Blank) && !keep
   return (
     <Question label={label} stacked={stacked || !options.includes('Yes')}>
-      {options.map((o) => <label className="nm-opt" key={o}><input type="radio" name={name} value={o} defaultChecked={!blank && o === value} />{o}</label>)}
+      {options.map((o) => <label className="nm-opt" key={o}><input type="radio" name={name} value={o} defaultChecked={!blank && o === value} {...(keep ? {} : clearable)} />{format ? format(o) : o}</label>)}
     </Question>
   )
 }
@@ -36,8 +43,8 @@ export function RadioChip({ name, value, hint, initial }) {
   const pick = (e) => { if (e.target.value) e.target.parentElement.querySelector('input[type=radio]').checked = true; e.target.classList.toggle('is-filled', !!e.target.value) }
   return (
     <span className="nm-opt">
-      <label className="nm-opt"><input type="radio" name={name} value={value} defaultChecked={!blank && initial} />{value}</label>
-      <input className="nm-chip" aria-label={hint} name={hint} placeholder={hint} size={hint.length} onChange={pick} />
+      <label className="nm-opt"><input type="radio" name={name} value={value} defaultChecked={!blank && initial} {...clearable} />{value}</label>
+      <textarea className="nm-remarks" aria-label={hint} name={hint} placeholder={`${hint}...`} rows="3" onChange={pick} />
     </span>
   )
 }

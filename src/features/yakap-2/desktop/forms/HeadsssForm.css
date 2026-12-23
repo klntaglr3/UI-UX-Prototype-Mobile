@@ -39,3 +39,26 @@
 @media (max-width: 640px) {
   .af-card > .af-body:not([hidden]) { padding: 8px; }
 }
+/* fewer dividers: none between questions, one before Red Flags */
+.yk .nm.am .hs-part .nm-field[role=radiogroup] { padding-bottom: 0; border-bottom: 0; }
+.yk .nm.am .hs-part .hs-redflags { padding-top: 24px; border-top: 1px solid var(--slate-200); }
+/* questions in two columns */
+@media (min-width: 1101px) {
+  .yk .nm.am .am-body .hs-part .hs-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; align-items: start; }
+  /* questions that are not inside .hs-pair (Activity, Drugs) */
+  .yk .nm.am .am-body .nm-group.hs-part { column-gap: 32px; }
+  .yk .nm.am .am-body .nm-group.hs-part > .nm-field[role=radiogroup] { grid-column: span 3; }
+  /* checkboxes inside a half column */
+  .yk .nm.am .am-body .hs-pair .nm-two.hs-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}@media (min-width: 1101px) {
+  /* Home: text area as tall as the checkbox column */
+  .yk .nm.am .am-body .hs-part .hs-pair:has(textarea) { align-items: stretch; }
+  .yk .nm.am .am-body .hs-pair > label.nm-field:has(textarea) { display: flex; flex-direction: column; }
+  .yk .nm.am .nm-body .hs-pair > label.nm-field textarea { flex: 1; height: auto; min-height: 120px; }
+
+  /* Drugs: last question takes the whole row, so its choices fit in one line */
+  .yk .nm.am .am-body .nm-group.hs-part > .nm-field[role=radiogroup]:has(input[name=hs-substances]) { grid-column: 1 / -1; }
+
+  /* Safety: three columns */
+  .yk .nm.am .am-body .hs-part .hs-pair:has(input[name=hs-safe-home]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

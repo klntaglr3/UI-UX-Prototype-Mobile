@@ -5,8 +5,7 @@ import { Immunization } from './PediatricForm'
 import './OptometryForm.css'
 import './PediatricForm.css'
 import './AdolescentForm.css'
-import tanner from '../assets/tanner.png'
-
+import TannerGuide from './TannerGuide'
 const PUBIC = ['No hair', 'Downy hair', 'Scant terminal hair', 'Terminal hair that fills the entire triangle overlying the pubic region', 'Terminal hair that extends beyond the inguinal crease onto the thigh']
 const BREAST = ['No glandular breast tissue palpable', 'Breast bud palpable under the areola (1st pubertal sign in females)', 'Breast tissue palpable outside areola; no areolar development', 'Areola elevated above the contour of the breast, forming a “double scoop” appearance', 'The areolar mound recedes into a single breast contour with areolar hyperpigmentation, papillae development, and nipple protrusion']
 const GENITAL = ['Testicular volume < 4 ml or long axis < 2.5 cm', '4–8 ml (or 2.5 to 3.3 cm long), 1st pubertal sign in males', '9–12 ml (or 3.4 to 4.0 cm long)', '15–20 ml (or 4.1 to 4.5 cm long)', '> 20 ml (or > 4.5 cm long)']
@@ -57,8 +56,9 @@ export default function AdolescentForm({ onOpen }) {
   const assessed = rating === 'Assessed (with consent/assent)'
   const yes = Object.values(answers).filter((a) => a === 'Oo').length
 
-  const track = ({ target: { type, name, value } }) => {
-    if (type !== 'radio') return
+const track = ({ target: { type, name, value: picked, checked } }) => {
+  if (type !== 'radio') return
+  const value = checked ? picked : ''
     if (name === 'rapid-living') return setLiving(value)
     const n = Number(name.replace('rapid-', ''))
     if (n) setAnswers((a) => ({ ...a, [n - 1]: value }))
@@ -66,15 +66,11 @@ export default function AdolescentForm({ onOpen }) {
 
   return (
     <div className="or">
-      <Immunization />
-
-      <div className="nm-group nm-list ad-part" onChange={(e) => e.target.name === 'smr' && setRating(e.target.value)}>
+      <Immunization prefix="adolescent" />
+      <div className="nm-group nm-list ad-part" onChange={(e) => e.target.name === 'smr' && setRating(e.target.value)} onClick={(e) => e.target.name === 'smr' && setRating(e.target.checked ? e.target.value : '')}>
         <h3>Tanner Staging / Sexual Maturity Rating (SMR)</h3>
         <p className="nm-hint">If clinically indicated, ask for assent/consent and assure confidentiality. If the parent/guardian needs to step out, make sure all parties understand the procedure and the patient agrees to be examined without them.</p>
-        <figure className="ad-guide">
-          <img src={tanner} alt="Tanner stage illustrations for genital and pubic hair, breast, and pubic hair, stages I to V. Text descriptions appear when a stage is selected." />
-          <figcaption className="nm-hint">Image source: J Pediatr Endocrinol Metab. 2015;28(3-4):367-74</figcaption>
-        </figure>
+        <TannerGuide />
         <Radios label="Sexual Maturity Rating" name="smr" options={['Assessed (with consent/assent)', 'Not Assessed']} />
         {/* disabled kapag hindi assessed, para hindi masama sa submit */}
         <fieldset className="ad-smr" hidden={!assessed} disabled={!assessed}>
@@ -87,22 +83,22 @@ export default function AdolescentForm({ onOpen }) {
         </fieldset>
       </div>
 
-      <div className="nm-group nm-list ad-part" lang="fil" onChange={track}>
-        <h3>Rapid HEADSSS Assessment Tool</h3>
+      <div className="nm-group nm-list ad-part" lang="fil" onChange={track} onClick={track}>
+                <h3>Rapid HEEADSSS Assessment Tool</h3>
         <p className="nm-hint" lang="en">For patients aged 10–19 only. Ask for assent and consent, and interview the patient without the parent or guardian. You may change the order of questions for the patient’s comfort.</p>
         {STATUS.map(([label, key, options]) => <Radios key={key} label={label} name={`rapid-${key}`} options={options} stacked />)}
         {living === STATUS[2][2][1] && <Text label="Sino ang kasama?" name="rapid-living-other" />}
 
         <p className="nm-hint">Sagutin ng tapat ang mga sumusunod na katanungan. Ang sagot ay CONFIDENTIAL.</p>
         {QUESTIONS.map((q, i) => <Radios key={q} label={`${i + 1}. ${q}`} name={`rapid-${i + 1}`} options={['Hindi', 'Oo']} stacked />)}
-        <p className="pe-count" role="status" lang="en">{Object.keys(answers).length} of {QUESTIONS.length} answered</p>
+        <p className="pe-count" role="status" lang="en">{Object.values(answers).filter(Boolean).length} of {QUESTIONS.length} answered</p>
 
         {answers[SELF_HARM] === 'Oo' && (
           <p className="nm-warn" role="alert" lang="en"><ExclamationTriangleIcon /><span>Patient reports serious thoughts of ending their life. Assess immediate safety now and do not leave the patient alone until assessed.</span></p>
         )}
         {yes > 0 && (
           <div className="ad-prompt" lang="en">
-            <span>{yes} “Oo” answer(s). Proceed to the full HEADSSS questionnaire.</span>
+            <span>{yes} “Oo” answer(s). Proceed to the full HEEADSSS questionnaire.</span>
             <button type="button" className="nm-btn" onClick={() => onOpen('HEEADSSS Assessment Form')}>Open HEEADSSS Form</button>
           </div>
         )}

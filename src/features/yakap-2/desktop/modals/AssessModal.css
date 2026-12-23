@@ -341,3 +341,114 @@
   .nm.am.am-assess[data-layout=redesign] .am-inner > * { display: block; margin-top: 16px; }
   .nm.am.am-assess[data-layout=redesign] .am-inner > :last-child { margin-bottom: 4px; }
 }
+
+@media (min-width: 1101px) {
+  .nm.md-note[data-layout=redesign] .am-body[data-tab="7"] > section:nth-of-type(8),
+  .nm.md-note[data-layout=redesign] .am-body[data-tab="8"] > section:nth-of-type(9),
+  .nm.md-note[data-layout=redesign] .am-body[data-tab="9"] > section:nth-of-type(10) { display: block; }
+}
+.nm.am-assess[data-layout=redesign] .am-body[data-tab="7"] > section:nth-of-type(8),
+.nm.am-assess[data-layout=redesign] .am-body[data-tab="8"] > section:nth-of-type(9),
+.nm.am-assess[data-layout=redesign] .am-body[data-tab="9"] > section:nth-of-type(10) { display: block; }
+
+/* ---------- Ayos ng tabs sa Health Screening sidebar ---------- */
+@media (min-width: 1101px) {
+  .nm.am-assess[data-layout=redesign] .am-side .nm-nav { margin: 0; padding: 16px 0 4px; border-right: 0; border-top: 1px solid var(--slate-200); }
+}
+
+/* ---------- Hint = subtitle: dikit sa title ---------- */
+.yk .nm.am .nm-group > h3 + .nm-hint { margin-top: -22px; line-height: 20px; }
+.yk .nm.am .nm-group.nm-list > h3 + .nm-hint { margin-top: -14px; }
+
+/* ---------- Linya sa ilalim ng card header ---------- */
+.yk .nm.am .nm-group > h3 { padding-bottom: 14px; border-bottom: 1px solid var(--slate-200); }
+
+/* may subtitle: nasa ilalim ng subtitle ang linya */
+.yk .nm.am .nm-group > h3:has(+ .nm-hint) { padding-bottom: 0; border-bottom: 0; }
+.yk .nm.am .nm-group > h3 + .nm-hint { margin-bottom: 0; padding-bottom: 14px; border-bottom: 1px solid var(--slate-200); }
+/* required asterisk na pula */
+::highlight(required) { color: var(--red-500); }
+
+/* ---------- Pantay na 24px spacing ---------- */
+/* pagitan ng cards, kahit nasa magkaibang wrapper */
+.yk .nm.am .am-body section .nm-group { margin: 0; }
+.yk .nm.am .am-body section .nm-group:not(:last-child),
+.yk .nm.am .am-body section > div:not(:last-child) > .nm-group:last-child { margin-bottom: 32px; }
+
+/* loob ng card */
+.yk .nm.am .am-body section .nm-group { row-gap: 24px; padding: 24px; }
+.yk .nm.am .am-body .nm-group > h3 + .nm-hint { margin-top: -18px; }
+.yk .nm.am .am-body .nm-group.nm-list > h3 + .nm-hint { margin-top: -18px; }
+
+/* Additional Forms: may sariling gap na */
+.yk .nm.am .am-body section .or .nm-group { margin: 0; }
+.yk .nm.am .am-body section .or { gap: 32px; }
+
+/* dalawang tanong lang sa row: hati sa buong lapad */
+@media (min-width: 1101px) {
+  .yk .nm.am .am-body .nm-group > .nm-field:has(input:is([name=allergy-food], [name=allergy-med], [name=gyne-disease], [name=std])) { grid-column: span 3; }
+  .yk .nm.am .am-body .nm-group > label.nm-field:has(input[name=allergy-other]) { grid-column: 1 / -1; }
+}
+
+/* diet: pantay na columns */
+@media (min-width: 1101px) {
+  .yk .nm.am .am-body .nm-two:has(> .nm-opt input[name=diet]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- Mas maluwag na spacing: lahat ng forms ---------- */
+/* loob ng cards */
+.yk .nm.am .am-body section .nm-group { row-gap: 28px; column-gap: 24px; padding: 28px; }
+.yk .nm.am .am-body .nm-group > h3 + .nm-hint,
+.yk .nm.am .am-body .nm-group.nm-list > h3 + .nm-hint { margin-top: -22px; }
+
+/* checkbox cards */
+.yk .nm.am .am-body :is(.nm-two, .nm-four, .pe-signs) { gap: 24px; }
+
+/* rows at columns ng additional forms */
+.yk .nm.am .am-body :is(.or-two, .or-three, .or-row, .dg-row, .dx-row, .bp-range, .bp-top, .or-service, .or-other, .nm-card__body:not([hidden])) { gap: 28px 24px; }
+.yk .nm.am .am-body .hs-pair { gap: 28px; }
+.yk .nm.am .am-body .pe-row { padding-block: 16px; }
+
+/* pagitan ng cards sa Blood Pressure, kapareho ng ibang forms */
+.yk .nm.am .am-body .bp { gap: 32px; }
+.yk .nm.am .am-body section .bp .nm-group { margin: 0; }
+
+@media (max-width: 640px) {
+  .yk .nm.am .am-body section .nm-group { row-gap: 22px; padding: 18px; }
+  .yk .nm.am .am-body .nm-group > h3 + .nm-hint,
+  .yk .nm.am .am-body .nm-group.nm-list > h3 + .nm-hint { margin-top: -16px; }
+  .yk .nm.am .am-body :is(.nm-two, .nm-four, .pe-signs) { gap: 12px; }
+}
+
+/* ---------- Remarks text area sa ilalim ng radio choices ---------- */
+.yk .nm.am .nm-inline > span.nm-opt:has(> .nm-remarks) { display: contents; }
+.yk .nm.am .nm-body span.nm-opt > textarea.nm-remarks { display: none; }
+.yk .nm.am .nm-body span.nm-opt:has(input:checked) > textarea.nm-remarks { display: block; flex: 1 0 100%; width: 100%; height: 96px; margin-top: 4px; resize: vertical; }
+/* ---------- Allergies: specify field sa ilalim ng sariling tanong ---------- */
+@media (min-width: 641px) {
+  .yk .nm.am .am-body .nm-group > label.nm-field:has(input[name=allergy-food-specify]) { grid-column: 1 / span 3; }
+  .yk .nm.am .am-body .nm-group > label.nm-field:has(input[name=allergy-med-specify]) { grid-column: 4 / span 3; }
+}
+
+/* ---------- Iisang taas at laki ng text: input, dropdown, search ---------- */
+.yk .nm.am .nm-body :is(input:not([type=checkbox], [type=radio], [type=file], .nm-chip), select, .dd .dd__field) {
+  box-sizing: border-box;
+  height: 44px !important;
+  min-height: 44px;
+  font-size: 16px;
+}
+.yk .nm.am .nm-body .dd .dd__chevron { top: 12px; }
+/* ---------- Current medications: kapareho ng hati ng Allergies ---------- */
+@media (min-width: 641px) {
+  .yk .nm.am .am-body .nm-group > .nm-field:has(input[name=medications]) { grid-column: 1 / span 3; }
+  .yk .nm.am .am-body .nm-group > .nm-field:has(input[name=med-pndf]) { grid-column: 1 / span 3; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 10px; }
+  .yk .nm.am .am-body .nm-group > .nm-field:has(input[name=med-pndf]) > span { margin: 0; align-self: end; }
+  .yk .nm.am .am-body .nm-group > label.nm-field:has(input[name=med-other]) { grid-column: 4 / span 3; }
+}
+
+/* Healthcare Provider: katabi at kasinlapad ng ibang text field */
+.am .nm-group > div.nm-provider { grid-column: span 2; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 10px; align-self: stretch; }
+.yk .nm.am .nm-group > div.nm-provider > span { margin: 0; }
+.am .nm-group > div.nm-provider > span:first-child { align-self: end; }
+@media (max-width: 1100px) { .am .nm-group > div.nm-provider { grid-column: span 3; } }
+@media (max-width: 640px) { .am .nm-group > div.nm-provider { grid-column: 1 / -1; } }

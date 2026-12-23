@@ -74,8 +74,37 @@
 @media (prefers-reduced-motion: reduce) { .af-card:not([hidden]) { animation: none; } }
 
 /* ---------- Soft border at shadow sa ilalim ng search + tabs ---------- */
-.nm.am .af-search { padding-bottom: 8px; background: rgb(255 255 255 / .94); border-bottom: 1px solid var(--slate-200); box-shadow: 0 8px 16px -12px rgb(15 23 42 / .18); }
+.nm.am .af-search { padding-bottom: 8px; background: rgb(255 255 255 / .94); border-bottom: 1px solid transparent; box-shadow: none; transition: border-color .2s ease, box-shadow .2s ease; }
+.nm.am .af-search.is-stuck { border-bottom-color: var(--slate-200); box-shadow: 0 8px 16px -12px rgb(15 23 42 / .18); }
 
 /* ---------- Manipis na scrollbar, lalabas lang pag naka-hover ---------- */
 .nm :is(.am-body, .am-side, .nm-nav, .nm-body, .af-tabs) { scrollbar-width: thin; scrollbar-color: transparent transparent; }
 .nm :is(.am-body, .am-side, .nm-nav, .nm-body, .af-tabs):is(:hover, :focus-within) { scrollbar-color: var(--slate-300) transparent; }
+
+/* ---------- Max tabs + "+N more" ---------- */
+.af-tabs { overflow: visible; flex-wrap: wrap; }
+.af-tab { flex: 0 0 auto; }
+.yk .nm.am .af-tab button:not(.af-x) { white-space: nowrap; }
+
+.af-more { position: relative; }
+.yk .nm.am .af-more__btn { display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border: 1px solid var(--slate-200); border-radius: 8px; background: var(--white); font-size: 14px; font-weight: 600; color: var(--brand); }
+.af-more__btn svg { width: 16px; height: 16px; }
+.af-more__menu { position: absolute; z-index: 20; top: 48px; right: 0; display: flex; flex-direction: column; gap: 4px; width: 340px; max-width: 80vw; max-height: 260px; overflow-y: auto; padding: 6px; border: 1px solid var(--slate-200); border-radius: 8px; background: var(--white); box-shadow: 0 12px 28px -8px rgb(15 23 42 / .2); }
+.af-more__menu .af-tab { max-width: none; justify-content: space-between; border-color: transparent; }
+.af-more__menu .af-tab:hover { background: var(--slate-100); }
+
+/* ---------- Walang extra container, may title ang form ---------- */
+.yk .nm.am .af-card { margin-top: 20px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.yk .nm.am .af-card > .af-title { margin: 0 0 14px; font-size: 18px; line-height: 26px; font-weight: 600; color: var(--slate-800); }
+.yk .nm.am .af-card > .af-body { margin: 0; padding: 0; }
+
+/* ---------- Soft shadow ng tabs ---------- */
+.af-tabs .af-tab, .yk .nm.am .af-more__btn { box-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 4px 10px -4px rgb(15 23 42 / .12); }
+.af-tabs .af-tab.is-active { box-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 4px 10px -4px rgb(8 145 178 / .28); }
+.af-tabs .af-more__menu .af-tab { box-shadow: none; }
+/* ---------- Empty state: wala pang form ---------- */
+.af-empty { display: flex; flex-direction: column; align-items: center; padding: 56px 16px; text-align: center; }
+.af-empty img { width: 220px; max-width: 60%; height: auto; margin-bottom: 20px; }
+.yk .nm.am .af-empty h3 { margin: 0 0 8px; font-size: 18px; line-height: 26px; font-weight: 600; color: var(--slate-700); }
+.yk .nm.am .af-empty p { max-width: 36ch; margin: 0; font-size: 15px; line-height: 22px; color: var(--slate-500); }.af-quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+@media (max-width: 640px) { .af-quick { flex-direction: column; align-self: stretch; } }

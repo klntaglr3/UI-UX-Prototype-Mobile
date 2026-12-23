@@ -68,10 +68,10 @@ export default function NcdAssessment() {
       <h3>Questionnaire to Determine Probable Angina, Heart Attack, Stroke or Transient Ischemic Attack</h3>
       <YesNo label="Angina or Heart Attack" name="angina" />
       {ANGINA.map((q, i) => <YesNo key={q} label={q} name={`angina-${i + 1}`} />)}
-      <p className="nm-hint nm-note">If the answer to Question 3 or 4 or 5 or 6 or 7 is YES, patient have angina or heart attack and needs to see the docto</p>
+      <p className="nm-hint nm-note">If the answer to Question 3 or 4 or 5 or 6 or 7 is YES, patient have angina or heart attack and needs to see the doctor</p>
       <YesNo label="Stroke and TIA (Transient Ischemic Attack)" name="stroke" />
       <YesNo label="8. Have you ever had any of the following: difficulty in talking, weakness of arm and/or leg on one side of the body or numbness on one side of the body?" name="stroke-8" />
-      <p className="nm-hint nm-note">If the answer to Question 8 is YES, patient may have had a TIA or stroke and needs to see the docto</p>
+      <p className="nm-hint nm-note">If the answer to Question 8 is YES, patient may have had a TIA or stroke and needs to see the doctor</p>
       <Radios label="RISK LEVEL" name="risk" options={['< 10%', '10% to < 20%', '20% to < 30%', '30% to < 40%', '>= 40%']} value="10% to < 20%" />
 </div>
     </>

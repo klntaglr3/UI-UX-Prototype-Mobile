@@ -2,6 +2,7 @@
 .or-two, .or-three, .or-row { display: grid; gap: 16px; }
 .or-two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
 .or-three { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.or-three.or-top { align-items: start; }
 .or-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; align-items: end; }
 .yk .nm.am .or .nm-group { margin: 0; }
 .or-other[hidden], .or-drop[hidden] { display: none; }

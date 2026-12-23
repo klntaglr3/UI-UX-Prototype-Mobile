@@ -5,18 +5,29 @@ import { CheckIcon as SolarCheckIcon } from '@solar-icons/react/linear/check'
 import NoteSections, { SECTIONS } from '../components/NoteSections'
 import VariantPicker from '../components/VariantPicker'
 import useVariant from '../hooks/useVariant'
+import TagList from '../components/TagList'
+import { Squares2X2Icon, PencilSquareIcon, ArrowUpTrayIcon } from '@heroicons/react/24/outline'
 import './NoteModal.css'
 import './AssessModal.css'
 
 // halimbawa lang: section number (0 = una) : `name` ng required fields
 export const REQUIRED = {
   1: ['language'],
-  2: ['surgery', 'family-known', 'smoking', 'alcohol', 'drugs', 'active'],
-  5: ['fatsalt', 'vegetables', 'fruits', 'activity', 'diabetes', 'risk'],
+  2: ['service-method', 'copayment'],
+  3: ['fpe-class', 'pmh', 'immunization', 'fmh', 'medications', 'allergy-food', 'allergy-med'],
+  4: ['smoking', 'alcohol', 'substance', 'diet', 'activity', 'fluoride', 'mental'],
+  6: ['ros-general', 'ros-skin', 'ros-heent'],
+  7: ['general-survey', 'bp-systolic', 'bp-diastolic', 'heart-rate', 'resp-rate', 'temperature', 'weight', 'height', 'facilitator', 'facilitator-role'],
 }
 
-const TOOLS = [['Transfer', ArrowsRightLeftIcon], ['Copy', DocumentDuplicateIcon], ['Care team', UsersIcon], ['Attachments', PaperClipIcon], ['Schedule', CalendarDaysIcon], ['Print', PrinterIcon]]
-
+const TOOLS = [
+  ['Change Template', ArrowsRightLeftIcon],
+  ['Copy from Previous Assessment', DocumentDuplicateIcon],
+  ['Cosign', UsersIcon],
+  ['Upload File', PaperClipIcon],
+  ['Schedule Appointment', CalendarDaysIcon],
+  ['Print', PrinterIcon],
+]
 // Same design as the patient list card
 export function PatientCard({ patient, full }) {
   if (!patient) return null
@@ -26,13 +37,13 @@ export function PatientCard({ patient, full }) {
     <div className="nm-pcard">
       {patient.photo ? <img className="nm-pcard__photo" src={patient.photo} alt="" /> : <span className="nm-pcard__photo" aria-hidden="true"><UserIcon /></span>}
       <div className="nm-pcard__id">
+
         <strong>{patient.name}{full && patient.middle ? ` ${patient.middle}` : ''}</strong>
-        <div className="nm-pcard__tags">
-          <span className="nm-tag nm-tag--mrn">{patient.id}</span>
-          {patient.tags.slice(0, shown).map((t) => <span className="nm-tag" data-tag={t} key={t}>{t}</span>)}
-          {extra > 0 && <span className="nm-tag nm-tag--more">+{extra}</span>}
-        </div>
-        <span className="nm-pcard__sub">{patient.sex} · {patient.born.match(/\((\d+)/)?.[1]} yrs old</span>
+<div className="nm-pcard__tags">
+  <span className="nm-tag nm-tag--mrn">{patient.id}</span>
+  <TagList tags={patient.tags} max={full ? 1 : 2} />
+</div>
+        <span className="nm-pcard__sub">{patient.sex} · {patient.born.match(/\((\d+)/)?.[1]} yrs old<span className="nm-dob"> · {patient.born.split(' (')[0]}</span></span>
       </div>
     </div>
   )
@@ -58,6 +69,13 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
     try { localStorage.setItem('note-layout', v) } catch { /* storage blocked */ }
   }
   const [error, setError] = useState(false)
+  const [actions, setActions] = useState(() => {
+    try { return localStorage.getItem('note-actions') || 'dots' } catch { return 'dots' }
+  })
+  const pickActions = (v) => {
+    setActions(v)
+    try { localStorage.setItem('note-actions', v) } catch { /* storage blocked */ }
+  }
   const [more, setMore] = useState(false)
   const [updated, setUpdated] = useState('11/3/2026 9:29:37 AM')
 
@@ -96,11 +114,16 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
   }
 
   return (
-    <dialog ref={dialog} tabIndex={-1} className="nm am md-note" data-variant={variant} data-layout={layout} aria-labelledby="nm-title" onClose={(e) => e.target === dialog.current && onClose()}>
+    <dialog ref={dialog} tabIndex={-1} className="nm am md-note" data-variant={variant} data-layout={layout} data-actions={actions} aria-labelledby="nm-title" onClose={(e) => e.target === dialog.current && onClose()}>
       <header className="nm-title"><h1 id="nm-title">Note</h1>
         <div className="nm-layouts" role="group" aria-label="Modal layout">
           {[['original', 'Original'], ['redesign', 'Redesign']].map(([key, label]) => (
             <button type="button" key={key} aria-pressed={layout === key} onClick={() => pickLayout(key)}>{label}</button>
+          ))}
+        </div>
+        <div className="nm-layouts nm-actions" role="group" aria-label="Actions style">
+          {[['dots', 'Three dots'], ['icons', 'Icons']].map(([key, label]) => (
+            <button type="button" key={key} aria-pressed={actions === key} onClick={() => pickActions(key)}>{label}</button>
           ))}
         </div>
         <VariantPicker value={variant} onChange={pickVariant} /><button type="button" aria-label="Close" onClick={onClose}><XMarkIcon /></button></header>
@@ -108,7 +131,8 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
         <PatientCard patient={patient} />
         <div className="nm-side">
           <p className="nm-side__title">Health Screening and Assessment</p>
-          <p className="nm-when"><span>{note.provider}</span><em className="nm-status-inline">{note.status}</em><i className="nm-break" /><CalendarIcon />{date}<ClockIcon />{note.time}</p>
+          
+          <p className="nm-when"><span>{note.provider}</span>{note.specialty && <small className="nm-spec">{note.specialty}</small>}<i className="nm-break" /><span className="nm-when-status">{note.status}</span><CalendarIcon />{date}<ClockIcon />{note.time}</p>
           <div className="nm-more"
             onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setMore(false)}
             onKeyDown={(e) => { if (e.key === 'Escape' && more) { e.preventDefault(); setMore(false) } }}>
@@ -120,8 +144,8 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
             )}
           </div>
           <div className="nm-side__row">
-            <em>{note.status}</em>
-            <div className="nm-tools">{TOOLS.map(([label, Tool]) => <button type="button" key={label} aria-label={label} title={label} onClick={() => onAction?.(label, note)}><Tool /></button>)}</div>
+          
+            <div className="nm-tools">{TOOLS.map(([label, Tool]) => <button type="button" key={label} aria-label={label} data-tip={label} onClick={() => onAction?.(label, note)}><Tool /></button>)}</div> 
           </div>
         </div>
       </div>
@@ -130,7 +154,7 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
         <nav ref={nav} className="nm-nav" aria-label="Note sections">
           {SECTIONS.map((s, i) => <button type="button" key={s} aria-current={i === active ? 'step' : undefined} data-done={done.split(',').includes(String(i)) || undefined} onClick={() => go(i)}>{done.split(',').includes(String(i)) && <span className="nm-done" role="img" aria-label="Complete"><SolarCheckIcon aria-hidden="true" /></span>}{s}</button>)}
         </nav>
-        <form className="nm-body am-body" data-tab={active} ref={body} onScroll={spy} onChange={check} onSubmit={(e) => e.preventDefault()}>
+        <form className="nm-body am-body" data-tab={active} ref={body} onScroll={spy} onChange={check} onClick={() => requestAnimationFrame(check)} onSubmit={(e) => e.preventDefault()}>
           <NoteSections />
         </form>
       </div>

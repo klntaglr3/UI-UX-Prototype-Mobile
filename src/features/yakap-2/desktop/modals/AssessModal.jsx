@@ -61,12 +61,12 @@ export default function AssessModal({ patient: p, onClose, onAction }) {
           ))}
         </div>
         <VariantPicker value={variant} onChange={pickVariant} /><button type="button" aria-label="Close" onClick={onClose}><XMarkIcon /></button></header>
-      <form className="am-form" onSubmit={(e) => e.preventDefault()} onChange={() => { setError(''); check() }}>
+      <form className="am-form" onSubmit={(e) => e.preventDefault()} onChange={() => { setError(''); check() }} onClick={() => requestAnimationFrame(check)}>
         <div className="am-main">
           <aside className="am-side">
             <PatientCard patient={p} full />
             <div className={`am-fields ${folded ? 'is-folded' : ''}`}>
-            <button type="button" className="am-fold" aria-expanded={!folded} onClick={() => setFolded(!folded)}>Visit details<ChevronDownIcon aria-hidden="true" /></button>
+            <button type="button" className="am-fold" aria-expanded={!folded} onClick={() => setFolded(!folded)}>Encounter Details<ChevronDownIcon aria-hidden="true" /></button>
             <div className="am-clip"><div className="am-inner">
             <fieldset>
               <legend>Date / Time *</legend>

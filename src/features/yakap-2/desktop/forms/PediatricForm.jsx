@@ -29,18 +29,8 @@ const VISITS = [
 ]
 
 function Vaccine({ name, label, onAnswer }) {
-  const picked = useRef('')
-  // click ulit sa naka-select para matanggal
-  const toggle = (e) => {
-    const radio = e.target
-    if (radio.type !== 'radio') return
-    const same = picked.current === radio.value
-    if (same) radio.checked = false
-    picked.current = same ? '' : radio.value
-    onAnswer(name, !same)
-  }
   return (
-    <div className="pe-row" onClick={toggle}>
+    <div className="pe-row" onClick={(e) => e.target.type === 'radio' && onAnswer(name, e.target.checked)}>
       <Radios label={label} name={name} options={STATUS} stacked />
       {label === OTHERS && <input className="pe-other" name={`${name} specify`} aria-label="Other vaccine" placeholder="Not mentioned above, please specify" />}
     </div>
@@ -48,7 +38,7 @@ function Vaccine({ name, label, onAnswer }) {
 }
 
 // gamit din ng AdolescentForm
-export function Immunization() {
+export function Immunization({ prefix = 'pediatric' }) {
   const [answered, setAnswered] = useState({})
   const answer = (name, on) => setAnswered((a) => ({ ...a, [name]: on }))
   const count = Object.values(answered).filter(Boolean).length
@@ -57,14 +47,17 @@ export function Immunization() {
     <div className="nm-group">
       <h3>Immunization History *</h3>
       <p className="nm-hint">Select at least one that apply. If unrecalled, may administer age-appropriate vaccine as long as no contraindications are present/identified.</p>
-      <div className="nm-two pe-overall">
-        {OVERALL.map((o) => <Condition key={o} group="pedia-overall" label={o} />)}
-      </div>
+
       <p className="pe-count" role="status">{count} of {TOTAL} vaccines answered</p>
-      {VACCINES.map(([group, list]) => (
+      {VACCINES.map(([group, list], i) => (
         <div key={group}>
-          <h4 className="pe-title">{group}</h4>
-          {list.map((v) => <Vaccine key={v} label={v} name={`${group} ${v}`} onAnswer={answer} />)}
+          <h4 className="pe-title">{group}{i < 2 && ' *'}</h4>
+          {i === 0 && (
+            <div className="nm-two pe-overall">
+              {OVERALL.map((o) => <Condition key={o} group="pedia-overall" label={o} />)}
+            </div>
+          )}
+          {list.map((v) => <Vaccine key={v} label={v} name={`${prefix} ${group} ${v}`} onAnswer={answer} />)}
         </div>
       ))}
     </div>

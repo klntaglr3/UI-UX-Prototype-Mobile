@@ -1,0 +1,21 @@
+.eh-scroll { overflow-x: auto; border: 1px solid var(--slate-200); border-radius: 8px; background: var(--white); }
+.eh-table { width: 100%; min-width: 460px; table-layout: fixed; border-collapse: collapse; }
+.eh-table th, .eh-table td { padding: 8px; border-bottom: 1px solid var(--slate-200); text-align: left; }
+.eh-table thead th { background: var(--slate-50); font-size: 14px; font-weight: 600; color: var(--slate-600); }
+.eh-table tr > :first-child { width: 128px; padding-left: 16px; }
+.eh-table tbody th { font-weight: 600; color: var(--slate-800); }
+.eh-table tbody tr:last-child > * { border-bottom: 0; }
+.eh-table small { display: block; font-size: 13px; font-weight: 400; color: var(--slate-500); }
+.yk .nm.am .nm-body .eh-table input { box-sizing: border-box; width: 100%; min-width: 0; height: 44px; }
+.eh-visit { padding-bottom: 20px; border-bottom: 1px solid var(--slate-200); }
+.eh-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.yk .nm.am .eh-head h4 { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--slate-700); }
+.eh-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.yk .nm.am .eh-add .nm-field { margin: 0; min-width: 0; }
+/* pantay ang toggle at laman ng magkatabing card, kahit dalawang linya ang title */
+.yk .nm.am .nm-group.eh-choice { display: flex; flex-direction: column; gap: 16px; }
+.eh-choice > .or-toggle { margin-top: auto; }
+.yk .nm.am .nm-body .eh-choice textarea.eh-text,
+.eh-choice .or-drop { box-sizing: border-box; display: flex; width: 100%; height: 132px; min-height: 132px; }
+.yk .nm.am .nm-body .eh-choice textarea.eh-text { display: block; resize: none; }
+.eh-choice .or-drop[hidden] { display: none; }

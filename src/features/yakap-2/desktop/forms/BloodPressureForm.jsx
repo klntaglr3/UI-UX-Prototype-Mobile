@@ -1,59 +1,63 @@
 import { useState } from 'react'
-import { TrashIcon } from '@heroicons/react/24/outline'
-import { PlusIcon } from '@heroicons/react/20/solid'
 import { Radios } from '../components/NoteFields'
 import './BloodPressureForm.css'
 
-function Reading({ time, name }) {
+const DAYS = [1, 2, 3, 4, 5, 6, 7]
+const PLACES = ['Clinic-based Measurement', 'Home-based Measurement']
+const HEAD = ['Day', 'Location', 'After medication', 'AM (mmHg)', 'PM (mmHg)']
+
+const addDays = (iso, n) => {
+  if (!iso) return ''
+  const d = new Date(`${iso}T00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+function Reading({ day, time }) {
   return (
-    <fieldset className="nm-field">
-      <legend>{time} Measurement <i>(mmHg)</i></legend>
+    <div className="bp-cell" data-label={`${time} (mmHg)`}>
       <div className="bp-pair">
         {['Systolic', 'Diastolic'].map((type) => (
-          <label className="bp-in" key={type}>
-            <input type="number" min="0" name={`${name} ${time} ${type}`} aria-label={`${time} ${type}`} />
-            <span>{type}</span>
-          </label>
+          <input key={type} type="number" min="0" placeholder={type.slice(0, 3)} name={`bp-${day} ${time} ${type}`} aria-label={`Day ${day} ${time} ${type}`} />
         ))}
       </div>
-    </fieldset>
+    </div>
   )
 }
 
 export default function BloodPressureForm() {
-  const [days, setDays] = useState([{ id: 1, date: '' }])
-  const dates = days.map((d) => d.date).filter(Boolean).sort()
-  const setDate = (id, date) => setDays(days.map((d) => (d.id === id ? { ...d, date } : d)))
+  const [range, setRange] = useState({ from: '', to: '' })
 
   return (
     <div className="bp">
       <div className="nm-group">
+        <h3>One-Week BP Monitoring</h3>
         <div className="bp-range">
-          {[['From', dates[0]], ['To', dates[dates.length - 1]]].map(([label, value]) => (
-            <label className="nm-field" key={label}><span>{label}</span><input type="date" name={`bp ${label}`} value={value || ''} readOnly /></label>
+          <label className="nm-field"><span>From</span>
+            <input type="date" name="bp From" value={range.from} onChange={(e) => setRange({ from: e.target.value, to: addDays(e.target.value, 6) })} />
+          </label>
+          <label className="nm-field"><span>To</span>
+            <input type="date" name="bp To" min={range.from} value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} />
+          </label>
+        </div>
+
+        <div className="bp-table">
+          <div className="bp-row bp-head" aria-hidden="true">{HEAD.map((h) => <span key={h}>{h}</span>)}</div>
+          {DAYS.map((day) => (
+            <div className="bp-row" role="group" aria-label={`Day ${day}`} key={day}>
+              <b>Day {day}</b>
+              <div className="bp-cell bp-choice" data-label="Location">
+                <Radios label={`Day ${day} location`} name={`bp-${day} location`} options={PLACES} format={(o) => o.split('-')[0]} stacked />
+              </div>
+              <div className="bp-cell bp-choice" data-label="After medication">
+                <Radios label={`Day ${day} taken after medication`} name={`bp-${day} medication`} options={['Yes', 'No']} stacked />
+              </div>
+              <Reading day={day} time="AM" />
+              <Reading day={day} time="PM" />
+            </div>
           ))}
         </div>
       </div>
-
-      {days.map((d, i) => (
-        <div className="nm-group" key={d.id}>
-          <div className="bp-head">
-            <h3>Day {i + 1}</h3>
-            <button type="button" className="bp-del" aria-label={`Remove Day ${i + 1}`} onClick={() => setDays(days.filter((x) => x.id !== d.id))}><TrashIcon /></button>
-          </div>
-          <div className="bp-top">
-            <Radios label="Location" name={`bp-${d.id} location`} options={['Clinic-based Measurement', 'Home-based Measurement']} />
-            <Radios label="Measurement Taken After Medication" name={`bp-${d.id} medication`} options={['Yes', 'No']} stacked />
-            <label className="nm-field"><span>Date</span><input type="date" name={`bp-${d.id} date`} value={d.date} onChange={(e) => setDate(d.id, e.target.value)} /></label>
-          </div>
-          <div className="bp-readings">
-            <Reading time="AM" name={`bp-${d.id}`} />
-            <Reading time="PM" name={`bp-${d.id}`} />
-          </div>
-        </div>
-      ))}
-
-      <button type="button" className="nm-btn bp-add" onClick={() => setDays([...days, { id: Date.now(), date: '' }])}><PlusIcon />Add Day</button>
     </div>
   )
 }

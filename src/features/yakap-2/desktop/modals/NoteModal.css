@@ -315,3 +315,102 @@ html:not(.show-switchers) .yk .nm :is(.nm-layouts, .vp) { display: none; }
   .nm[data-layout=redesign] .nm-done { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--emerald-500); color: var(--white); }
   .nm[data-layout=redesign] .nm-done svg { width: 16px; height: 16px; }
 }
+
+
+/* +N more */
+.nm-moretags { position: relative; display: inline-flex; }
+.yk .nm .nm-moretags > button { padding: 0 7px; cursor: pointer; }
+.nm-moretags__menu { position: absolute; z-index: 30; top: 28px; left: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px; border: 1px solid var(--slate-200); border-radius: 8px; background: var(--white); box-shadow: 0 12px 28px -8px rgb(15 23 42 / .2); }
+
+.nm-actions.nm-layouts { margin-left: 0; }
+.nm-tools button > span { display: none; }
+.nm-spec { font-size: 13px; color: var(--slate-500); }
+.nm .nm-more__menu { width: 270px !important; }
+
+@media (min-width: 1101px) {
+  .yk .nm[data-layout=redesign] .nm-head em.nm-status-inline { align-self: flex-start; order: -1; margin-bottom: 8px; }
+
+  /* icons sa loob ng card */
+  .nm[data-layout=redesign][data-actions=icons] .nm-more { display: none; }
+  .nm[data-layout=redesign][data-actions=icons] .nm-side__title { padding-right: 0; }
+  .nm[data-layout=redesign][data-actions=icons] .nm-side__row { display: block; margin-top: 14px; }
+  .nm[data-layout=redesign][data-actions=icons] .nm-side__row > em { display: none; }
+  .nm[data-layout=redesign][data-actions=icons] .nm-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border: 0; }
+  .yk .nm[data-layout=redesign][data-actions=icons] .nm-tools button { display: flex; flex-direction: column; justify-content: center; gap: 6px; width: auto; height: auto; min-height: 66px; padding: 8px 4px; border: 1px solid var(--slate-200); border-radius: 8px; font-size: 11.5px; line-height: 14px; text-align: center; }
+  .yk .nm[data-layout=redesign][data-actions=icons] .nm-tools button:hover { border-color: #94d9e8; background: var(--cyan-50); }
+  .nm[data-layout=redesign][data-actions=icons] .nm-tools button > span { display: block; }
+}
+
+/* ---------- Malinis na hierarchy ng sidebar cards ---------- */
+.nm-dob { white-space: pre; }
+.nm-pcard__sub { white-space: nowrap; }
+
+@media (min-width: 1101px) {
+  .nm[data-layout=redesign] .nm-pcard__sub { font-size: 13px; line-height: 20px; }
+
+  .nm[data-layout=redesign] .nm-side { padding: 18px; }
+  /* 1: status  2: title  3: provider  4: petsa */
+  .yk .nm[data-layout=redesign] .nm-head em.nm-status-inline { height: 24px; margin-bottom: 12px; padding: 0 8px; font-size: 12px; font-weight: 600; }
+  .nm[data-layout=redesign] .nm-side__title { padding-right: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
+  .nm[data-layout=redesign] .nm-when { margin-top: 6px; row-gap: 0; font-size: 13px; line-height: 20px; color: var(--slate-500); }
+  .nm[data-layout=redesign] .nm-when span { font-size: 14px; font-weight: 500; color: var(--slate-800); }
+  .nm[data-layout=redesign] .nm-spec::before { content: '·'; margin-right: 8px; color: var(--slate-400); }
+  .nm[data-layout=redesign] .nm-break { height: 0; margin: 12px 0; border-top: 1px solid var(--slate-200); }
+  .nm[data-layout=redesign] .nm-when svg { width: 16px; height: 16px; color: var(--slate-400); }
+
+  /* icon tiles: parehong icons, mas tahimik ang itsura */
+  .nm[data-layout=redesign][data-actions=icons] .nm-side__row { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--slate-200); }
+  .nm[data-layout=redesign][data-actions=icons] .nm-tools { gap: 4px; }
+  .yk .nm[data-layout=redesign][data-actions=icons] .nm-tools button { justify-content: flex-start; min-height: 68px; padding: 10px 4px 6px; border: 1px solid transparent; font-weight: 500; color: var(--slate-700); }
+}
+/* icons lang, tooltip ang label */
+@media (min-width: 1101px) {
+  .yk .nm[data-layout=redesign][data-actions=icons] .nm-tools { display: flex; justify-content: space-between; gap: 4px; }
+  .yk .nm[data-layout=redesign][data-actions=icons] .nm-tools button { display: flex; flex: none; flex-direction: row; align-items: center; justify-content: center; width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 10px; }
+  .yk .nm[data-layout=redesign][data-actions=icons] .nm-side__row { margin-top: 12px; padding-top: 10px; }
+}
+
+.yk .nm .nm-tools button { position: relative; color: var(--slate-600); transition: background-color .15s, color .15s; }
+.yk .nm .nm-tools button svg { width: 20px; height: 20px; }
+.yk .nm[data-layout] .nm-tools button:is(:hover, :focus-visible) { background: var(--cyan-50); color: #0e7490; }
+.yk .nm .nm-tools button:focus-visible { outline: 2px solid #22c3e0; outline-offset: -2px; }
+
+/* tooltip */
+.yk .nm .nm-tools button::before,
+.yk .nm .nm-tools button::after {
+  position: absolute; left: 50%; z-index: 40; translate: -50% 4px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .15s, translate .15s, visibility .15s;
+}
+.yk .nm .nm-tools button::after {
+  content: attr(data-tip); bottom: calc(100% + 8px);
+  width: max-content; max-width: 180px; padding: 5px 9px; border-radius: 6px;
+  background: var(--slate-800); color: var(--white);
+  font-size: 12px; line-height: 16px; font-weight: 500; text-align: center;
+  box-shadow: 0 6px 16px -6px rgb(15 23 42 / .35);
+}
+.yk .nm .nm-tools button::before { content: ''; bottom: calc(100% + 3px); border: 5px solid transparent; border-bottom: 0; border-top-color: var(--slate-800); }
+.yk .nm .nm-tools button:is(:hover, :focus-visible)::before,
+.yk .nm .nm-tools button:is(:hover, :focus-visible)::after { opacity: 1; visibility: visible; translate: -50% 0; }
+
+/* dulong buttons: nakapantay sa gilid para hindi maputol */
+.yk .nm .nm-tools button:is(:first-child, :nth-child(2))::after { left: 0; translate: 0 4px; }
+.yk .nm .nm-tools button:is(:first-child, :nth-child(2)):is(:hover, :focus-visible)::after { translate: 0 0; }
+.yk .nm .nm-tools button:is(:last-child, :nth-child(5))::after { left: auto; right: 0; translate: 0 4px; }
+.yk .nm .nm-tools button:is(:last-child, :nth-child(5)):is(:hover, :focus-visible)::after { translate: 0 0; }
+.yk .nm .nm-when span.nm-when-status { display: inline-flex; align-items: center; align-self: center; box-sizing: border-box; height: 24px; margin: 0 6px 0 0; padding: 0 8px; border: 1px solid var(--slate-200); border-radius: 6px; background: var(--slate-50); font-size: 13px; line-height: 1; font-weight: 500; white-space: nowrap; color: var(--slate-700); }
+
+/* ---------- Health Screening card (Redesign lang) ---------- */
+@media (min-width: 1101px) {
+  .yk .nm.am.md-note[data-layout=redesign] .nm-head { border-bottom: 0; }
+  .yk .nm.am.md-note[data-layout=redesign] .nm-nav { padding-top: 16px; border-top: 1px solid var(--slate-200); }
+
+  .yk .nm.am.md-note[data-layout=redesign] .nm-side .nm-side__title { margin: 0 0 4px; }
+  .yk .nm.am.md-note[data-layout=redesign] .nm-side .nm-when { column-gap: 6px; margin: 0; }
+  .yk .nm.am.md-note[data-layout=redesign] .nm-side .nm-break { height: 12px; margin: 0; border: 0; }
+  .yk .nm.am.md-note[data-layout=redesign] .nm-side .nm-when svg { margin: 0; }
+  .yk .nm.am.md-note[data-layout=redesign] .nm-side .nm-when svg ~ svg { margin-left: 10px; }
+
+  .yk .nm.am.md-note[data-layout=redesign] .nm-side .nm-side__row { margin-top: 14px; padding-top: 10px; border: 0; border-top: 1px solid var(--slate-200); }
+  .yk .nm.am.md-note[data-layout=redesign] .nm-side .nm-tools { width: 100%; }
+}

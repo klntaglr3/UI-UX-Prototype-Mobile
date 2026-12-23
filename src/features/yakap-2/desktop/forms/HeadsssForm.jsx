@@ -1,4 +1,6 @@
 
+import { useState } from 'react'
+import { ExclamationTriangleIcon } from '@heroicons/react/20/solid'
 import { Radios, Text, Condition } from '../components/NoteFields'
 import './HeadsssForm.css'
 
@@ -29,6 +31,11 @@ function Part({ title, flags, children }) {
 }   
 
 export default function HeadsssForm() {
+  const [selfHarm, setSelfHarm] = useState('')
+  // onClick din, para mawala ang alert kapag in-unselect
+  const track = ({ target: t }) => {
+    if (t.name === 'hs-selfharm') setSelfHarm(t.checked ? t.value : '')
+  }
   return (
     <>
       <Part title="Home" flags={[
@@ -109,8 +116,13 @@ export default function HeadsssForm() {
       ]}>
         <div className="hs-pair">
           <Ask label="Are you stressed? Sad or depressed in any way? Feeling anxious?" name="hs-stress" options={['Yes', 'No']} />
-          <Ask label="Have you ever thought of hurting yourself or ending your life?" name="hs-selfharm" options={['Yes', 'No']} />
+          <div onChange={track} onClick={track}>
+            <Ask label="Have you ever thought of hurting yourself or ending your life?" name="hs-selfharm" options={['Yes', 'No']} />
+          </div>
         </div>
+        {selfHarm === 'Yes' && (
+          <p className="nm-warn" role="alert"><ExclamationTriangleIcon /><span>Patient reports thoughts of self-harm or ending their life. Assess immediate safety now and do not leave the patient alone until assessed.</span></p>
+        )}
       </Part>
 
       <Part title="Safety" flags={[

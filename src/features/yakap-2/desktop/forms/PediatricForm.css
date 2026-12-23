@@ -42,3 +42,18 @@
   .yk .nm .pe-domain h4 { line-height: 24px; }
 }
 .am .pe-row label.nm-opt:has(> input[type=radio]) { min-height: 44px; }
+
+/* roomier spacing */
+.yk .nm.am .am-body .pe-row { padding-block: 22px; }
+.yk .nm.am .am-body .pe-title { margin: 32px 0 16px; }
+.yk .nm.am .am-body .nm-two.pe-overall { margin-bottom: 24px; }
+
+.pe-visit:not([hidden]) { gap: 0; margin-top: 12px; }
+.pe-domains { margin-top: 24px; }
+.pe-domain { padding: 24px 0; gap: 24px; }
+
+/* buttons end where the divider ends */
+.am .pe-row .nm-field { grid-column: 1 / -1; }
+
+.yk .nm.am .nm-body .pe-row input.pe-other { margin-top: 20px; }
+.yk .nm.am .am-body .pe-title { margin: 20px 0 16px; }

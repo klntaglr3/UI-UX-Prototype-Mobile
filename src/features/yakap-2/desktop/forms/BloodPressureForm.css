@@ -1,26 +1,36 @@
-.bp { display: flex; flex-direction: column; gap: 16px; }
-.yk .nm.am .bp .nm-group { margin: 0; }
-.bp-head { display: flex; align-items: center; justify-content: space-between; }
-.yk .nm .bp-head h3 { margin: 0; }
-.yk .nm .bp-del { padding: 4px; color: var(--red-600); }
-.bp-range, .bp-top, .bp-readings, .bp-pair { display: grid; gap: 16px; }
-.bp-range { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.bp-top { grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; }
-.bp-readings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.bp-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bp-range { display: grid; grid-template-columns: repeat(2, minmax(0, 280px)); gap: 16px; }
 .am .bp .nm-field { margin: 0; }
-.am .bp .nm-inline { flex-wrap: nowrap; }
-.am .bp .nm-inline > * { flex: 1 1 0; }
-.bp-in { position: relative; display: block; }
-.yk .nm.am .nm-body .bp-in input { padding-right: 84px; }
-.bp-in span { position: absolute; top: 50%; right: 12px; translate: 0 -50%; font-size: 11px; text-transform: uppercase; color: var(--slate-400); pointer-events: none; }
-.yk .nm .bp-add { align-self: flex-end; }
 
+.bp-table { border: 1px solid var(--slate-200); border-radius: 8px; background: var(--white); }
+.bp-row { display: grid; grid-template-columns: 64px minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--slate-200); }
+.bp-row:last-child { border-bottom: 0; }
+.bp-row b { font-size: 15px; font-weight: 600; color: var(--slate-800); }
+.bp-head { background: var(--slate-50); border-radius: 8px 8px 0 0; font-size: 14px; font-weight: 600; color: var(--slate-600); }
+.bp-cell { min-width: 0; }
+.bp-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.yk .nm.am .nm-body .bp-pair input { width: 100%; min-width: 0; }
+
+/* question text is already in the column header */
+.yk .nm.am .bp-choice [role=radiogroup] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.yk .nm.am .bp-choice .nm-inline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.yk .nm.am .bp-choice label.nm-opt:has(> input[type=radio]) { width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; }
+
+/* smaller screens: each day stacks, with its own labels */
 @media (max-width: 1280px) {
-  .bp-top, .bp-readings { grid-template-columns: minmax(0, 1fr); }
+  .bp-head { display: none; }
+  .bp-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 16px; }
+  .bp-row b { grid-column: 1 / -1; }
+  .bp-cell::before { content: attr(data-label); display: block; margin-bottom: 6px; font-size: 14px; color: var(--slate-600); }
 }
 @media (max-width: 640px) {
-  .bp-range { grid-template-columns: minmax(0, 1fr); }
-  .am .bp .nm-inline { flex-wrap: wrap; }
-  .am .bp .nm-inline > * { flex: 1 1 100%; }
+  .bp-range, .bp-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* spacing only, components stay the same */
+.bp-row { gap: 40px; padding: 20px 24px; }
+.bp-head { padding-block: 14px; }
+.bp-pair { gap: 8px; }
+.yk .nm.am .bp-choice .nm-inline { gap: 8px; }
+
+@media (max-width: 1440px) { .bp-row { gap: 28px; padding-inline: 16px; } }
+@media (max-width: 1280px) { .bp-row { gap: 16px; } }

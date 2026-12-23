@@ -1,82 +1,72 @@
 import { useState } from 'react'
 import Dropdown from '../components/Dropdown'
-import { Radios } from '../components/NoteFields'
+import { Condition, Text } from '../components/NoteFields'
 import './OptometryForm.css'
-
-const SPECIALIST = 'Refer to Specialist'
-const PRIMARY = 'Refer to other Primary Care Services'
-const HOSPICE = 'Others: Hospice'
+import './ReferralForm.css'
 
 // Ilagay dito ang totoong listahan
-const AREAS = []
 const SPECIALISTS = []
-const FACILITIES = []
 
-function Search({ label, name, options }) {
-  const [value, setValue] = useState('')
-  return (
-    <div className="nm-field">
-      <span>{label}</span>
-      <Dropdown searchable label={label} name={name} placeholder="Select or Search..." options={options} value={value} onChange={setValue} />
-    </div>
-  )
-}
+const PRIMARY = ['Cancer Screening', 'Optometry Services', 'Dental Services']
+const CENTERS = ['Emergency Care/Services', 'TB DOTS Center', 'Animal Bite Center', 'Severe Acute Malnutrition Treatment Facility', 'Mental Health Facility', 'Physical Therapy and Rehabilitation Centers']
+const PROGRAMS = [
+  ['Drug Abuse Treatment and Rehabilitation Center (DATRC)', 'For further screening and management for any history of or current substance use'],
+  ['Mental Health Gap Action Programme (mhGAP)-trained personnel', 'For Mental Health concerns or Traumatic Life Events'],
+  ['Developmental Pediatrician (for Pediatric patients)', 'For proper assessment and management in case with Neurodevelopmental red flags'],
+  ['SPED or Special Needs Education (for Pediatric School-Age patients)', 'For presence of any neurodevelopmental delay'],
+  ['VAWC desk', 'For any signs of Physical abuse with trauma or injuries'],
+]
+const SUMMARY = ['Medical History *', 'Physical Assessment including Vital Signs *', 'Diagnosis/Impression *']
 
-const Input = ({ label, name }) => <label className="nm-field"><span>{label}</span><input name={name} /></label>
-
-const Reason = ({ name }) => (
-  <div className="nm-group">
-    <div><label className="nm-field"><span>Reason for Referral</span><textarea name={name} placeholder="Provide any extra details regarding the referral..." /></label></div>
+const Checks = ({ group, items }) => (
+  <div className="nm-two">
+    {items.map((item) => <Condition key={item} group={group} label={item} />)}
   </div>
 )
 
 export default function ReferralForm() {
-  const [to, setTo] = useState('')
+  const [specialist, setSpecialist] = useState('')
   return (
     <div className="or">
-      <div className="or-two">
-        <div className="nm-group">
+      <div className="nm-group">
+        <h3>Clinical Summary</h3>
+        {SUMMARY.map((label) => <div key={label}><Text label={label} name={`referral ${label}`} area /></div>)}
+      </div>
+
+      <div className="nm-group">
+        <h3>Refer to Specialist</h3>
+        <p className="nm-hint">Select at least one referral in the sections below.</p>
+        <div className="or-two">
           <div className="nm-field">
-            <span>Refer to</span>
-            <Dropdown label="Refer to" name="refer-to" value={to} options={[SPECIALIST, PRIMARY, HOSPICE]} onChange={setTo} />
+            <span>Specialist</span>
+            <Dropdown searchable label="Specialist" name="referral specialist" placeholder="Select or Search..." options={SPECIALISTS} value={specialist} onChange={setSpecialist} />
           </div>
+          <Text label="Other Specialist, please specify" name="referral other-specialist" />
         </div>
-        <div className="nm-group" style={to !== PRIMARY ? { display: 'none' } : undefined}>
-          <div><Radios label="Choose a Primary Care Service" name="primary-service" options={['Cancer Screening', 'Optometry Services', 'Dental Services']} stacked /></div>
-        </div>
+        <div><Text label="Reason for Referral" name="referral reason" area /></div>
       </div>
 
-      {/* hidden, not removed, so answers stay */}
-      <div hidden={to !== SPECIALIST}>
-        <div className="or">
-          <h3>Specialist Details</h3>
-          <div className="nm-group">
-            <h3>Specialist</h3>
-            <div className="or-three">
-              <Search label="Area of Specialization" name="specialist-area" options={AREAS} />
-              <Search label="Specialist Name" name="specialist-name" options={SPECIALISTS} />
-              <Input label="PAN of Specialist" name="specialist-pan" />
+      <div className="nm-group">
+        <h3>Other Primary Care Services</h3>
+        <Checks group="referral-primary" items={PRIMARY} />
+      </div>
+
+      <div className="nm-group">
+        <h3>Refer to Facility</h3>
+        <Checks group="referral-center" items={CENTERS} />
+      </div>
+
+      <div className="nm-group">
+        <h3>Programs and Specialized Care</h3>
+        <div className="rf-list">
+          {PROGRAMS.map(([label, note]) => (
+            <div key={label}>
+              <Condition group="referral-program" label={label} />
+              <p className="nm-hint">{note}</p>
             </div>
-          </div>
-          <Reason name="specialist-reason" />
+          ))}
         </div>
-      </div>
-
-
-      <div hidden={to !== HOSPICE}>
-        <div className="or">
-          <h3>Referral Details</h3>
-          <div className="or-two">
-            {['Referring Facility', 'Referral Facility'].map((title) => (
-              <div className="nm-group" key={title}>
-                <h3>{title}</h3>
-                <Search label="Facility Name" name={`hospice ${title} name`} options={FACILITIES} />
-                <div><Input label="PAN of Referring Facility" name={`hospice ${title} PAN`} /></div>
-              </div>
-            ))}
-          </div>
-          <Reason name="hospice-reason" />
-        </div>
+        <div><Text label="Others, please specify" name="referral others" /></div>
       </div>
     </div>
   )

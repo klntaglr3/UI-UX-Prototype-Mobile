@@ -14,7 +14,7 @@ export const DEMO_NOTES = [
   ['YAKAP FPE', '', '2026-11-03', '9:18 AM'],
   ['Gastrostomy tube Replacement', GASTRO, '2026-10-28', '8:00 AM'],
   ['Consultation', 'Headache', '2026-10-19', '8:00 AM'],
-].map(([title, text, date, time], id) => ({ id, title, text, date, time, provider: 'On, Life', status: 'In Progress' }))
+].map(([title, text, date, time], id) => ({ id, title, text, date, time, provider: 'On, Life', specialty: 'Cardiologist', status: 'In Progress' }))
 
 const pretty = (iso) => new Date(`${iso}T00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
