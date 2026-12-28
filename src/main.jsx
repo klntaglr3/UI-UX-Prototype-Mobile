@@ -6,6 +6,9 @@ import App from './App.jsx'
 
 registerSW({
   immediate: true,
+  onNeedRefresh() {
+    window.location.reload()
+  },
   onRegisteredSW: (_swUrl, registration) => {
     if (!registration) return
 
@@ -17,7 +20,7 @@ registerSW({
       }
     }
 
-    window.setInterval(checkForUpdates, 60_000)
+    window.setInterval(checkForUpdates, 30_000)
     document.addEventListener('visibilitychange', checkForUpdates)
   },
 })

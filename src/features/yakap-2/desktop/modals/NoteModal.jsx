@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { XMarkIcon, UserIcon, CalendarIcon, ClockIcon, CheckIcon, ArrowsRightLeftIcon, PaperClipIcon, CalendarDaysIcon, EllipsisVerticalIcon } from '@heroicons/react/24/outline'
 import { DocumentDuplicateIcon, UsersIcon, PrinterIcon, ArrowDownOnSquareIcon } from '@heroicons/react/20/solid'
 import { CheckIcon as SolarCheckIcon } from '@solar-icons/react/linear/check'
+import EmptySections from '../components/EmptySections'
 import NoteSections, { SECTIONS } from '../components/NoteSections'
 import VariantPicker from '../components/VariantPicker'
 import useVariant from '../hooks/useVariant'
@@ -49,7 +50,7 @@ export function PatientCard({ patient, full }) {
   )
 }
 
-export default function NoteModal({ note, date, patient, onClose, onAction }) {
+export default function NoteModal({ note, date, patient, onClose, onAction, preview }) {
   const dialog = useRef(null)
   const body = useRef(null)
   const nav = useRef(null)
@@ -61,10 +62,12 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
   }
   useEffect(check)
   const [variant, pickVariant] = useVariant()
-  const [layout, setLayout] = useState(() => {
+  const [saved, setLayout] = useState(() => {
     try { return localStorage.getItem('note-layout') || 'original' } catch { return 'original' }
   })
+  const layout = preview?.layout ?? saved
   const pickLayout = (v) => {
+    if (preview) return preview.onLayout(v)
     setLayout(v)
     try { localStorage.setItem('note-layout', v) } catch { /* storage blocked */ }
   }
@@ -80,6 +83,7 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
   const [updated, setUpdated] = useState('11/3/2026 9:29:37 AM')
 
   useEffect(() => {
+    if (preview) return // embedded preview: no modal, no focus stealing
     if (!dialog.current.open) dialog.current.showModal()
     dialog.current.focus() // no focus ring on the X when the modal opens
   }, [])
@@ -114,7 +118,7 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
   }
 
   return (
-    <dialog ref={dialog} tabIndex={-1} className="nm am md-note" data-variant={variant} data-layout={layout} data-actions={actions} aria-labelledby="nm-title" onClose={(e) => e.target === dialog.current && onClose()}>
+    <dialog ref={dialog} open={preview ? true : undefined} tabIndex={-1} className="nm am md-note" data-variant={preview?.variant ?? variant} data-layout={layout} data-actions={actions} aria-labelledby="nm-title" onClose={(e) => e.target === dialog.current && onClose()}>
       <header className="nm-title"><h1 id="nm-title">Note</h1>
         <div className="nm-layouts" role="group" aria-label="Modal layout">
           {[['original', 'Original'], ['redesign', 'Redesign']].map(([key, label]) => (
@@ -126,7 +130,7 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
             <button type="button" key={key} aria-pressed={actions === key} onClick={() => pickActions(key)}>{label}</button>
           ))}
         </div>
-        <VariantPicker value={variant} onChange={pickVariant} /><button type="button" aria-label="Close" onClick={onClose}><XMarkIcon /></button></header>
+        {!preview && <VariantPicker value={variant} onChange={pickVariant} />}<button type="button" aria-label="Close" onClick={onClose}><XMarkIcon /></button></header>
       <div className="nm-head">
         <PatientCard patient={patient} />
         <div className="nm-side">
@@ -155,7 +159,7 @@ export default function NoteModal({ note, date, patient, onClose, onAction }) {
           {SECTIONS.map((s, i) => <button type="button" key={s} aria-current={i === active ? 'step' : undefined} data-done={done.split(',').includes(String(i)) || undefined} onClick={() => go(i)}>{done.split(',').includes(String(i)) && <span className="nm-done" role="img" aria-label="Complete"><SolarCheckIcon aria-hidden="true" /></span>}{s}</button>)}
         </nav>
         <form className="nm-body am-body" data-tab={active} ref={body} onScroll={spy} onChange={check} onClick={() => requestAnimationFrame(check)} onSubmit={(e) => e.preventDefault()}>
-          <NoteSections />
+          {preview?.empty ? <EmptySections /> : <NoteSections />}
         </form>
       </div>
 

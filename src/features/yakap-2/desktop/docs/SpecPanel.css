@@ -34,3 +34,32 @@
 .yk .nm.am .sp .sp-code button.is-copied { background: var(--emerald-600); border-color: var(--emerald-600); color: var(--white); }
 .yk .nm.am .sp .sp-shapes button.is-copied { background: var(--emerald-50); border-color: var(--emerald-500); color: var(--emerald-700); font-weight: 600; }
 .sp-shapes button.is-copied svg { stroke: var(--emerald-600); }
+
+/* ---------- Open and close, with staggered fade ---------- */
+.sp { interpolate-size: allow-keywords; }
+.sp::details-content { height: 0; overflow: clip; opacity: 0; transition: height .4s cubic-bezier(.22, 1, .36, 1), opacity .3s, content-visibility .4s allow-discrete; }
+.sp[open]::details-content { height: auto; opacity: 1; }
+.sp[open] :is(.sp-body > *, dl > div, .sp-shapes button) { animation: sp-in .4s cubic-bezier(.22, 1, .36, 1) backwards; }
+.sp[open] :is(.sp-body > :nth-child(2), dl > div:nth-child(2), .sp-shapes button:nth-child(2)) { animation-delay: 50ms; }
+.sp[open] :is(.sp-body > :nth-child(3), dl > div:nth-child(3), .sp-shapes button:nth-child(3)) { animation-delay: 100ms; }
+.sp[open] :is(.sp-body > :nth-child(4), dl > div:nth-child(4), .sp-shapes button:nth-child(4)) { animation-delay: 150ms; }
+.sp[open] :is(.sp-body > :nth-child(n+5), dl > div:nth-child(n+5)) { animation-delay: 200ms; }
+@keyframes sp-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .sp::details-content { transition: none; }
+  .sp[open] :is(.sp-body > *, dl > div, .sp-shapes button) { animation: none; }
+}
+
+/* ---------- Sliding highlight on the tabs ---------- */
+.sp :is(.sp-tabs, .sp-parts)[data-pill] { position: relative; isolation: isolate; }
+.sp :is(.sp-tabs, .sp-parts)[data-pill]::before { content: ''; position: absolute; top: 0; left: 0; z-index: -1; width: var(--w); height: var(--h); border-radius: 6px; transform: translate(var(--x), var(--y)); transition: transform .38s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1); }
+.sp .sp-tabs[data-pill]::before { background: var(--slate-900); }
+.sp .sp-parts[data-pill]::before { background: var(--cyan-50); }
+.yk .nm.am .sp :is(.sp-tabs, .sp-parts)[data-pill] button { transition: color .25s, transform .15s; }
+.yk .nm.am .sp :is(.sp-tabs, .sp-parts)[data-pill] button[aria-pressed=true] { background: transparent; }
+.yk .nm.am .sp :is(.sp-tabs, .sp-parts) button:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { .sp :is(.sp-tabs, .sp-parts)[data-pill]::before { transition: none; } }
+
+/* ---------- Cyan label, soft shadow ---------- */
+.sp { box-shadow: 0 8px 20px -12px rgb(from var(--slate-900) r g b / 14%); }
+.sp > summary { color: var(--cyan-800); }

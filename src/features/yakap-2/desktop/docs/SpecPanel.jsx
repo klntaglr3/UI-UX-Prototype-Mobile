@@ -137,7 +137,7 @@ export default function SpecPanel({ stage, specs, behavior = [], tick }) {
         return el ? [[label, read(el)]] : []
       }))
       setShapes(toothShapes(stage.current))
-    }, 350)
+    }, data.length ? 350 : 0) // first open: fill right away so the height animation is right
     return () => clearTimeout(t)
   }, [open, tick])
 

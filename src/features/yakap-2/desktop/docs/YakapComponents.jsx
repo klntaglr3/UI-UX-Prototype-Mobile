@@ -22,12 +22,14 @@ import '../forms/ReferralForm.css'
 import '../forms/BloodPressureForm.css'
 import '../forms/DiagnosticResultsForm.css'
 import SpecPanel from './SpecPanel'
+import smoothWheel from './smoothWheel'
+import ModalContainers, { MODAL_SPECS } from './ModalContainers'
 import { FormGallery, FormPatterns } from './Extras'
 import './YakapComponents.css'
 
 /* ---------- Data ---------- */
 const NAV = [
-  ['Containers', [['variants', 'Container variants'], ['containers', 'Containers']]],
+  ['Containers', [['variants', 'Container variants'], ['containers', 'Containers'], ['modals', 'Modal containers']]],
   ['Inputs', [['fields', 'Fields and dropdowns'], ['chips', 'Choice chips'], ['checks', 'Checkboxes'], ['toggles', 'Toggles']]],
   ['Actions', [['buttons', 'Buttons'], ['collapsible', 'Collapsible']]],
   ['Data', [['table', 'Table'], ['teeth', 'Tooth chart']]],
@@ -37,16 +39,16 @@ const CODES = [['✓', 'Sound'], ['D', 'Decayed'], ['F', 'Filled'], ['M', 'Missi
 const RANGES = { Normal: '-2SD to +2SD', Overweight: '> +2SD', Underweight: '-3SD to < -2SD', 'Severely underweight': '< -3SD' }
 
 // specs = [[label, css selector]], behavior = list of interactions
-function Demo({ id, title, about, behavior, specs = [], children }) {
+function Demo({ id, title, about, behavior, specs = [], pending, target, children }) {
   const stage = useRef(null)
   const [tick, setTick] = useState(0)
   const again = () => setTick((n) => n + 1)
 
   return (
     <section id={id}>
-      <div className="cd-head"><h2>{title}</h2><p>{about}</p></div>
+      <div className="cd-head"><h2>{title}</h2>{pending && <span className="cd-pending">Proposal · Pending CEO approval</span>}<p>{about}</p></div>
       <div ref={stage} className="cd-stage" onClick={again} onChange={again}>{children}</div>
-      {specs.length > 0 && <SpecPanel stage={stage} specs={specs} behavior={behavior} tick={tick} />}
+      {specs.length > 0 && <SpecPanel stage={target || stage} specs={specs} behavior={behavior} tick={tick} />}
     </section>
   )
 }
@@ -62,6 +64,7 @@ export default function YakapComponents() {
   const [lab, setLab] = useState(true)
   const [toast, setToast] = useState(false)
   const main = useRef(null)
+  const modal = useRef(null)
   const demo = (id, title, about, behavior, specs, wide) => ({ id, title, about, behavior, specs, wide })
   const answer = (e) => { if (e.target.type === 'radio') setAllergy(e.target.checked ? e.target.value : '') }
   const go = (id) => document.getElementById(id).scrollIntoView({ behavior: 'smooth' })
@@ -73,6 +76,30 @@ export default function YakapComponents() {
   }
 
   useEffect(() => { document.title = 'Form Components' }, [])
+
+  useEffect(() => smoothWheel(main.current), [])
+
+  // sliding highlight: measures the selected button of the sidebar and of every toggle
+  useEffect(() => {
+    const root = main.current.parentElement
+    const place = () => root.querySelectorAll('.cd-side, .cd-toggle, .sp-tabs, .sp-parts').forEach((box) => {
+      const on = box.querySelector('[aria-pressed=true], [aria-current]')
+      if (!on) return
+      const a = on.getBoundingClientRect()
+      const b = box.getBoundingClientRect()
+      box.style.setProperty('--x', `${a.left - b.left + box.scrollLeft - box.clientLeft}px`)
+      box.style.setProperty('--y', `${a.top - b.top + box.scrollTop - box.clientTop}px`)
+      box.style.setProperty('--w', `${a.width}px`)
+      box.style.setProperty('--h', `${a.height}px`)
+      box.dataset.pill = ''
+    })
+    const changes = new MutationObserver(place)
+    changes.observe(root, { subtree: true, childList: true, attributeFilter: ['aria-pressed', 'aria-current'] })
+    const size = new ResizeObserver(place)
+    size.observe(root)
+    document.fonts.ready.then(place)
+    return () => { changes.disconnect(); size.disconnect() }
+  }, [])
 
   return (
     <div className="yk cd">
@@ -89,7 +116,7 @@ export default function YakapComponents() {
       <main ref={main} className="nm am cd-scope" data-variant="original" onScroll={spy}>
         <Blank.Provider value={true}>
           <div className="nm-body am-body">
-            <Demo {...demo('variants', 'Container variants', 'Choose a variant. Only this container changes.', [], [['Container', '.nm-group']])} variant={variant}>
+            <Demo {...demo('variants', 'Container variants', 'Choose a variant. Only this container changes.', [], [['Container', '.nm-group']])} variant={variant} pending>
               <div className="cd-toggle" role="group" aria-label="Container variant">
                 {VARIANTS.map(([key, label]) => <button type="button" key={key} aria-pressed={key === variant} onClick={() => setVariant(key)}>{label}</button>)}
               </div>
@@ -102,7 +129,7 @@ export default function YakapComponents() {
               </div>
             </Demo>
 
-            <Demo {...demo('containers', 'Containers', 'Group card, inner card, and banners, with title and subtitle.',
+            <Demo pending {...demo('containers', 'Containers', 'Group card, inner card, and banners, with title and subtitle.',
               ['The group uses a 6-column grid.', 'With a subtitle, the divider moves below it.'],
               [['Group', '.nm-group'], ['Title', '.nm-group > h3'], ['Subtitle', '.nm-hint'], ['Inner card', '.nm-card'], ['Info', '.nm-info'], ['Warning', '.nm-warn']])}>
               <div className="nm-group">
@@ -112,6 +139,11 @@ export default function YakapComponents() {
                 <div className="nm-info"><InformationCircleIcon /><p>Info banner for recommendations.</p></div>
                 <p className="nm-warn"><ExclamationTriangleIcon /><span>Warning banner for required actions.</span></p>
               </div>
+            </Demo>
+
+            <Demo {...demo('modals', 'Modal containers', 'The full modal as a container: Original and Redesign, with or without forms.',
+              ['Redesign layout applies on screens 1101px and wider.', 'The preview is a 1440 × 900 screen scaled to fit.'], MODAL_SPECS)} target={modal} pending>
+              <ModalContainers target={modal} />
             </Demo>
 
             <Demo {...demo('fields', 'Fields and dropdowns', 'Text, date, number, dropdown, search, and textarea.',
@@ -205,14 +237,14 @@ export default function YakapComponents() {
               </div>
             </Demo>
 
-            <Demo {...demo('teeth', 'Tooth chart', 'Color-coded chips.', ['Pick a code, then tap a tooth.', 'Tap again to erase.'],
+            <Demo pending {...demo('teeth', 'Tooth chart', 'Color-coded chips.', ['Pick a code, then tap a tooth.', 'Tap again to erase.'],
               [['Code chip', 'button[data-code]'], ['Chart set', 'details'], ['Tooth button', 'button[aria-label^="Tooth"]'], ['Tooth SVG', 'button[aria-label^="Tooth"] svg']])} wide>
               <div className={`or ${dental.dt}`}>
                 <div className="nm-group"><ToothChart name="cd-teeth" codes={CODES} lowerTemp dateLabel="Date" dateName="cd-teeth-date" /></div>
               </div>
             </Demo>
 
-            <Demo {...demo('forms', 'Additional forms', 'Search, tabs, and "+N more" dropdown.',
+            <Demo pending {...demo('forms', 'Additional forms', 'Search, tabs, and "+N more" dropdown.',
               ['Up to 4 tabs; the rest are under "+N more".', 'Undo in the toast and a confirm before removing.', 'Answers are kept when switching tabs.'],
               [['Search', '.dd__field'], ['Tab', '.af-tab'], ['Active tab', '.af-tab.is-active'], ['More', '.af-more__btn']])} wide>
               <div><AdditionalForms /></div>

@@ -45,3 +45,51 @@
 }
 .cd-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 13px; color: var(--slate-500); }
 .cd-picker select { min-width: 0; max-width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--slate-300); border-radius: 8px; background: var(--white); color: var(--slate-800); font: inherit; }
+
+/* ---------- Proposal badge and modal preview ---------- */
+.cd-pending { display: inline-block; margin: 6px 0; padding: 2px 8px; border: 1px solid var(--yellow-300); border-radius: 6px; background: var(--yellow-50); font-size: 12px; font-weight: 600; color: var(--yellow-800); }
+.cd-frame { overflow: hidden; border: 1px solid var(--slate-200); border-radius: 8px; }
+.cd-frame iframe { display: block; border: 0; transform-origin: 0 0; }
+.cd-changes { margin-top: 16px; overflow-x: auto; font-size: 13px; line-height: 20px; }
+.cd-changes table { width: 100%; min-width: 520px; border-collapse: collapse; }
+.cd-changes :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--slate-200); text-align: left; vertical-align: top; color: var(--slate-600); }
+.cd-changes th { font-weight: 600; color: var(--slate-900); }
+
+/* ---------- Motion: sliding highlight ---------- */
+.cd-side[data-pill], .cd-toggle[data-pill] { position: relative; isolation: isolate; }
+.cd-side[data-pill]::before, .cd-toggle[data-pill]::before { content: ''; position: absolute; top: 0; left: 0; z-index: -1; box-sizing: border-box; width: var(--w); height: var(--h); border-radius: 6px; transform: translate(var(--x), var(--y)); transition: transform .38s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1), height .38s cubic-bezier(.22, 1, .36, 1); }
+.cd-toggle[data-pill]::before { background: var(--white); box-shadow: var(--shadow-soft); }
+.cd-side[data-pill]::before { background: var(--cyan-50); box-shadow: inset 3px 0 0 var(--cyan-600); }
+.yk.cd .cd-toggle[data-pill] button[aria-pressed=true] { background: transparent; box-shadow: none; }
+.yk .cd-side[data-pill] button[aria-current] { background: transparent; }
+
+/* ---------- Sidebar ---------- */
+.yk .cd-side button { transition: color .2s, background-color .2s, padding .25s cubic-bezier(.22, 1, .36, 1); }
+.yk .cd-side button:hover { padding-left: 16px; }
+.cd-side nav { animation: cd-in .45s cubic-bezier(.22, 1, .36, 1) backwards; }
+.cd-side nav:nth-of-type(2) { animation-delay: 60ms; }
+.cd-side nav:nth-of-type(3) { animation-delay: 120ms; }
+.cd-side nav:nth-of-type(4) { animation-delay: 180ms; }
+.cd-side nav:nth-of-type(5) { animation-delay: 240ms; }
+@keyframes cd-in { from { opacity: 0; transform: translateX(-8px); } }
+.yk.cd .cd-toggle button, .yk.cd .or-toggle button { transition: color .25s, background-color .25s, box-shadow .25s, transform .15s; }
+.yk.cd :is(.cd-toggle, .or-toggle) button:active { transform: scale(.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-side nav { animation: none; }
+  .cd-side[data-pill]::before, .cd-toggle[data-pill]::before, .yk .cd-side button, .yk.cd :is(.cd-toggle, .or-toggle) button { transition: none; }
+}
+
+/* ---------- Full screen preview ---------- */
+.cd-shell { transform-origin: 0 0; }
+.yk.cd .cd-expand { height: 40px; margin: 0 0 24px auto; padding: 0 14px; border: 1px solid var(--slate-300); border-radius: 8px; background: var(--white); font-size: 13px; font-weight: 500; color: var(--slate-700); }
+.cd-shell.cd-full { position: fixed; inset: 0; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 12px; overflow: hidden; border: 0; background: var(--slate-50); }
+.cd-full .cd-toggle, .yk.cd .cd-full .cd-expand { margin-bottom: 12px; }
+.cd-full .cd-frame { flex: 1; min-height: 0; }
+
+.yk.cd .cd-expand { display: inline-flex; align-items: center; gap: 8px; }
+.cd-expand svg { width: 18px; height: 18px; }
+
+/* ---------- Glass soft sidebar ---------- */
+.cd-side { position: relative; z-index: 1; border-right-color: var(--slate-200); background: linear-gradient(165deg, var(--white) 35%, var(--cyan-50) 100%); box-shadow: 6px 0 24px -12px rgb(from var(--slate-900) r g b / 14%); }
+.cd-side[data-pill]::before { background: linear-gradient(100deg, var(--white), var(--cyan-100)); box-shadow: inset 3px 0 0 var(--cyan-600), 0 4px 12px -6px rgb(from var(--cyan-700) r g b / 35%); }
