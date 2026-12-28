@@ -3,7 +3,7 @@ import { ArrowDownTrayIcon, ArrowUpTrayIcon, BanknotesIcon, CheckIcon, ChevronLe
 import Icon from './Icons'
 import { SECTIONS } from './NoteSections'
 import { REQUIRED } from '../modals/NoteModal'
-import { IssuesModal, ConsultModal } from '../modals/KonsultaModals'
+import { IssuesModal } from '../modals/KonsultaModals'
 
 const VIEWS = [['Registered Members', UsersIcon], ['Konsulta Reports', DocumentChartBarIcon]]
 const STATUSES = ['All', 'For FPE', 'For Consultation', 'Completed'] // ang New Patient ay nasa Referrals
@@ -101,11 +101,10 @@ export default function Konsulta({ members = DEMO_MEMBERS, pageList, onAssess, o
   const [exported, setExported] = useState(false)
   const [issues, setIssues] = useState(null)
 
-  const [consult, setConsult] = useState(null)
   const assess = (m, field) => {
     setIssues(null)
     if (m.status === 'For FPE') return onAssess?.(m, field)
-    setConsult({ member: m, field })
+    onAction?.('Assess', m)
   }
 
   useEffect(() => {
@@ -181,8 +180,8 @@ export default function Konsulta({ members = DEMO_MEMBERS, pageList, onAssess, o
                   : <div className="yk-kn-na yk-kn-noissue">—</div>}
                 <div className="yk-actions">
                   {ACTIONS[m.status]?.map((a) => (
-                    <button type="button" className="yk-link" key={a} title={a === 'Assess' && m.status === 'For Consultation' ? 'Add new consultation' : undefined}
-                      onClick={() => { if (a === 'Assess' || a === 'New Consultation') assess(m); onAction?.(a, m) }}>{a}</button>
+                    <button type="button" className="yk-link" key={a} aria-disabled={a === 'New Consultation' ? 'true' : undefined}
+                      onClick={() => { if (a === 'New Consultation') return; if (a === 'Assess') assess(m); else onAction?.(a, m) }}>{a}</button>
                   ))}
                   {m.status === 'Completed' && <button type="button" className="yk-link" onClick={() => onAction?.('Ready for billing', m)}>Ready for billing</button>}
 
@@ -204,8 +203,6 @@ export default function Konsulta({ members = DEMO_MEMBERS, pageList, onAssess, o
           </footer>
         </>
       )}
-      {consult && <ConsultModal member={consult.member} focusField={consult.field} onClose={() => setConsult(null)}
-        onSave={(data) => { onAction?.('Save consultation', consult.member, data); setConsult(null) }} />}
       {issues && <IssuesModal member={issues.status === 'For FPE' ? issues : { ...issues, errors: issues.errors.map((e) => ({ ...e, field: undefined, group: 'Consultation' })) }} onFix={(field) => assess(issues, field)} onClose={() => setIssues(null)} />}
     </>
   )

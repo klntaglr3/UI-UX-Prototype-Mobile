@@ -101,6 +101,8 @@
 .yk address { font-style: normal; }
 .yk .yk-link { display: block; padding: 0; color: var(--brand); font-weight: 500; line-height: 20px; text-align: left; }
 .yk .yk-link:hover { text-decoration: underline; }
+.yk .yk-link[aria-disabled="true"] { cursor: default; opacity: 1; }
+.yk .yk-link[aria-disabled="true"]:hover { text-decoration: none; }
 .yk .yk-name { font-size: 16px; line-height: 24px; margin-top: 5px; }
 .yk-person ul { display: flex; flex-wrap: wrap; gap: 4px 8px; max-width: 420px; margin-top: 4px; list-style: none; }
 .yk-person li { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px 0 9px; border: 1px solid; border-radius: 6px; font-weight: 500; background: var(--yellow-100); border-color: var(--yellow-200); color: var(--yellow-800); }
