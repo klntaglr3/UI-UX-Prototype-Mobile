@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { UserIcon, Bars3Icon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
+import { UserIcon, Bars3Icon, ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
 import Icon from './components/Icons'
 import PatientProfile from './components/PatientProfile'
+import Konsulta from './components/Konsulta'
+import Claims from './components/Claims'
 import AssessModal from './modals/AssessModal'
 import abad from './assets/abad.png'
 import orb from './assets/orb.svg'
@@ -9,6 +11,8 @@ import amethystLogo from './assets/amethyst-grace-logo.png'
 import './YakapDesktop.css'
 
 const NAV = ['Dashboard', 'Referrals', 'Patients', 'Households', 'Appointments', 'Admissions', 'Assessments', 'Claims', 'Surveys', 'Reports', 'Admin']
+// Sidebar items with a dropdown: [name, icon]
+const CHILDREN = { Patients: [['Patients', 'Patients'], ['YAKAP', 'Assessments']] }
 const ACTIONS = ['Schedule Appointment', 'View Face Sheet', 'Deactivate', 'Check CEC Portal']
 const PAGE_SIZE = 10
 
@@ -62,6 +66,9 @@ export default function Yakap2DesktopApp({
   const [selected, setSelected] = useState(null)
   const [assessing, setAssessing] = useState(null)
   const quickRef = useRef(null)
+  const [openGroup, setOpenGroup] = useState('Patients')
+
+  const goTo = (item) => { setNav(item); setSelected(null); setMenuOpen(false); onNavigate?.(item) }
 
   useEffect(() => {
     const onKey = (e) => {
@@ -102,17 +109,42 @@ export default function Yakap2DesktopApp({
       </header>
 
       <nav className={`yk-side ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
-        {NAV.map((item) => (
-          <button type="button" key={item} title={item} aria-current={nav === item ? 'page' : undefined}
-            onClick={() => { setNav(item); setSelected(null); setMenuOpen(false); onNavigate?.(item) }}>
-            <Icon name={item} /><span>{item}</span>
-          </button>
-        ))}
+        {NAV.map((item) => {
+          const children = CHILDREN[item]
+          if (!children) return (
+            <button type="button" key={item} title={item} aria-current={nav === item ? 'page' : undefined} onClick={() => goTo(item)}>
+              <Icon name={item} /><span>{item}</span>
+            </button>
+          )
+          const active = children.some(([child]) => child === nav)
+          const open = openGroup === item
+          return (
+            <div className={`yk-group ${open ? 'is-open' : ''}`} key={item}>
+              <button type="button" title={item} className={active ? 'is-active' : undefined} aria-expanded={open} aria-controls={`yk-sub-${item}`}
+                onClick={() => {
+                  if (active) return setOpenGroup(open ? null : item)
+                  setOpenGroup(item)
+                  setNav(children[0][0]); setSelected(null); onNavigate?.(children[0][0]) // drawer stays open to show the children
+                }}>
+                <Icon name={item} /><span>{item}</span><ChevronDownIcon className="yk-caret" aria-hidden="true" />
+              </button>
+              <div className="yk-sub" id={`yk-sub-${item}`}>
+                <div>
+                  {children.map(([child, icon]) => (
+                    <button type="button" key={child} title={child} aria-current={nav === child ? 'page' : undefined} onClick={() => goTo(child)}>
+                      <Icon name={icon} /><span>{child}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )
+        })}
       </nav>
       {menuOpen && <div className="yk-scrim" onClick={() => setMenuOpen(false)} />}
 
       <main className={`yk-main ${selected ? 'yk-main--profile' : ''}`}>
-        {selected ? <PatientProfile key={selected.id} patient={selected} Avatar={Avatar} /> : nav !== 'Patients' ? (
+        {selected ? <PatientProfile key={selected.id} patient={selected} Avatar={Avatar} /> : nav === 'YAKAP' ? <Konsulta pageList={pageList} onAssess={(member, focusField) => setAssessing({ ...member, focusField })} onAction={onAction} /> : nav === 'Claims' ? <Claims pageList={pageList} onAssess={(member, focusField) => setAssessing({ ...member, focusField })} onAction={onAction} /> : nav !== 'Patients' ? (
           <div className="yk-title"><div><h1>{nav}</h1><p>This section has no content yet.</p></div></div>
         ) : (
           <>
@@ -184,7 +216,7 @@ export default function Yakap2DesktopApp({
           </>
         )}
       </main>
-      {assessing && <AssessModal key={assessing.id} patient={assessing} onClose={() => setAssessing(null)} onAction={onAction} />}
+      {assessing && <AssessModal key={assessing.id} patient={assessing} focusField={assessing.focusField} onClose={() => setAssessing(null)} onAction={onAction} />}
       <button type="button" className="yk-chat" aria-label="Open chat, 2 unread" onClick={onChat}><Icon name="chat" /><b>2</b></button>
     </div>
   )

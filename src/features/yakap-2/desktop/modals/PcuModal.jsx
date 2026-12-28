@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowDownTrayIcon, AdjustmentsHorizontalIcon, MinusIcon, StopIcon, XMarkIcon, ArrowUpTrayIcon, ChevronDownIcon, CheckIcon, ArrowPathIcon } from '@heroicons/react/24/outline'
+import { ArrowDownTrayIcon, AdjustmentsHorizontalIcon, MinusIcon, StopIcon, XMarkIcon, ArrowUpTrayIcon, ChevronDownIcon, CheckIcon, ArrowPathIcon, UserIcon } from '@heroicons/react/24/outline'
 import phcheck from '../assets/phcheck.svg'
 import phfooter from '../assets/phfooter.svg'
 import ph from '../assets/ph.svg'
@@ -69,17 +69,22 @@ const ERRORS = {
 const OTP_OPTIONS = [['up', 'Working'], ['down', 'Down']]
 const SESSION_OPTIONS = [['otp', 'From OTP'], ['direct', 'Not from OTP']]
 const ID_OPTIONS = [['ok', 'Verified'], ['expired', 'Expired'], ['unclear', 'Unclear photo'], ['rejected', 'Not accepted'], ['mismatch', 'Details mismatch']]
+const FACE_OPTIONS = [['passed', 'Passed'], ['failed', 'Failed'], ['down', 'Down']]
+// Mock data (gawa-gawa). Palitan ng galing sa API
+const CLINICS = ['Amethyst Grace Medical Center, Pasig City', 'Bayanihan Family Health Clinic, Pasig City', 'San Lorenzo Primary Care Center, Marikina City', 'Mabuhay Medical and Diagnostic Clinic, Mandaluyong City', 'Holy Trinity Community Clinic, Quezon City']
+const MOCK = { transaction: 'P012612280000187', failed: 'P012612280000186', pin: '010254879631', sex: 'MALE' }
+const longDate = (iso) => (iso ? new Date(`${iso}T00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '')
 
-function IdSelect({ value, onChange }) {
+function Select({ value, options, placeholder, onChange }) {
   const [open, setOpen] = useState(false)
   return (
     <div className="pcu-select" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
       <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {value || 'Select ID type'}<ChevronDownIcon />
+        {value || placeholder}<ChevronDownIcon />
       </button>
       {open && (
         <ul role="listbox">
-          {ID_TYPES.map((t) => (
+          {options.map((t) => (
             <li key={t}><button type="button" role="option" aria-selected={t === value} onClick={() => { onChange(t); setOpen(false) }}>{t}</button></li>
           ))}
         </ul>
@@ -119,6 +124,44 @@ function Loading({ title, children }) {
   return <div className="pcu-center" role="status"><i className="pcu-spin pcu-spin--mid" /><h3>{title}</h3>{children}</div>
 }
 
+// Kunwaring liveness scan: walang camera. Lumapit muna, tapos sunod-sunod na kulay pababa.
+function Scan({ onDone, onCancel }) {
+  const [hold, setHold] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => (hold ? onDone() : setHold(true)), hold ? 2200 : 2000)
+    return () => clearTimeout(t)
+  }, [hold])
+  return (
+    <div className={`pcu-scan${hold ? ' is-hold' : ''}`}>
+      <button type="button" className="pcu-scan-x" aria-label="Cancel scan" onClick={onCancel}><XMarkIcon /></button>
+      <span className="pcu-rec"><i />Rec</span>
+      <div className="pcu-oval">
+        <UserIcon />
+        <strong role="status">{hold ? 'Hold still' : 'Move closer'}</strong>
+        {!hold && <span className="pcu-meter"><i /></span>}
+      </div>
+    </div>
+  )
+}
+
+function Result({ passed, form, onOk }) {
+  const rows = passed
+    ? [['Transaction No.', MOCK.transaction], ['PIN:', MOCK.pin], ['Last Name:', form.last], ['First Name:', form.first], ['Middle Name:', form.middle], ['Suffix:', form.suffix], ['Date of birth:', longDate(form.dob)], ['Sex:', MOCK.sex], ['YAKAP Clinic:', 'NOT YET ASSIGNED']]
+    : [['Transaction No.', MOCK.failed]]
+  return (
+    <div className="pcu-result">
+      <div className="pcu-marks">
+        {(passed ? ['PhilHealth', 'PhilSys'] : ['PhilSys']).map((name) => (
+          <div key={name}><span>{name}</span><i className={passed ? 'is-ok' : ''} role="img" aria-label={passed ? 'Passed' : 'Failed'}>{passed ? <CheckIcon strokeWidth={4} /> : <XMarkIcon strokeWidth={4} />}</i></div>
+        ))}
+      </div>
+      <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{k === 'Date of birth:' ? v : v.toUpperCase()}</dd></div>)}</dl>
+      {!passed && <p className="pcu-warn"><span><b>Message:</b> Personal Information and Facial Biometrics did not match.</span><b>Result Code: 102</b></p>}
+      <button type="button" className="pcu-btn" onClick={onOk}>OK</button>
+    </div>
+  )
+}
+
 export default function PcuModal({ onClose, mobile }) {
   const ref = useRef(null)
   const grab = useRef(null)
@@ -138,24 +181,26 @@ export default function PcuModal({ onClose, mobile }) {
   const [idType, setIdType] = useState('')
   const [files, setFiles] = useState({ front: false, back: false })
   const [attempt, setAttempt] = useState(0)
+  const [face, setFace] = useState('passed')
+  const [clinic, setClinic] = useState('')
 
   useEffect(() => { if (!ref.current.open) ref.current.showModal() }, [])
 
   useEffect(() => {
-    const next = { redirect: 'connect', connect: 'down', retry: 'otpdown', checking: source === 'otp' && otp === 'down' ? 'chooseid' : 'blocked' }[step]
+    const next = { redirect: 'selfie', connect: face === 'down' ? 'down' : 'scan', analyzing: face === 'passed' ? 'validated' : 'nomatch', validated: 'match', sending: 'assigned', retry: 'otpdown', checking: source === 'otp' && otp === 'down' ? 'chooseid' : 'blocked' }[step]
     if (!next && step !== 'verifying') return
     const t = setTimeout(() => {
       if (next) return setStep(next)
       if (result !== 'ok') setAttempt((n) => Math.min(n + 1, 3))
       setStep(result === 'ok' ? 'verified' : 'error')
-    }, step === 'verifying' ? 3200 : 2200)
+    }, step === 'verifying' ? 3200 : step === 'validated' ? 1500 : 2200)
     return () => clearTimeout(t)
-  }, [step, result, source, otp])
+  }, [step, result, source, otp, face])
 
   const otpStep = (next) => setStep(otp === 'down' ? 'otpdown' : next)
   const chooseAgain = () => { setIdType(''); setFiles({ front: false, back: false }); setStep('chooseid') }
   const replace = (side) => setFiles((f) => ({ ...f, [side]: Number(f[side]) + 1 }))
-  const restart = () => { setAttempt(0); setIdType(''); setFiles({ front: false, back: false }); setStep('terms'); setMenu(false) }
+  const restart = () => { setAttempt(0); setClinic(''); setIdType(''); setFiles({ front: false, back: false }); setStep('terms'); setMenu(false) }
   const [errorTitle, errorText] = ERRORS[result] || ERRORS.expired
 
   const startDrag = (e) => {
@@ -182,7 +227,7 @@ export default function PcuModal({ onClose, mobile }) {
 
   const logo = <img className="pcu-logo" src={phcheck} alt="PhilHealth Check" />
   const foot = <img className="pcu-foot" src={phfooter} alt="" />
-  const view = step === 'redirect' ? 'form' : step
+  const view = step === 'redirect' || step === 'validated' ? 'form' : step
 
   return createPortal(
     <dialog ref={ref} className="pcu" aria-label="PhilHealth Check Utility prototype"
@@ -198,14 +243,14 @@ export default function PcuModal({ onClose, mobile }) {
         <button type="button" aria-label="Prototype scenarios" aria-expanded={menu} onClick={() => setMenu(!menu)}>
           <AdjustmentsHorizontalIcon />
         </button>
-        <span>prototype-preview/{step === 'terms' ? `#verify_session=${session}` : 'main'}</span>
+        <span>prototype-preview/{step === 'terms' ? `#verify_session=${session}` : step.endsWith('match') ? 'verification' : 'main'}</span>
         <ArrowDownTrayIcon />
       </div>
 
       {menu && <>
         <div className="pcu-shade" onClick={() => setMenu(false)} />
         <div className="pcu-menu">
-          {[['OTP', OTP_OPTIONS, otp, setOtp], ['Session check', SESSION_OPTIONS, source, setSource], ['ID check result', ID_OPTIONS, result, setResult]].map(([title, options, value, choose]) => (
+          {[['Face liveness', FACE_OPTIONS, face, setFace], ['OTP', OTP_OPTIONS, otp, setOtp], ['Session check', SESSION_OPTIONS, source, setSource], ['ID check result', ID_OPTIONS, result, setResult]].map(([title, options, value, choose]) => (
             <div key={title} role="group" aria-label={title}>
               <small>{title}</small>
               {options.map(([key, label]) => (
@@ -220,7 +265,7 @@ export default function PcuModal({ onClose, mobile }) {
       </>}
 
       <div className="pcu-body">
-        <div className="pcu-page" key={view}>
+        <div className={`pcu-page${view.endsWith('match') ? ' is-result' : ''}`} key={view}>
           {view === 'terms' && <>
             {logo}
             <div className="pcu-terms">
@@ -273,6 +318,23 @@ export default function PcuModal({ onClose, mobile }) {
             </div>
           )}
 
+          {view === 'analyzing' && <Loading title="Verifying..." />}
+
+          {(view === 'match' || view === 'nomatch') && <>
+            {logo}
+            <Result passed={view === 'match'} form={form} onOk={() => setStep(view === 'match' ? 'clinic' : 'failed')} />
+            {foot}
+          </>}
+
+          {view === 'failed' && (
+            <div className="pcu-card">
+              <h3 className="is-red">Face verification failed</h3>
+              <p>We could not verify your face.<br />You can verify with a one-time PIN instead.</p>
+              <button type="button" className="pcu-btn pcu-btn--blue" onClick={() => otpStep('mobile')}>Verify with OTP</button>
+              <button type="button" className="pcu-btn pcu-btn--blueline" onClick={() => setStep('selfie')}>Try Again</button>
+            </div>
+          )}
+
           {view === 'mobile' && <>
             {logo}
             <h3>Verify with OTP</h3>
@@ -292,7 +354,7 @@ export default function PcuModal({ onClose, mobile }) {
             {foot}
           </>}
 
-          {view === 'code' && <>{logo}<Code onVerify={() => (otp === 'down' ? setStep('otpdown') : onClose())} />{foot}</>}
+          {view === 'code' && <>{logo}<Code onVerify={() => (otp === 'down' ? setStep('otpdown') : setStep('clinic'))} />{foot}</>}
 
           {(view === 'otpdown' || view === 'retry') && (view === 'retry' ? <Loading title="Trying again..." /> : (
             <div className="pcu-card">
@@ -318,7 +380,7 @@ export default function PcuModal({ onClose, mobile }) {
             <div className="pcu-card">
               <h3>Choose a valid ID</h3>
               <p>Use any government-issued or valid ID that is not expired.</p>
-              <IdSelect value={idType} onChange={setIdType} />
+              <Select value={idType} options={ID_TYPES} placeholder="Select ID type" onChange={setIdType} />
               <button type="button" className="pcu-btn" disabled={!idType} onClick={() => setStep('front')}>Continue to ID capture</button>
               <button type="button" className="pcu-btn pcu-btn--line" onClick={() => otpStep('mobile')}>Try Again</button>
             </div>
@@ -374,6 +436,25 @@ export default function PcuModal({ onClose, mobile }) {
             <div className="pcu-card">
               <h3>ID verified</h3>
               <p>Your details match.</p>
+              <button type="button" className="pcu-btn" onClick={() => setStep('clinic')}>Continue</button>
+            </div>
+          )}
+
+          {view === 'clinic' && (
+            <div className="pcu-card">
+              <h3>Select your clinic</h3>
+              <p>You are verified. Choose the clinic location to send.</p>
+              <Select value={clinic} options={CLINICS} placeholder="Select clinic location" onChange={setClinic} />
+              <button type="button" className="pcu-btn" disabled={!clinic} onClick={() => setStep('sending')}>Send clinic selection</button>
+            </div>
+          )}
+
+          {view === 'sending' && <Loading title="Sending your selection..."><p>{clinic}</p></Loading>}
+
+          {view === 'assigned' && (
+            <div className="pcu-card">
+              <h3>Clinic assigned</h3>
+              <p>The patient is now assigned to {clinic}.</p>
               <button type="button" className="pcu-btn" onClick={onClose}>Done</button>
             </div>
           )}
@@ -391,13 +472,22 @@ export default function PcuModal({ onClose, mobile }) {
           )}
         </div>
 
-        {step === 'redirect' && (
+        {step === 'scan' && <Scan onDone={() => setStep('analyzing')} onCancel={() => setStep('selfie')} />}
+
+        {(step === 'redirect' || step === 'validated') && (
           <div className="pcu-veil" role="status">
-            <div>
-              <h2>Redirecting…</h2>
-              <p>You will now be redirected to the PhilSys Facial Verification Page.</p>
-              <i className="pcu-spin pcu-spin--big" />
-            </div>
+            {step === 'redirect' ? (
+              <div>
+                <h2>Initializing...</h2>
+                <p>Please wait while we validate your Information.</p>
+                <i className="pcu-spin pcu-spin--big" />
+              </div>
+            ) : (
+              <div>
+                <i className="pcu-ok"><CheckIcon /></i>
+                <h2>Validation Check</h2>
+              </div>
+            )}
           </div>
         )}
       </div>

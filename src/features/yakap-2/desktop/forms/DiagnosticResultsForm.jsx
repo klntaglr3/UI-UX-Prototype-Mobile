@@ -101,7 +101,7 @@ function Field({ test, field }) {
   return <div className="dr-full"><Radios label={field.pick} name={`${test} ${field.pick}`} options={field.options} stacked /></div>
 }
 
-function Test({ title, required, fields }) {
+export function Test({ title, required, fields }) {
   const [status, setStatus] = useState('')
   // onClick din, para mabura kapag in-unselect
   const sync = ({ target: t }) => {

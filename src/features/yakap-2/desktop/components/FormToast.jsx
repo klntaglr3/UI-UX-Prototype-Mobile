@@ -16,7 +16,7 @@ export default function FormToast({ message, onUndo, onClose }) {
     <div ref={ref} popover="manual" className="ft" role="status">
       <CheckCircleIcon className="ft-icon" aria-hidden="true" />
       <span className="ft-text">{message}</span>
-      <button type="button" className="ft-undo" onClick={onUndo}>Undo</button>
+      {onUndo && <button type="button" className="ft-undo" onClick={onUndo}>Undo</button>}
       <button type="button" className="ft-close" aria-label="Dismiss" onClick={onClose}><XMarkIcon aria-hidden="true" /></button>
       <span className="ft-bar" />
     </div>

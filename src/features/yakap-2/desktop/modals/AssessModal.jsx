@@ -13,7 +13,7 @@ import './AssessModal.css'
 
 const pad = (n) => String(n).padStart(2, '0')
 
-export default function AssessModal({ patient: p, onClose, onAction }) {
+export default function AssessModal({ patient: p, focusField, onClose, onAction }) {
   const dialog = useRef(null)
   const [now] = useState(() => new Date())
   const [error, setError] = useState('')
@@ -42,6 +42,20 @@ export default function AssessModal({ patient: p, onClose, onAction }) {
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal()
     dialog.current.focus() // no focus ring on the X when the modal opens
+  }, [])
+
+  // galing sa Errors/Warnings: buksan ang section at i-focus ang field
+  useEffect(() => {
+    if (!focusField) return
+    const find = (name) => dialog.current.querySelector(`[name="${name}"]`)
+    // lumalabas lang ang facilitator kapag may napili nang healthcare provider
+    let el = find(focusField) || (focusField === 'facilitator' && find('facilitator-role'))
+    if (!el) return
+    if (el.type === 'hidden') el = el.closest('.nm-field').querySelector('.dd__field') // Dropdown
+    const i = [...body.current.querySelectorAll('[data-section]')].indexOf(el.closest('[data-section]'))
+    if (i >= 0) setTab(i)
+    const t = setTimeout(() => { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }) }, 100)
+    return () => clearTimeout(t)
   }, [])
 
   const save = (e) => {
@@ -99,4 +113,4 @@ export default function AssessModal({ patient: p, onClose, onAction }) {
       </form>
     </dialog>
   )
-}   
+}

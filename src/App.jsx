@@ -1,11 +1,13 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { features, solutionVersionPath } from '@/registry'
 import AssistiveTouch from '@/features/chw/_shared/components/AssistiveTouch/AssistiveTouch'
 import '@/features/chw/_shared/components/AssistiveTouch/AssistiveTouch.css'
 
 import Home from '@/pages/Home'
 import DesignSystem from '@/pages/DesignSystem'
+
+const YakapComponents = lazy(() => import('@/features/yakap-2/desktop/docs/YakapComponents'))
 
 function LegacyVersionRedirect({ version }) {
   const { pathname, search, hash } = useLocation()
@@ -27,6 +29,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/design-system" element={<DesignSystem />} />
+          <Route path="/yakap-components" element={<Suspense fallback={null}><YakapComponents /></Suspense>} />
+
           <Route path="/v1/*" element={<LegacyVersionRedirect version="v1" />} />
           <Route path="/v2/*" element={<LegacyVersionRedirect version="v2" />} />
           {features.flatMap((feature) =>

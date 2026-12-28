@@ -1,0 +1,47 @@
+.yk.cd { display: grid; grid-template: minmax(0, 1fr) / 232px minmax(0, 1fr); background: var(--white); }
+
+/* ---------- Sidebar ---------- */
+.cd-side { overflow-y: auto; padding: 20px 12px; border-right: 1px solid var(--slate-200); }
+.cd-side h1 { padding: 0 12px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--slate-900); }
+.cd-side h3 { margin: 24px 0 6px; padding: 0 12px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--slate-400); }
+.yk .cd-side button { display: block; width: 100%; padding: 6px 12px; border-radius: 6px; text-align: left; color: var(--slate-600); }
+.yk .cd-side button:hover { background: var(--slate-50); color: var(--slate-900); }
+.yk .cd-side button[aria-current] { background: var(--cyan-50); color: var(--cyan-700); font-weight: 600; }
+
+/* ---------- Main: reuses modal styles without the modal ---------- */
+.yk.cd .nm.am.cd-scope { display: block; width: auto; height: auto; min-height: 0; margin: 0; overflow-y: auto; border-radius: 0; box-shadow: none; }
+.yk.cd .cd-scope .am-body { box-sizing: border-box; max-width: 1040px; margin: 0 auto; padding: 8px 32px 120px; overflow: visible; }
+.yk.cd .cd-scope .am-body section { margin: 0; padding: 40px 0; border: 0; border-bottom: 1px solid var(--slate-200); }
+.yk.cd .cd-scope .am-body section:last-child { border-bottom: 0; }
+
+.cd-head { margin-bottom: 20px; }
+.yk.cd .cd-head h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--slate-900); }
+.cd-head p { font-size: 14px; line-height: 22px; color: var(--slate-500); }
+.yk .nm.am .cd-stage .cd-half { grid-column: span 3; }
+.cd-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.yk.cd .af-search { position: static; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+
+/* ---------- Roomier previews (this page only) ---------- */
+.yk .nm.am.cd-scope .cd-stage .dr-test .dr-body > div:not([class]) { grid-column: 1 / -1; }
+.yk .nm.am.cd-scope .cd-stage .dr-test .dr-body > div:not([class]) .nm-inline { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.yk .nm.am.cd-scope .cd-stage [role=group][aria-label^="Legend"] { flex-basis: 100%; }
+
+/* ---------- Variant toggle ---------- */
+.yk.cd .nm.am.cd-inner { position: static; display: block; width: auto; height: auto; min-width: 0; min-height: 0; margin: 0; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.cd-toggle { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; margin-bottom: 24px; padding: 4px; border-radius: 8px; background: var(--slate-100); }
+.yk.cd .cd-toggle button { height: 32px; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--slate-600); }
+.yk.cd .cd-toggle button[aria-pressed=true] { background: var(--white); color: var(--slate-900); box-shadow: var(--shadow-soft); }
+
+
+@media (max-width: 800px) {
+  .yk.cd { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .yk.cd { grid-template-rows: auto minmax(0, 1fr); }
+  .cd-side { display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--slate-200); white-space: nowrap; }
+  .cd-side h1, .cd-side h3 { display: none; }
+  .cd-side nav { display: flex; }
+  .yk .cd-side button { width: auto; }
+  .yk.cd .cd-scope .am-body { padding-inline: 16px; }
+  .yk .nm.am .cd-stage .cd-half { grid-column: 1 / -1; }
+}
+.cd-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 13px; color: var(--slate-500); }
+.cd-picker select { min-width: 0; max-width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--slate-300); border-radius: 8px; background: var(--white); color: var(--slate-800); font: inherit; }

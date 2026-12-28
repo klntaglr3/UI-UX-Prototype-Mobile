@@ -36,7 +36,7 @@ const SETS = {
 const show = (code) => code === '✓' ? <CheckIcon aria-label="Sound" /> : code
 
 // pick a code, then tap teeth. lowerTemp = small letters for baby teeth
-function ToothChart({ name, codes, lowerTemp, dateLabel, dateName }) {
+export function ToothChart({ name, codes, lowerTemp, dateLabel, dateName }) {
   const [brush, setBrush] = useState(codes[0][0])
   const [marks, setMarks] = useState({})
   const [temporary, setTemporary] = useState(false)

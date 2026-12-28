@@ -31,7 +31,7 @@ function Status({ initial, name }) {
   )
 }
 
-function LabCard({ name, onRemove }) {
+export function LabCard({ name, onRemove }) {
   const blank = useContext(Blank)
   const sample = !blank && name === 'Urinalysis'
   const [open, setOpen] = useState(false)

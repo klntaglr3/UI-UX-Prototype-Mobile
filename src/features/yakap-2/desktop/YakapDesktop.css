@@ -54,6 +54,21 @@
 .yk .yk-side button[aria-current] { background: var(--nav-active); color: var(--white); border-color: #22c3e0; box-shadow: 0 12px 24px -6px rgb(14 143 168 / .28); }
 .yk-side .yk-icon { width: 26px; height: 26px; }
 .yk-side .yk-icon.yk-icon--Referrals { width: 30px; height: 30px; margin: 0 -2px; }
+/* Sidebar dropdown */
+.yk-group { flex: none; }
+.yk .yk-side .yk-group > button { position: relative; width: 100%; }
+.yk .yk-side button.is-active { background: var(--nav-active); color: var(--white); border-color: #22c3e0; box-shadow: 0 12px 24px -6px rgb(14 143 168 / .28); }
+.yk-caret { width: 16px; height: 16px; flex: none; margin-left: auto; transition: rotate .25s ease; }
+.yk-group.is-open .yk-caret { rotate: 180deg; }
+.yk-sub { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .25s ease, visibility .25s; }
+.yk-group.is-open .yk-sub { grid-template-rows: 1fr; visibility: visible; }
+.yk-sub > div { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden; }
+.yk-sub > div::before { content: ''; flex: none; height: 4px; }
+.yk .yk-side .yk-sub button { height: 44px; padding: 0 12px 0 28px; border-radius: 12px; font-weight: 500; }
+.yk .yk-side .yk-sub button:hover, .yk .yk-side .yk-sub button[aria-current] { background: var(--cyan-50); border-color: transparent; box-shadow: none; color: var(--brand-nav); }
+.yk .yk-side .yk-sub button[aria-current] { font-weight: 700; }
+.yk-side .yk-sub .yk-icon { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) { .yk-caret, .yk-sub { transition: none; } }
 .yk-chat .yk-icon { width: 28px; height: 28px; }
 
 .yk-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; overflow: auto; margin-bottom: 40px; padding: 24px 23px 24px 24px; background: var(--slate-50); border-radius: 12px 0 0 12px; }
@@ -137,6 +152,8 @@
   .yk-side { margin: 2px 10px 16px; padding: 8px; }
   .yk .yk-side button { justify-content: center; padding: 0; min-height: 52px; }
   .yk-side span:not(.yk-icon) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .yk-caret { position: absolute; right: 3px; width: 12px; height: 12px; }
+  .yk .yk-side .yk-sub button { padding: 0; min-height: 44px; }
   .yk-main { margin-bottom: 0; padding: 18px; }
   .yk-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 70px; gap: 12px 16px; }
   .yk-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; padding-left: 56px; }
@@ -154,6 +171,8 @@
   .yk-side { display: none; position: fixed; z-index: 30; inset: 0 auto 0 0; width: 260px; margin: 0; border-radius: 0; }
   .yk-side.is-open { display: flex; }
   .yk .yk-side button { justify-content: flex-start; padding: 0 16px; flex: none; }
+  .yk-caret { position: static; width: 16px; height: 16px; }
+  .yk .yk-side .yk-sub button { padding: 0 12px 0 28px; }
   .yk-side span:not(.yk-icon) { position: static; width: auto; height: auto; clip-path: none; }
   .yk-scrim { display: block; position: fixed; inset: 0; z-index: 20; background: rgb(15 23 42 / .4); }
   .yk-main { grid-column: 1; padding: 16px 12px 80px; border-radius: 0; overflow-x: hidden; }
@@ -168,3 +187,169 @@
 }
 
 .yk .yk-status { display: flex; flex-direction: column; align-items: center; gap: 8px; width: fit-content; }
+
+/* ---------- YAKAP 2 (Konsulta) ---------- */
+.yk-kn-views { display: flex; flex: none; flex-wrap: wrap; gap: 4px; }
+.yk .yk-kn-views button { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 8px; font-size: 16px; font-weight: 500; color: var(--slate-500); }
+.yk .yk-kn-views button[aria-pressed='true'] { background: var(--white); color: var(--brand); font-weight: 600; box-shadow: var(--shadow-soft); }
+.yk-kn-views svg, .yk-kn-tools svg { width: 20px; height: 20px; flex: none; }
+.yk .yk-search.yk-kn-search .yk-kn-date { flex: none; box-sizing: border-box; width: 162px; height: 100%; padding: 0 16px; border-left: 1px solid var(--slate-200); }
+.yk-kn-search { padding-right: 0; }
+.yk-kn-tools { display: flex; flex: none; justify-content: flex-end; gap: 12px; }
+.yk-kn-tools .yk-btn { position: relative; box-sizing: border-box; cursor: pointer; }
+.yk .yk-kn-tools .yk-btn { height: 38px; font-size: 14px; }
+.yk .yk-kn-tools input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.yk-kn-tools label:focus-within { outline: 2px solid var(--cyan-500); }
+.yk-kn small { display: block; font-size: 12px; line-height: 16px; }
+.yk-kn strong { display: block; margin-top: 4px; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--slate-800); }
+.yk-row.yk-head.yk-kn { padding-block: 0; }
+.yk em[data-status] { white-space: nowrap; }
+.yk em[data-status='For FPE'] { background: var(--yellow-100); color: var(--yellow-800); }
+.yk em[data-status='For Consultation'] { background: var(--blue-100); color: var(--blue-700); }
+@media (max-width: 640px) {
+  .yk .yk-search.yk-kn-search { flex-wrap: wrap; height: auto; padding: 0 0 0 16px; row-gap: 0; }
+  .yk .yk-kn-search input:first-child { height: 48px; }
+  .yk .yk-kn-search button { margin-right: 8px; }
+  .yk .yk-search.yk-kn-search .yk-kn-date { flex: 1; width: 50%; height: 44px; margin-left: -16px; border-top: 1px solid var(--slate-200); }
+  .yk .yk-search.yk-kn-search .yk-kn-date:last-child { margin-left: 0; }
+  .yk-tabs { overflow-x: auto; }
+  .yk-tabs button { flex: none; white-space: nowrap; }
+  .yk-kn-tools .yk-btn { flex: 1; }
+}
+
+/* Toggle at Import/Export sa iisang row */
+.yk-kn-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.yk-kn-views { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border-radius: 10px; background: var(--slate-100); }
+.yk-kn-views::before { content: ''; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 8px; background: var(--white); box-shadow: var(--shadow-soft); transition: translate .3s cubic-bezier(.34, 1.4, .64, 1); }
+.yk-kn-views.is-second::before { translate: 100% 0; }
+.yk .yk-kn-views button { justify-content: center; height: 36px; white-space: nowrap; transition: color .2s; }
+.yk .yk-kn-views button[aria-pressed='true'] { background: none; box-shadow: none; }
+.yk .yk-kn-views button:hover { color: var(--brand); }
+.yk-kn-tools { margin-left: auto; }
+.yk .yk-kn-tools .yk-btn { min-width: 132px; transition: translate .2s, border-color .2s, background-color .2s, box-shadow .2s; }
+.yk .yk-kn-tools .yk-btn:not(:disabled):hover { translate: 0 -2px; border-color: var(--cyan-500); background: var(--cyan-50); box-shadow: 0 8px 16px -8px rgb(8 145 178 / .4); }
+.yk .yk-kn-tools .yk-btn:not(:disabled):active { translate: 0 0; box-shadow: none; }
+.yk-kn-tools svg { transition: translate .2s; }
+.yk-kn-tools label:hover svg { translate: 0 2px; }
+.yk-kn-tools button:not(:disabled):hover svg { translate: 0 -2px; }
+.yk .yk-kn-tools svg.yk-kn-done { color: var(--emerald-600); animation: yk-kn-pop .35s cubic-bezier(.34, 1.6, .64, 1); }
+@keyframes yk-kn-pop { from { scale: .3; opacity: 0; } }
+@media (max-width: 640px) {
+  .yk-kn-views, .yk-kn-tools { width: 100%; }
+  .yk .yk-kn-views button { gap: 6px; padding: 0 8px; font-size: 13px; }
+  .yk .yk-kn-tools .yk-btn { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .yk-kn-views::before, .yk .yk-kn-tools .yk-btn, .yk-kn-tools svg { transition: none; animation: none !important; } }
+
+/* Columns at checklist */
+.yk-row.yk-kn { grid-template-columns: minmax(220px, 3fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(150px, 1.1fr); column-gap: 12px; }
+.yk-row.yk-kn.no-mca { grid-template-columns: minmax(220px, 3fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(150px, 1.1fr); }
+.yk-row.yk-head.yk-kn { padding-block: 0; }
+.yk-kn-cell > b { display: none; }
+.yk-kn-check { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 6px; background: var(--slate-100); color: var(--slate-600); font-weight: 500; }
+.yk-kn-check.is-done { background: var(--emerald-100); color: var(--emerald-800); }
+.yk-kn-check svg { width: 16px; height: 16px; }
+.yk-kn-na { padding-left: 10px; color: var(--slate-400); }
+.yk .yk-kn-issues { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px; border-radius: 6px; background: var(--red-100); color: var(--red-700); font-weight: 500; white-space: nowrap; }
+.yk-kn-issues b { font-size: 12px; }
+.yk-kn-pop { position: fixed; inset: auto; box-sizing: border-box; margin: 0; overflow-y: auto; padding: 12px 16px; border: 1px solid var(--slate-200); border-radius: 8px; background: var(--white); color: var(--slate-600); box-shadow: 0 10px 24px -8px rgb(15 23 42 / .22); }
+.yk-kn-pop h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--slate-800); }
+.yk .yk-kn-pop ul { padding-left: 18px; font-size: 13px; line-height: 24px; }
+@media (max-width: 1360px) {
+  .yk-row.yk-kn, .yk-row.yk-kn.no-mca { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .yk-row.yk-kn > div:first-child, .yk-row.yk-kn > .yk-actions { flex: 0 0 100%; }
+  .yk-row.yk-kn > .yk-actions { align-items: center; padding-left: 0; }
+  .yk-row.yk-kn > div:nth-child(3) { padding-left: 0; }
+  .yk-row.yk-head.yk-kn { display: none; }
+  .yk-kn-cell > b { display: inline; margin-right: 6px; font-size: 12px; }
+  .yk .yk-kn-issues { margin-top: 0; }
+}
+
+/* Errors/Warnings gaya sa YAKAP assessment */
+.yk .yk-kn-issues { padding: 5px 10px; background: var(--red-100); color: var(--red-700); }
+.yk-kn-pop { padding: 10px 16px; white-space: normal; }
+.yk-kn-pop h3 { margin-bottom: 2px; font-weight: 500; }
+
+/* Hierarchy ng table */
+.yk-kn strong { font-weight: 600; color: var(--slate-900); }
+.yk-kn small { color: var(--slate-500); font-variant-numeric: tabular-nums; }
+.yk .yk-kn .yk-actions .yk-kn-issues { display: inline-flex; margin-top: 6px; }
+.yk-kn-issues svg { width: 16px; height: 16px; }
+
+/* Errors modal at New consultation */
+.yk .nm.am.yk-issues { width: min(640px, calc(100% - 24px)); height: fit-content; max-height: calc(100dvh - 32px); }
+.yk .nm.am.yk-consult { width: min(880px, calc(100% - 24px)); }
+.yk-issues .nm-title, .yk-consult .nm-title { height: auto; padding-block: 12px; }
+.yk .nm-title p { font-size: 13px; color: var(--slate-500); }
+.yk-issues-body { min-height: 0; overflow-y: auto; padding: 4px 24px 16px; }
+.yk .nm .yk-issues-body h2 { margin: 16px 0 4px; font-size: 13px; font-weight: 600; color: var(--slate-500); }
+.yk .yk-issues-body ul { list-style: none; }
+.yk .yk-issues-body li > button, .yk .yk-issues-body li > p { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; text-align: left; line-height: 20px; color: var(--slate-800); }
+.yk .yk-issues-body li > button:hover { background: var(--cyan-50); }
+.yk-issues-body li svg { color: var(--red-500); }
+.yk-issues-body em { display: flex; align-items: center; margin-left: auto; padding: 0; background: none; font-style: normal; font-weight: 600; color: var(--brand); }
+.yk-issues-body em svg { width: 16px; height: 16px; color: inherit; }
+
+/* Tatlong status ng PCU at MCA */
+.yk-kn-check { white-space: nowrap; }
+.yk-kn-check[data-step='Pending'] { background: #e0f2fe; color: #0369a1; }
+.yk-kn-check[data-step='Done'] { background: var(--emerald-100); color: var(--emerald-800); }
+
+/* Icons lang sa PCU/MCA, hiwalay na Errors/Warnings column */
+.yk-row.yk-kn { grid-template-columns: minmax(200px, 2.4fr) minmax(100px, 1fr) minmax(100px, .9fr) minmax(44px, .6fr) minmax(120px, 1fr) minmax(130px, 1fr) minmax(140px, 1.2fr); }
+.yk-row.yk-kn.no-mca { grid-template-columns: minmax(200px, 2.4fr) minmax(100px, 1fr) minmax(100px, .9fr) minmax(120px, 1fr) minmax(130px, 1fr) minmax(140px, 1.2fr); }
+.yk-kn-check { padding: 5px; }
+.yk-kn-check svg { width: 18px; height: 18px; }
+.yk .yk-kn-issues { margin-top: 0; }
+
+@media (max-width: 1360px) {
+  .yk-kn-noissue { display: none; }
+}
+/* Legend at mas malaking icons */
+.yk-kn-check svg { width: 22px; height: 22px; }
+/* PCU, MCA at Errors/Warnings lang ang naka-center */
+@media (min-width: 1361px) {
+  .yk-row.yk-kn > :nth-child(3),
+  .yk-row.yk-kn:not(.no-mca) > :nth-child(4),
+  .yk-row.yk-kn > :nth-last-child(2) { justify-self: center; text-align: center; }
+}
+
+/* Pantay na spacing ng Konsulta table */
+@media (min-width: 1361px) {
+  .yk-row.yk-kn { grid-template-columns: minmax(260px, 2.4fr) repeat(5, minmax(100px, 1fr)) minmax(160px, 1.1fr); column-gap: 16px; padding-inline: 24px; }
+  .yk-row.yk-kn.no-mca { grid-template-columns: minmax(260px, 2.4fr) repeat(4, minmax(100px, 1fr)) minmax(160px, 1.1fr); }
+  .yk-row.yk-kn:not(.yk-head) { min-height: 80px; padding-block: 14px; }
+  .yk-row.yk-kn > :nth-last-child(3) { justify-self: center; text-align: center; }
+  .yk-row.yk-kn > :last-child { padding-left: 24px; }
+}
+.yk-row.yk-kn:not(.yk-head) { transition: background-color .15s; }
+.yk-row.yk-kn:not(.yk-head):hover { background: var(--slate-50); }
+.yk-kn-check { justify-content: center; box-sizing: border-box; width: 36px; height: 36px; padding: 0; border-radius: 8px; }
+.yk .yk-kn-issues { justify-content: center; box-sizing: border-box; min-width: 64px; height: 36px; }
+@media (prefers-reduced-motion: reduce) { .yk-row.yk-kn { transition: none; } }
+
+/* collapsible na errors and warnings */
+.yk-issues-body { display: flex; flex-direction: column; gap: 8px; }
+.yk .yk-issues-body { padding-block: 16px; }
+.yk-issues-body details { flex: none; border: 1px solid var(--slate-200); border-radius: 8px; overflow: hidden; }
+.yk-issues-body summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 14px; font-weight: 600; color: var(--slate-800); cursor: pointer; list-style: none; }
+.yk-issues-body summary::-webkit-details-marker { display: none; }
+.yk-issues-body summary:hover, .yk-issues-body details[open] > summary { background: var(--slate-50); }
+.yk-issues-body summary:focus-visible { outline: 2px solid var(--cyan-500); outline-offset: -2px; }
+.yk-issues-body summary b { margin-left: auto; min-width: 24px; padding: 0 7px; border-radius: 10px; background: var(--red-100); color: var(--red-700); font-size: 12px; text-align: center; }
+.yk .nm .yk-issues-body summary svg { width: 18px; height: 18px; color: var(--slate-500); transition: rotate .2s; }
+.yk .nm .yk-issues-body details[open] summary svg { rotate: 180deg; }
+.yk .yk-issues-body details ul { padding: 4px; border-top: 1px solid var(--slate-200); }
+
+/* mas maluwag na errors modal */
+.yk .nm.am.yk-issues { width: min(760px, calc(100% - 32px)); height: min(720px, calc(100dvh - 48px)); max-height: none; border-radius: 12px; box-shadow: 0 24px 48px -12px rgb(15 23 42 / .22), 0 8px 16px -8px rgb(15 23 42 / .10); }
+.yk .nm.am.yk-issues .nm-title { padding: 20px 32px; }
+.yk .nm.am.yk-issues .nm-title h1 { font-size: 20px; line-height: 28px; }
+.yk .nm.am.yk-issues .nm-title p { margin-top: 4px; font-size: 14px; }
+.yk .yk-issues-body { flex: 1; gap: 12px; padding: 24px 32px; }
+.yk-issues-body details { border-radius: 10px; box-shadow: var(--shadow-soft); }
+.yk-issues-body summary { min-height: 56px; gap: 12px; padding: 0 16px 0 20px; font-size: 16px; }
+.yk .yk-issues-body details ul { padding: 8px; }
+.yk .yk-issues-body li > button, .yk .yk-issues-body li > p { gap: 12px; min-height: 48px; padding: 12px; font-size: 15px; }
+.yk .nm.am.yk-issues .nm-foot { gap: 12px; padding: 16px 32px; }
+@media (max-width: 640px) { .yk .yk-issues-body { padding: 16px; } .yk .nm.am.yk-issues .nm-title, .yk .nm.am.yk-issues .nm-foot { padding-inline: 16px; } }
