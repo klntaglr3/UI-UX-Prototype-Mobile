@@ -4,7 +4,7 @@ import { ArrowDownOnSquareIcon } from '@heroicons/react/20/solid'
 import { MinimalisticMagnifierIcon } from '@solar-icons/react/linear/minimalistic-magnifier'
 import { Blank } from '../components/NoteFields'
 import EmptySections from '../components/EmptySections'
-import NoteSections, { SECTIONS } from '../components/NoteSections'
+import NoteSections, { SECTIONS, sectionLabel } from '../components/NoteSections'
 import { PatientCard, REQUIRED } from './NoteModal'
 import { CheckIcon as SolarCheckIcon } from '@solar-icons/react/linear/check'
 import VariantPicker from '../components/VariantPicker'
@@ -101,12 +101,12 @@ export default function AssessModal({ patient: p, focusField, onClose, onAction,
             </div>
             <dl>{info.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || '-'}</dd></div>)}</dl>
             <nav className="nm-nav" aria-label="Note sections">
-              {SECTIONS.map((s, i) => <button type="button" key={s} aria-current={i === tab ? 'step' : undefined} data-done={done.includes(i) || undefined} onClick={() => openTab(i)}>{done.includes(i) && <span className="nm-done" role="img" aria-label="Complete"><SolarCheckIcon aria-hidden="true" /></span>}{s}</button>)}
+              {SECTIONS.map((s, i) => <button type="button" key={s} aria-current={i === tab ? 'step' : undefined} data-done={done.includes(i) || undefined} onClick={() => openTab(i)}>{done.includes(i) && <span className="nm-done" role="img" aria-label="Complete"><SolarCheckIcon aria-hidden="true" /></span>}{sectionLabel(s, p.sex)}</button>)}
             </nav>
           </aside>
           <div className="nm-body am-body" ref={body} data-tab={tab}>
 
-            <Blank.Provider value={true}>{preview?.empty ? <EmptySections /> : <NoteSections />}</Blank.Provider>
+            <Blank.Provider value={true}>{preview?.empty ? <EmptySections /> : <NoteSections patient={p} />}</Blank.Provider>
           </div>
         </div>
         <footer className="nm-foot">

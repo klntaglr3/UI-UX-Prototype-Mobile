@@ -88,7 +88,7 @@ export const features = [
   },
   {
     id: 'yakap-2',
-    title: 'YAKAP 2.0',
+    title: 'Enov8tive Desktop',
     solution: 'yakap-2',
     platform: 'desktop',
     updated: '2026-12-22',
@@ -97,7 +97,7 @@ export const features = [
       {
         id: 'desktop',
         label: 'Desktop',
-        description: 'YAKAP 2.0 desktop preview.',
+                description: 'Enov8tive desktop preview.',
         path: '/yakap-2/desktop',
         component: Yakap2DesktopApp,
       },

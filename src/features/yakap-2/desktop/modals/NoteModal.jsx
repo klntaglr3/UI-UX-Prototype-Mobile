@@ -3,7 +3,7 @@ import { XMarkIcon, UserIcon, CalendarIcon, ClockIcon, CheckIcon, ArrowsRightLef
 import { DocumentDuplicateIcon, UsersIcon, PrinterIcon, ArrowDownOnSquareIcon } from '@heroicons/react/20/solid'
 import { CheckIcon as SolarCheckIcon } from '@solar-icons/react/linear/check'
 import EmptySections from '../components/EmptySections'
-import NoteSections, { SECTIONS } from '../components/NoteSections'
+import NoteSections, { SECTIONS, sectionLabel } from '../components/NoteSections'
 import VariantPicker from '../components/VariantPicker'
 import useVariant from '../hooks/useVariant'
 import TagList from '../components/TagList'
@@ -156,10 +156,10 @@ export default function NoteModal({ note, date, patient, onClose, onAction, prev
 
       <div className="nm-main">
         <nav ref={nav} className="nm-nav" aria-label="Note sections">
-          {SECTIONS.map((s, i) => <button type="button" key={s} aria-current={i === active ? 'step' : undefined} data-done={done.split(',').includes(String(i)) || undefined} onClick={() => go(i)}>{done.split(',').includes(String(i)) && <span className="nm-done" role="img" aria-label="Complete"><SolarCheckIcon aria-hidden="true" /></span>}{s}</button>)}
+          {SECTIONS.map((s, i) => <button type="button" key={s} aria-current={i === active ? 'step' : undefined} data-done={done.split(',').includes(String(i)) || undefined} onClick={() => go(i)}>{done.split(',').includes(String(i)) && <span className="nm-done" role="img" aria-label="Complete"><SolarCheckIcon aria-hidden="true" /></span>}{sectionLabel(s, patient?.sex)}</button>)}
         </nav>
         <form className="nm-body am-body" data-tab={active} ref={body} onScroll={spy} onChange={check} onClick={() => requestAnimationFrame(check)} onSubmit={(e) => e.preventDefault()}>
-          {preview?.empty ? <EmptySections /> : <NoteSections />}
+          {preview?.empty ? <EmptySections /> : <NoteSections patient={patient} />}
         </form>
       </div>
 

@@ -36,7 +36,7 @@ const SETS = {
 const show = (code) => code === '✓' ? <CheckIcon aria-label="Sound" /> : code
 
 // pick a code, then tap teeth. lowerTemp = small letters for baby teeth
-export function ToothChart({ name, codes, lowerTemp, dateLabel, dateName }) {
+export function ToothChart({ name, codes, lowerTemp, dateLabel, dateName, children }) {
   const [brush, setBrush] = useState(codes[0][0])
   const [marks, setMarks] = useState({})
   const [temporary, setTemporary] = useState(false)
@@ -83,9 +83,10 @@ export function ToothChart({ name, codes, lowerTemp, dateLabel, dateName }) {
       <p className="nm-hint">Pick a code, then tap a tooth. Tap again to clear.</p>
       {arch('permanent')}
       {temporary && arch('temporary')}
-      {!temporary && <button type="button" className="nm-btn" onClick={() => setTemporary(true)}><PlusIcon />Add Temporary Teeth</button>}
+      {children}
+      {!temporary && <button type="button" className={`nm-btn ${styles.cyan}`} onClick={() => setTemporary(true)}><PlusIcon />Add Temporary Teeth</button>}
       {/* only removable while empty, so no answers are lost */}
-      {temporary && !marked('temporary') && <button type="button" className="nm-btn" onClick={() => setTemporary(false)}><TrashIcon />Remove Temporary Teeth</button>}
+      {temporary && !marked('temporary') && <button type="button" className={`nm-btn ${styles.rose}`} onClick={() => setTemporary(false)}><TrashIcon />Remove Temporary Teeth</button>}
       {Object.entries(marks).map(([t, code]) => code && <input type="hidden" key={t} name={`${name} tooth ${t}`} value={code} />)}
     </div>
   )
@@ -131,13 +132,13 @@ function Entries({ title, addLabel, children }) {
         <div className={styles.entry} key={id}>
           {ids.length > 1 && (
             <div className={styles.head}><b>Entry {i + 1}</b>
-              <button type="button" className="or-del" aria-label={`Remove entry ${i + 1}`} onClick={() => setIds(ids.filter((x) => x !== id))}><TrashIcon /></button>
+              <button type="button" className={`or-del ${styles.rose}`} aria-label={`Remove entry ${i + 1}`} onClick={() => setIds(ids.filter((x) => x !== id))}><TrashIcon /></button>
             </div>
           )}
           {children(id)}
         </div>
       ))}
-      <button type="button" className={`nm-btn ${styles.add}`} onClick={() => setIds([...ids, Date.now()])}><PlusIcon />{addLabel}</button>
+      <button type="button" className={`nm-btn ${styles.add} ${styles.cyan}`} onClick={() => setIds([...ids, Date.now()])}><PlusIcon />{addLabel}</button>
     </div>
   )
 }
@@ -170,8 +171,9 @@ export default function DentalForm() {
         {(id) => (
           <>    
     
-            <ToothChart dateLabel="Date" dateName={`dental-service-${id} date`} name={`dental-service-${id}`} codes={SERVICES} />
-            <Text label="Remarks" name={`dental-service-${id} remarks`} area />
+            <ToothChart dateLabel="Date" dateName={`dental-service-${id} date`} name={`dental-service-${id}`} codes={SERVICES}>
+              <Text label="Remarks" name={`dental-service-${id} remarks`} area />
+            </ToothChart>
           </>
         )}
       </Entries>

@@ -2,6 +2,16 @@ import { createContext, useContext, useId, useState } from 'react'
 
 // true = new form: ignore the sample values
 export const Blank = createContext(false)
+// sex ng pasyente: nakatago sa lalaki ang mga pambabae lang
+export const PatientSex = createContext('')
+const FEMALE_ONLY = new Set([
+  'Urine HCG Pregnancy Test', 'Pap Smear Cytology', 'Pap Smear Cytology (Cervical)', 'Visual Inspection with Acetic Acid (VIA)',
+  'Cervical dilatation', 'Uterine contraction', 'OB-Gyne Form',
+])
+export function useForSex() {
+  const male = useContext(PatientSex) === 'Male'
+  return { male, only: (list) => (male ? list.filter((x) => !FEMALE_ONLY.has(x)) : list) }
+}
 // click ulit sa naka-select na chip para matanggal
 export const clearable = {
   onPointerDown: (e) => { e.target.dataset.was = e.target.checked },

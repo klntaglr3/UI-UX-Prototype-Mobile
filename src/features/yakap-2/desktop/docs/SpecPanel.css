@@ -1,7 +1,7 @@
 .sp { margin-top: 16px; border: 1px solid var(--slate-200); border-radius: 8px; }
 .sp > summary { padding: 12px 16px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--slate-800); }
 .sp-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 20px; border-top: 1px solid var(--slate-200); }
-.sp-tabs, .sp-parts { display: flex; flex-wrap: wrap; gap: 4px; }
+.sp-tabs, .sp-parts { position: relative; display: flex; flex-wrap: wrap; gap: 4px; }
 .yk .nm.am .sp :is(.sp-tabs, .sp-parts) button { height: 32px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--slate-500); }
 .yk .nm.am .sp .sp-tabs button[aria-pressed=true] { background: var(--slate-900); color: var(--white); }
 .yk .nm.am .sp .sp-parts button[aria-pressed=true] { background: var(--cyan-50); color: var(--cyan-800); }
@@ -63,3 +63,22 @@
 /* ---------- Cyan label, soft shadow ---------- */
 .sp { box-shadow: 0 8px 20px -12px rgb(from var(--slate-900) r g b / 14%); }
 .sp > summary { color: var(--cyan-800); }
+
+/* ---------- Clean specs layout ---------- */
+.yk .nm.am .sp .sp-body { gap: 16px; padding: 20px; }
+.yk .nm.am .sp .sp-body section { margin: 0; padding: 0; border: 0; }
+.sp-groups { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: stretch; }
+.yk .nm.am .sp .sp-groups section { padding: 16px; border: 1px solid var(--slate-200); border-radius: 8px; }
+.yk .nm.am .sp h4 { margin: 0 0 8px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--slate-500); }
+.sp dl > div { grid-template-columns: 96px minmax(0, 1fr); padding: 8px 0; border-top: 1px solid var(--slate-100); }
+.sp dt { color: var(--slate-500); font-weight: 400; }
+.sp dd { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--slate-900); }
+.yk .nm.am .sp .sp-body > section:not(.sp-shapes) { padding-top: 16px; border-top: 1px solid var(--slate-200); }
+
+.sp-export, .sp-export * { transition: none !important; animation: none !important; }
+
+/* ---------- Code editor look ---------- */
+.cv { font: 13px/20px Consolas, 'Cascadia Code', Menlo, monospace; color: #d4d4d4; tab-size: 2; counter-reset: line; }
+.cv-line { min-height: 20px; padding-left: 48px; position: relative; }
+.cv-line::before { counter-increment: line; content: counter(line); position: absolute; left: 0; width: 32px; text-align: right; color: #6e7681; }
+.tk-key { color: #c586c0; }

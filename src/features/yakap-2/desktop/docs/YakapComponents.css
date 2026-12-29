@@ -11,8 +11,8 @@
 /* ---------- Main: reuses modal styles without the modal ---------- */
 .yk.cd .nm.am.cd-scope { display: block; width: auto; height: auto; min-height: 0; margin: 0; overflow-y: auto; border-radius: 0; box-shadow: none; }
 .yk.cd .cd-scope .am-body { box-sizing: border-box; max-width: 1040px; margin: 0 auto; padding: 8px 32px 120px; overflow: visible; }
-.yk.cd .cd-scope .am-body section { margin: 0; padding: 40px 0; border: 0; border-bottom: 1px solid var(--slate-200); }
-.yk.cd .cd-scope .am-body section:last-child { border-bottom: 0; }
+.yk.cd .cd-scope .am-body > section { margin: 0; padding: 40px 0; border: 0; border-bottom: 1px solid var(--slate-200); }
+.yk.cd .cd-scope .am-body > section:last-child { border-bottom: 0; }
 
 .cd-head { margin-bottom: 20px; }
 .yk.cd .cd-head h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--slate-900); }
@@ -93,3 +93,89 @@
 /* ---------- Glass soft sidebar ---------- */
 .cd-side { position: relative; z-index: 1; border-right-color: var(--slate-200); background: linear-gradient(165deg, var(--white) 35%, var(--cyan-50) 100%); box-shadow: 6px 0 24px -12px rgb(from var(--slate-900) r g b / 14%); }
 .cd-side[data-pill]::before { background: linear-gradient(100deg, var(--white), var(--cyan-100)); box-shadow: inset 3px 0 0 var(--cyan-600), 0 4px 12px -6px rgb(from var(--cyan-700) r g b / 35%); }
+
+/* ---------- One section per page ---------- */
+.yk.cd .cd-scope .am-body > section:not([data-current]) { display: none; }
+.yk.cd .cd-scope .am-body > section[data-current] { border-bottom: 0; animation: cd-page .28s ease-out; }
+@keyframes cd-page { from { opacity: 0; transform: translateY(8px); } }
+.cd-pager { display: flex; gap: 12px; padding-top: 24px; border-top: 1px solid var(--slate-200); }
+.cd-pager .cd-next { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .yk.cd .cd-scope .am-body > section[data-current] { animation: none; } }
+
+/* ---------- Pager ---------- */
+.yk.cd .cd-pager .nm-btn { display: inline-flex; align-items: center; gap: 12px; height: auto; padding: 10px 16px; text-align: left; }
+.cd-pager svg { width: 18px; height: 18px; color: var(--cyan-700); }
+.cd-pager small { display: block; font-size: 12px; line-height: 16px; color: var(--slate-500); }
+.cd-pager b { display: block; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--slate-900); }
+.yk.cd .cd-pager .cd-next { text-align: right; }
+/* ===== Shared page system: matches Home, Version History and Admin ===== */
+.yk.cd { grid-template-columns: 264px minmax(0, 1fr); font-family: var(--font-ui); }
+
+/* Sidebar */
+.yk.cd .cd-side { padding: 24px 16px; border-right: 1px solid var(--slate-200); background: var(--white); box-shadow: 8px 0 32px -24px rgb(15 23 42 / .18); }
+.cd-back { display: flex; align-items: center; flex: none; min-height: 40px; padding: 0 12px; color: var(--slate-600); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.cd-back:hover { color: var(--slate-900); }
+.yk.cd .cd-side h1 { margin: 8px 0 0; font-family: var(--font-num); font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.02em; }
+.yk.cd .cd-side h3 { letter-spacing: 0; text-transform: none; font-size: 12px; }
+.yk.cd .cd-side button { min-height: 40px; border-radius: 10px; font-size: 14px; }
+.yk.cd .cd-side button[aria-current] { font-weight: 500; color: var(--cyan-800); }
+.yk.cd .cd-side[data-pill]::before { border-radius: 10px; background: var(--cyan-50); box-shadow: inset 3px 0 0 var(--cyan-600); }
+
+/* Content and section card */
+.yk.cd .cd-scope .am-body { max-width: 1200px; padding: 48px clamp(16px, 3vw, 40px) 96px; }
+.yk.cd .cd-scope .am-body > section[data-current] { margin-bottom: 24px; padding: 32px; border: 1px solid var(--slate-200); border-radius: 16px; background: var(--white); box-shadow: var(--shadow-card); }
+.yk.cd .cd-head { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--slate-100); }
+.yk.cd .cd-head h2 { font-family: var(--font-num); font-size: 24px; font-weight: 600; line-height: 32px; letter-spacing: -.02em; }
+.yk.cd .cd-head p { margin: 6px 0 0; max-width: 70ch; color: var(--slate-600); }
+
+/* Toggles, specs panel and pager */
+.yk.cd .cd-toggle { border-radius: 14px; }
+.yk.cd .cd-toggle button { border-radius: 10px; }
+.yk.cd .cd-toggle[data-pill]::before { border-radius: 10px; }
+.yk.cd .cd-frame, .yk.cd .sp { border-radius: 12px; }
+.yk.cd .sp { margin-top: 24px; box-shadow: var(--shadow-soft); }
+.yk.cd .cd-pager { padding-top: 0; border-top: 0; }
+.yk.cd .cd-pager .nm-btn { border: 1px solid var(--slate-200); border-radius: 12px; background: var(--white); box-shadow: var(--shadow-soft); }
+.yk.cd .cd-pager b { font-weight: 600; }
+
+@media (max-width: 800px) {
+  .yk.cd { grid-template-columns: minmax(0, 1fr); }
+  .yk.cd .cd-side { align-items: center; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--slate-200); box-shadow: var(--shadow-soft); }
+  .yk.cd .cd-scope .am-body { padding: 16px 12px 80px; }
+  .yk.cd .cd-scope .am-body > section[data-current] { padding: 20px 16px; }
+  .yk.cd .cd-head h2 { font-size: 20px; line-height: 28px; }
+}
+/* ===== Sidebar: same as Admin ===== */
+#root .yk.cd .cd-brand { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 0 12px; color: var(--slate-900); font-family: var(--font-num); font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+.cd-brand .vb { flex: none; width: 20px; height: 30px; pointer-events: none; }
+.cd-brand .vb svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#root .yk.cd .cd-side h1 { margin: 4px 0 0; padding: 0 12px; font-family: var(--font-ui); font-size: 13px; line-height: 20px; color: var(--slate-500); font-weight: 500 !important; }
+
+/* Grouped items with a guide line */
+#root .yk.cd .cd-side nav { display: flex; flex-direction: column; gap: 2px; }
+#root .yk.cd .cd-side button { position: relative; width: calc(100% - 19px); min-height: 42px; margin-left: 19px; padding: 8px 10px 8px 14px; border-radius: 10px; }
+#root .yk.cd .cd-side button::before { content: ''; position: absolute; top: -1px; bottom: -1px; left: -1px; width: 2px; background: var(--slate-100); }
+#root .yk.cd .cd-side button:hover { padding-left: 14px; background: var(--slate-50); }
+
+/* Active state: same look as Admin, with the sliding animation */
+#root .yk.cd .cd-side[data-pill]::before { display: block; border-radius: 0 10px 10px 0; background: var(--cyan-50); box-shadow: -1px 0 0 var(--cyan-600), inset 1px 0 0 var(--cyan-600); }
+#root .yk.cd .cd-side button[aria-current] { background: transparent; color: var(--cyan-800); }
+#root .yk.cd .cd-side button[aria-current]::before { background: transparent; }
+
+/* No outline box; keyboard users get an underline instead */
+#root .yk.cd .cd-side button:is(:focus, :focus-visible) { outline: none; border-color: transparent; box-shadow: none; }
+#root .yk.cd .cd-side button:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Hidden scrollbar */
+#root .yk.cd .cd-side { scrollbar-width: none; }
+#root .yk.cd .cd-side::-webkit-scrollbar { display: none; }
+
+@media (max-width: 800px) {
+  #root .yk.cd .cd-brand { flex: none; margin: 0; padding: 0 4px; font-size: 18px; }
+  #root .yk.cd .cd-side nav { flex-direction: row; }
+  #root .yk.cd .cd-side button { width: auto; margin: 0; white-space: nowrap; }
+  #root .yk.cd .cd-side button::before { display: none; }
+}
+/* ===== Active state: same as Admin, still slides ===== */
+#root .yk.cd .cd-side[data-pill]::before { display: block; border: 0; border-radius: 0 10px 10px 0; background: linear-gradient(var(--cyan-600), var(--cyan-600)) left / 2px 100% no-repeat, var(--cyan-50); box-shadow: none; }
+#root .yk.cd .cd-side button[aria-current] { background: transparent; color: var(--cyan-800); }

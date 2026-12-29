@@ -108,3 +108,7 @@
 .yk .nm.am .af-empty h3 { margin: 0 0 8px; font-size: 18px; line-height: 26px; font-weight: 600; color: var(--slate-700); }
 .yk .nm.am .af-empty p { max-width: 36ch; margin: 0; font-size: 15px; line-height: 22px; color: var(--slate-500); }.af-quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
 @media (max-width: 640px) { .af-quick { flex-direction: column; align-self: stretch; } }
+/* lahat ng add button: nasa kanan, hindi full width, cyan ang text at icon */
+.yk .nm.am .af-card :is(.or-add, .dx-add) { justify-self: end !important; align-self: flex-end !important; width: auto !important; margin-left: auto; }
+.yk .nm.am .af-card :is(.or-add, .dx-add, .eh-add .nm-btn),
+.yk .nm.am .af-card :is(.or-add, .dx-add, .eh-add .nm-btn) svg { color: var(--cyan-700) !important; }

@@ -12,3 +12,30 @@ button:disabled { cursor: not-allowed; }
 .sk { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%); background-size: 200% 100%; animation: sk-shimmer 1.4s ease-in-out infinite; }
 .sk--circle { border-radius: 50%; }
 @keyframes sk-shimmer { to { background-position: -200% 0; } }
+/* ===== One type weight scale for all pages ===== */
+.cd-back { gap: 6px; }
+
+/* Titles: semibold */
+#root :is(.vh, .adm, .preview-hub) :is(h1, h2, h3, h4),
+#root .yk.cd :is(.cd-side h1, .cd-head h2),
+#root .preview-hub .feature-card__title,
+#root .preview-hub .version-link__label,
+#root .adm :is(.adm-brand, .adm-info h2 button, .adm-feed b),
+#root .vh :is(.vh-note__head b, .vh-empty b) { font-weight: 600 !important; }
+
+/* Buttons, labels and subtitles: medium */
+#root :is(.vh, .adm, .preview-hub) :is(button, legend, label),
+#root :is(.vh__back, .cd-back, .vh-btn, .adm-btn, .hub-intro),
+#root .vh .vh__head p,
+#root .adm :is(.adm-head p, .adm-pitch p),
+#root .yk.cd :is(.cd-side button, .cd-head p) { font-weight: 500 !important; }
+
+/* Body text: regular, but darker so it does not look thin */
+#root :is(.vh, .adm) p:not(.adm-alert, .vh-error, .vh-note__text, .adm-feed p) { color: var(--slate-600); }
+/* ===== One status badge style for all pages ===== */
+#root :is(.version-tag, .vh-status, .adm-status, .vh-tabs small, .cd-pending) { display: inline-flex; align-items: center; gap: 6px; width: fit-content; height: auto; padding: 2px 8px; border: 0; border-radius: 6px; background: var(--slate-100); color: var(--slate-600); font-family: var(--font-ui); font-size: 12px; font-weight: 500 !important; line-height: 18px; white-space: nowrap; }
+#root :is(.vh-status, .adm-status) svg { width: 14px; height: 14px; }
+
+#root :is(.version-tag--current, .vh-tabs small[data-tag=current]) { background: var(--cyan-50); color: var(--cyan-800); }
+#root :is(.vh-status, .adm-status)[data-status=Approved] { background: var(--emerald-50); color: var(--emerald-800); }
+#root :is(.version-tag--approval, .vh-tabs small[data-tag=approval], .vh-status[data-status='For Approval'], .adm-status[data-status='For Approval'], .cd-pending) { background: var(--yellow-50); color: var(--yellow-800); }

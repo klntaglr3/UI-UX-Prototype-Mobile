@@ -59,7 +59,7 @@ function Labs() {
   const [picked, setPicked] = useState(blank ? [] : ['Urinalysis'])
 
   return (
-    <div>
+    <div className="nm-labs">
       <p className="nm-strong">Please select the laboratory and diagnostic tests to be administered to the patient from the dropdown menu</p>
       <div className="nm-field">
         <Dropdown searchable label="Search laboratory tests" placeholder="Search laboratory tests..."
@@ -75,24 +75,8 @@ function Labs() {
 
 export default function PhysicalExam() {
   const blank = useContext(Blank)
-  const [weight, setWeight] = useState(blank ? '' : '68')
-  const [height, setHeight] = useState(blank ? '' : '172')
-  const bmi = weight > 0 && height > 0 ? (weight / (height / 100) ** 2).toFixed(2) : ''
-  const number = (label, value, set) => (
-    <label className="nm-field"><span>{label}</span><input type="number" min="0" name={label} value={value} onChange={(e) => set(e.target.value)} /></label>
-  )
-
   return (
     <>
-<div className="nm-group">
-      <Text label="Blood Pressure (mmHg)" value="128/82" />
-      <Text label="Heart Rate (bpm)" value="76" />
-      <Text label="Respiratory Rate (bpm)" value="18" />
-      <Text label="Temperature (C)" value="36.8" />
-      {number('Weight (kg)', weight, setWeight)}
-      {number('Height (cm)', height, setHeight)}
-      <label className="nm-field"><span>BMI</span><input className="nm-readonly" name="BMI" value={bmi} readOnly /></label>
-</div>
 <div className="nm-group">
       <h3 className="nm-hint">Laboratory and Diagnostics</h3>
       <button type="button" className="nm-btn"><PrinterIcon />Request eKAS</button>

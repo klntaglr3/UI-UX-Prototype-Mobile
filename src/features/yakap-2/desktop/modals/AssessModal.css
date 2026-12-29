@@ -452,3 +452,6 @@
 .am .nm-group > div.nm-provider > span:first-child { align-self: end; }
 @media (max-width: 1100px) { .am .nm-group > div.nm-provider { grid-column: span 3; } }
 @media (max-width: 640px) { .am .nm-group > div.nm-provider { grid-column: 1 / -1; } }
+/* pagitan ng lab search at ng mga lab card */
+.am .nm-labs { display: flex; flex-direction: column; gap: 16px; }
+.yk .nm.am .nm-labs > * { margin: 0; }

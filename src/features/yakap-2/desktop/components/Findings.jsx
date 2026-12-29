@@ -1,4 +1,4 @@
-import { Condition } from './NoteFields'
+import { Condition, useForSex } from './NoteFields'
 
 // [system, columns]. Wording (including spelling) follows the original form.
 const SYSTEMS = [
@@ -13,11 +13,12 @@ const SYSTEMS = [
 ]
 
 export default function Findings() {
+  const { only } = useForSex()
   return SYSTEMS.map(([system, columns]) => (
     <div className="nm-group" key={system}><fieldset className="nm-field">
       <legend>{system}</legend>
       <div className="nm-four">
-        {columns.map((column, i) => <div key={i}>{column.map((label) => <Condition key={label} group={system} label={label} hint={label === 'Others' ? 'Specify' : undefined} />)}</div>)}
+        {columns.map((column, i) => <div key={i}>{only(column).map((label) => <Condition key={label} group={system} label={label} hint={label === 'Others' ? 'Specify' : undefined} />)}</div>)}
       </div>
     </fieldset></div>
   ))

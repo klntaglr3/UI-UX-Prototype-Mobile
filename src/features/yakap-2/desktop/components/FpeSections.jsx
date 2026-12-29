@@ -1,13 +1,20 @@
 import { useState } from 'react'
 import Dropdown from './Dropdown'
 import { Radios, Text, Condition } from './NoteFields'
+import './FpeSections.css'
 
 const DISEASES = ['None', 'Diabetes Mellitus', 'Hypertension', 'Heart disease', 'Stroke', 'Vision Problems', 'Hearing Problems', 'Thyroid disorders', 'Skin Diseases', 'Bleeding Disorders', 'Autoimmune Disorders', 'Congenital Disorders', 'Bronchial asthma', 'COPD/emphysema/bronchitis', 'Tuberculosis', 'Liver Diseases', 'Kidney disorders', 'Sexually Transmitted Infections', 'Mental, Neurological, and Substance abuse condition', 'Cancer']
 const CANCERS = ['Breast Cancer', 'Liver Cancer', 'Lung Cancer', 'Colorectal Cancer', 'Others']
 const CONTRACEPTIVES = ['Condoms', 'Implants', 'Injectables', 'Pills: Combined Oral Contraceptive (COC)', 'Pills: Progestogen-only (POP)', 'IUD: Interval', 'IUD: Post-partum', 'Male Sterilization (MSTR/NSV)', 'Female Sterilization (FSTR/BTL)', 'Basal Body Temperature (BBT)', 'Cervical Mucus Method (CMM)', 'Lactational Amenorrhea Method (LAM)', 'Standard Days Method (SDM)', 'Symptothermal Method (STM)']
+// Mock data lang. Palitan ng totoong listahan ng facilities
+const FACILITIES = [
+  'Pasig City General Hospital', 'San Antonio Health Center', 'Kapitolyo Primary Care Clinic', 'Ortigas Family Medical Clinic',
+  'Marikina Valley Medical Center', 'Taguig Community Health Center', 'Mandaluyong Wellness Polyclinic', 'Cainta Rural Health Unit', 'Others',
+]
 // Ilagay dito ang totoong listahan
 const MEDICINES = []
-const SUBSTANCES = []
+// Mock data lang. Palitan ng totoong listahan
+const SUBSTANCES = ['Methamphetamine (shabu)', 'Cannabis (marijuana)', 'MDMA (ecstasy)', 'Cocaine', 'Inhalants / solvents (e.g. rugby)', 'Opioids (misused)', 'Sedatives / sleeping pills (misused)', 'Cough syrup (misused)', 'Others']
 
 // sinusundan ang mga sagot para lumabas ang follow-up fields
 function useAnswers() {
@@ -35,6 +42,33 @@ function Pick({ label, name, options }) {
   )
 }
 
+// lalabas lang ang specify kapag Others ang pinili
+function FromFacility() {
+  const [facility, setFacility] = useState('')
+  return (
+    <div className="fpe-from">
+      <div className="nm-field">
+        <span>From facility</span>
+        <Dropdown searchable label="From facility" name="fpe-from" placeholder="Select or Search..." options={FACILITIES} value={facility} onChange={setFacility} />
+      </div>
+      {facility === 'Others' && <Text label="Specify facility" name="fpe-from-other" />}
+    </div>
+  )
+}
+
+function Substance() {
+  const [substance, setSubstance] = useState('')
+  return (
+    <div className="fpe-from">
+      <div className="nm-field">
+        <span>Specify substance</span>
+        <Dropdown searchable label="Specify substance" name="substance-name" placeholder="Select or Search..." options={SUBSTANCES} value={substance} onChange={setSubstance} />
+      </div>
+      {substance === 'Others' && <Text label="Other substance" name="substance-other" />}
+    </div>
+  )
+}
+
 export function MedicalHistory() {
   const [a, track] = useAnswers()
   return (
@@ -42,7 +76,7 @@ export function MedicalHistory() {
       <div className="nm-group">
         <h3>First Patient Encounter (FPE) Classification *</h3>
         <Radios label="Select one" name="fpe-class" options={['New: First Primary Care Provider Registration', 'New: Transfer from previous Provider', 'Repeat FPE (update health profile)']} />
-        {a['fpe-class'] === 'New: Transfer from previous Provider' && <Text label="From facility" name="fpe-from" />}
+        {a['fpe-class'] === 'New: Transfer from previous Provider' && <FromFacility />}
       </div>
 
       <div className="nm-group">
@@ -117,20 +151,34 @@ export function SocialHistory() {
       <div className="nm-group">
         <h3>Substance Abuse *</h3>
         <Radios label="Status" name="substance" options={['Never consumed', 'History of use (stopped > 1 yr.)', 'Current user', 'Non-user, family/housemate uses']} />
-        {a.substance && a.substance !== 'Never consumed' && <Pick label="Specify substance" name="substance-name" options={SUBSTANCES} />}
+        {a.substance && a.substance !== 'Never consumed' && <Substance />}
       </div>
 
       <div className="nm-group">
         <h3>Diet, Activity and Oral Health</h3>
         <p className="nm-hint">Dietary intake (most days of the week, age 6 months and above) *</p>
-        <Checks group="diet" items={['Well-balanced diet (Pinggang Pinoy)', 'High sugar intake', 'High fat/high salt intake', 'Low fiber diet', 'Breastfeeding (0 month to 1 year)']} />
-        {a['diet:Breastfeeding (0 month to 1 year)'] && <Radios label="Breastfeeding" name="breastfeeding" options={['No, milk formula', 'Exclusive', 'Mixed feeding']} />}
-        <Radios label="Physical activity: 30 min × 5 days or 25 min × 3 days weekly? *" name="activity" options={['No', 'Yes']} />
-        <Radios label="Uses fluoride toothpaste? *" name="fluoride" options={['No', 'Yes']} />
-        <Radios label="Communicable disease prevalent in neighborhood?" name="neighborhood" options={['No', 'Yes']} />
-        <Radios label="Dental check-up" name="dental" options={['None', 'Unrecalled', 'Yes, had check-up']} />
-        {a.dental === 'Yes, had check-up' && <Text label="Year of last check-up" name="dental-year" type="number" />}
-        {a.neighborhood === 'Yes' && <Text label="Specify disease" name="neighborhood-disease" />}
+        <div className="fpe-checks">
+          <Checks group="diet" items={['Well-balanced diet (Pinggang Pinoy)', 'High sugar intake', 'High fat/high salt intake', 'Low fiber diet', 'Breastfeeding (0 month to 1 year)']} />
+        </div>
+        {a['diet:Breastfeeding (0 month to 1 year)'] && (
+          <div className="fpe-side">
+            <Radios label="Breastfeeding" name="breastfeeding" options={['No, milk formula', 'Exclusive', 'Mixed feeding']} />
+          </div>
+        )}
+        <div className="fpe-side">
+          <Radios label="Physical activity: 30 min × 5 days or 25 min × 3 days weekly? *" name="activity" options={['No', 'Yes']} />
+          <Radios label="Uses fluoride toothpaste? *" name="fluoride" options={['No', 'Yes']} />
+        </div>
+        <div className="fpe-side fpe-pair">
+          <div className="fpe-col">
+            <Radios label="Communicable disease prevalent in neighborhood?" name="neighborhood" options={['No', 'Yes']} />
+            {a.neighborhood === 'Yes' && <Text label="Specify disease" name="neighborhood-disease" />}
+          </div>
+          <div className="fpe-col">
+            <Radios label="Dental check-up" name="dental" options={['None', 'Unrecalled', 'Yes, had check-up']} />
+            {a.dental === 'Yes, had check-up' && <Text label="Year of last check-up" name="dental-year" type="number" />}
+          </div>
+        </div>
       </div>
 
       <div className="nm-group">
@@ -155,12 +203,18 @@ export function ObGyne() {
         {a.menarche === 'Yes' && <Text label="Age at menarche" name="menarche-age" type="number" />}
         {a.menopause === 'Yes' && <Text label="Age at menopause" name="menopause-age" type="number" />}
         {a['lmp-applicable'] === 'Yes' && <Text label="Last menstrual period" name="lmp" type="date" />}
+        <div className="fpe-side fpe-pair">
+          <div className="fpe-col">
+            <Radios label="Gynecological diseases" name="gyne-disease" options={['No', 'Yes']} />
+            {a['gyne-disease'] === 'Yes' && <Text label="Specify gynecological disease" name="gyne-disease-specify" />}
+          </div>
+          <div className="fpe-col">
+            <Radios label="Sexually transmitted diseases" name="std" options={['No', 'Yes']} />
+            {a.std === 'Yes' && <Text label="Specify STD" name="std-specify" />}
+          </div>
+        </div>
         <Radios label="Contraceptive use" name="contraceptive" options={['Not applicable', 'Without', 'Without, wants to start', 'With contraceptive']} />
         {(a.contraceptive === 'Without, wants to start' || a.contraceptive === 'With contraceptive') && <Pick label="Contraceptive method" name="contraceptive-method" options={CONTRACEPTIVES} />}
-        <Radios label="Gynecological diseases" name="gyne-disease" options={['No', 'Yes']} />
-        <Radios label="Sexually transmitted diseases" name="std" options={['No', 'Yes']} />
-        {a['gyne-disease'] === 'Yes' && <Text label="Specify gynecological disease" name="gyne-disease-specify" />}
-        {a.std === 'Yes' && <Text label="Specify STD" name="std-specify" />}
       </div>
 
       <div className="nm-group">
@@ -171,9 +225,11 @@ export function ObGyne() {
           <h4>OB Score</h4>
           {[['G', 'Gravida'], ['P', 'Para'], ['T', 'Term'], ['Pre', 'Preterm'], ['A', 'Abortion'], ['L', 'Living']].map(([k, l]) => <Text key={k} label={l} name={`ob-${k}`} type="number" />)}
           {a.pregnant === 'Yes' && <>
-            <Radios label="Prenatal check-ups" name="prenatal" options={['Fewer than 8 visits', '8 or more visits']} />
-            <Text label="Age of gestation" name="aog" />
-            <Text label="Expected date of delivery" name="edd" type="date" />
+            <div className="fpe-side fpe-trio">
+              <Text label="Age of gestation" name="aog" />
+              <Text label="Expected date of delivery" name="edd" type="date" />
+              <Radios label="Prenatal check-ups" name="prenatal" options={['Fewer than 8 visits', '8 or more visits']} />
+            </div>
           </>}
         </>}
       </div>
@@ -229,9 +285,15 @@ const PROVIDER_TYPES = ['Physician', 'Nurse', 'Midwife', 'Dentist', 'Pharmacist'
 
 // Halimbawa lang. Palitan ng lookup mula sa records
 const PROVIDERS = {
-  Physician: ['Sample Physician 1', 'Sample Physician 2'],
-  Nurse: ['Sample Nurse 1', 'Sample Nurse 2'],
-  Midwife: ['Sample Midwife 1'],
+  Physician: ['Dr. Andrea M. Villanueva', 'Dr. Paolo R. Mendoza'],
+  Nurse: ['Kristine Joy D. Ramos', 'Mark Anthony S. Cruz'],
+  Midwife: ['Maricel T. Bautista', 'Rowena L. Garcia'],
+  Dentist: ['Dr. Camille A. Navarro'],
+  Pharmacist: ['Jerome P. Aquino'],
+  'Medical Technologist': ['Liezl C. Fernandez'],
+  'Nutritionist-Dietitian': ['Patricia Mae V. Soriano'],
+  'Physical Therapist': ['John Carlo B. Dizon'],
+  'Barangay Health Worker': ['Lorna G. Pascual'],
 }
 
 function HealthcareProvider() {

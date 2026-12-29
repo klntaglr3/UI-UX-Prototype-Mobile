@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useLayoutEffect } from 'react'
 import { ExclamationTriangleIcon, InformationCircleIcon, PrinterIcon } from '@heroicons/react/20/solid'
 import { Blank, Condition, Radios, RadioChip, Text } from '../components/NoteFields'
 import Dropdown from '../components/Dropdown'
@@ -21,15 +21,17 @@ import '../forms/PediatricForm.css'
 import '../forms/ReferralForm.css'
 import '../forms/BloodPressureForm.css'
 import '../forms/DiagnosticResultsForm.css'
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
 import SpecPanel from './SpecPanel'
 import smoothWheel from './smoothWheel'
 import ModalContainers, { MODAL_SPECS } from './ModalContainers'
 import { FormGallery, FormPatterns } from './Extras'
 import './YakapComponents.css'
-
+import { Link } from 'react-router-dom'
+import VelocityBolt from '@/pages/Home/VelocityBolt'
 /* ---------- Data ---------- */
 const NAV = [
-  ['Containers', [['variants', 'Container variants'], ['containers', 'Containers'], ['modals', 'Modal containers']]],
+  ['Containers', [['variants', 'Container variants'], ['modals', 'Modal containers']]],
   ['Inputs', [['fields', 'Fields and dropdowns'], ['chips', 'Choice chips'], ['checks', 'Checkboxes'], ['toggles', 'Toggles']]],
   ['Actions', [['buttons', 'Buttons'], ['collapsible', 'Collapsible']]],
   ['Data', [['table', 'Table'], ['teeth', 'Tooth chart']]],
@@ -39,7 +41,7 @@ const CODES = [['✓', 'Sound'], ['D', 'Decayed'], ['F', 'Filled'], ['M', 'Missi
 const RANGES = { Normal: '-2SD to +2SD', Overweight: '> +2SD', Underweight: '-3SD to < -2SD', 'Severely underweight': '< -3SD' }
 
 // specs = [[label, css selector]], behavior = list of interactions
-function Demo({ id, title, about, behavior, specs = [], pending, target, children }) {
+function Demo({ id, title, about, behavior, specs = [], pending, target, specsOnly, children }) {
   const stage = useRef(null)
   const [tick, setTick] = useState(0)
   const again = () => setTick((n) => n + 1)
@@ -48,7 +50,7 @@ function Demo({ id, title, about, behavior, specs = [], pending, target, childre
     <section id={id}>
       <div className="cd-head"><h2>{title}</h2>{pending && <span className="cd-pending">Proposal · Pending CEO approval</span>}<p>{about}</p></div>
       <div ref={stage} className="cd-stage" onClick={again} onChange={again}>{children}</div>
-      {specs.length > 0 && <SpecPanel stage={target || stage} specs={specs} behavior={behavior} tick={tick} />}
+      {specs.length > 0 && <SpecPanel id={id} specsOnly={specsOnly} stage={target || stage} specs={specs} behavior={behavior} tick={tick} />}
     </section>
   )
 }
@@ -67,13 +69,13 @@ export default function YakapComponents() {
   const modal = useRef(null)
   const demo = (id, title, about, behavior, specs, wide) => ({ id, title, about, behavior, specs, wide })
   const answer = (e) => { if (e.target.type === 'radio') setAllergy(e.target.checked ? e.target.value : '') }
-  const go = (id) => document.getElementById(id).scrollIntoView({ behavior: 'smooth' })
-  // highlight the visible section in the sidebar
-  const spy = () => {
-    const top = main.current.getBoundingClientRect().top + 140
-    const passed = [...main.current.querySelectorAll('section[id]')].filter((s) => s.getBoundingClientRect().top <= top)
-    setActive(passed.at(-1)?.id || 'variants')
-  }
+  // one section per page, like the redesign modal; hidden sections stay mounted so typed values stay
+  const pages = NAV.flatMap(([, items]) => items)
+  const index = pages.findIndex(([id]) => id === active)
+  const go = (id) => { setActive(id); main.current.scrollTop = 0 }
+  useLayoutEffect(() => {
+    main.current.querySelectorAll('.am-body > section').forEach((section) => section.toggleAttribute('data-current', section.id === active))
+  }, [active])
 
   useEffect(() => { document.title = 'Form Components' }, [])
 
@@ -82,7 +84,7 @@ export default function YakapComponents() {
   // sliding highlight: measures the selected button of the sidebar and of every toggle
   useEffect(() => {
     const root = main.current.parentElement
-    const place = () => root.querySelectorAll('.cd-side, .cd-toggle, .sp-tabs, .sp-parts').forEach((box) => {
+    const place = () => root.querySelectorAll('.cd-side, .cd-toggle').forEach((box) => {
       const on = box.querySelector('[aria-pressed=true], [aria-current]')
       if (!on) return
       const a = on.getBoundingClientRect()
@@ -104,6 +106,8 @@ export default function YakapComponents() {
   return (
     <div className="yk cd">
       <aside className="cd-side">
+        <Link className="cd-back" to="/"><ChevronLeftIcon width="18" aria-hidden="true" />All previews</Link>
+        <b className="cd-brand"><VelocityBolt calm />Velocity</b>
         <h1>Form Components</h1>
         {NAV.map(([group, items]) => (
           <nav key={group} aria-label={group}>
@@ -113,7 +117,7 @@ export default function YakapComponents() {
         ))}
       </aside>
 
-      <main ref={main} className="nm am cd-scope" data-variant="original" onScroll={spy}>
+      <main ref={main} className="nm am cd-scope" data-variant="original">
         <Blank.Provider value={true}>
           <div className="nm-body am-body">
             <Demo {...demo('variants', 'Container variants', 'Choose a variant. Only this container changes.', [], [['Container', '.nm-group']])} variant={variant} pending>
@@ -129,24 +133,12 @@ export default function YakapComponents() {
               </div>
             </Demo>
 
-            <Demo pending {...demo('containers', 'Containers', 'Group card, inner card, and banners, with title and subtitle.',
-              ['The group uses a 6-column grid.', 'With a subtitle, the divider moves below it.'],
-              [['Group', '.nm-group'], ['Title', '.nm-group > h3'], ['Subtitle', '.nm-hint'], ['Inner card', '.nm-card'], ['Info', '.nm-info'], ['Warning', '.nm-warn']])}>
-              <div className="nm-group">
-                <h3>Card title</h3>
-                <p className="nm-hint">Subtitle that explains the card.</p>
-                <div className="nm-card">Inner card</div>
-                <div className="nm-info"><InformationCircleIcon /><p>Info banner for recommendations.</p></div>
-                <p className="nm-warn"><ExclamationTriangleIcon /><span>Warning banner for required actions.</span></p>
-              </div>
-            </Demo>
-
             <Demo {...demo('modals', 'Modal containers', 'The full modal as a container: Original and Redesign, with or without forms.',
               ['Redesign layout applies on screens 1101px and wider.', 'The preview is a 1440 × 900 screen scaled to fit.'], MODAL_SPECS)} target={modal} pending>
               <ModalContainers target={modal} />
             </Demo>
 
-            <Demo {...demo('fields', 'Fields and dropdowns', 'Text, date, number, dropdown, search, and textarea.',
+            <Demo specsOnly {...demo('fields', 'Fields and dropdowns', 'Text, date, number, dropdown, search, and textarea.',
               ['Cyan outline on focus.', 'The number field has arrows.', 'Dropdown: arrow keys to move, Esc to close.', 'Search: filters as you type, Enter picks the first result.'],
               [['Label', '.nm-field > span'], ['Input', 'input[type=text]'], ['Dropdown', '.dd__field'], ['Textarea', 'textarea']])} wide>
               <div className="nm-group">
@@ -193,7 +185,7 @@ export default function YakapComponents() {
               </div>
             </Demo>
 
-            <Demo {...demo('toggles', 'Toggles', 'Segmented and stage toggles.', ['Stage: click again to clear.'],
+            <Demo specsOnly {...demo('toggles', 'Toggles', 'Segmented and stage toggles.', ['Stage: click again to clear.'],
               [['Track', '.or-toggle'], ['Active', '.or-toggle button[aria-pressed=true]']])}>
               <div className="nm-group">
                 <div className="or-toggle cd-half">{['Free Text', 'Upload'].map((m) => <button type="button" key={m} aria-pressed={m === mode} onClick={() => setMode(m)}>{m}</button>)}</div>
@@ -201,7 +193,7 @@ export default function YakapComponents() {
               </div>
             </Demo>
 
-            <Demo {...demo('buttons', 'Buttons', 'Secondary, primary, with logo, and image thumbnail.',
+            <Demo specsOnly {...demo('buttons', 'Buttons', 'Secondary, primary, with logo, and image thumbnail.',
               ['Thumbnail: click to enlarge, click again or press Esc to close.', 'Toast: disappears after 5 seconds.'],
               [['Secondary', '.nm-btn'], ['Primary', '.nm-save'], ['With logo', '.nm-btn--verify']])}>
               <div className="nm-group">
@@ -271,6 +263,11 @@ export default function YakapComponents() {
               [['Card', '.nm-group'], ['Title', '.nm-group > h3'], ['Input', 'input:not([type=radio], [type=checkbox], [type=hidden])']])}>
               <FormGallery />
             </Demo>
+
+            <nav className="cd-pager" aria-label="Pages">
+              {index > 0 && <button type="button" className="nm-btn" onClick={() => go(pages[index - 1][0])}><ChevronLeftIcon aria-hidden="true" /><span><small>Previous</small><b>{pages[index - 1][1]}</b></span></button>}
+              {index < pages.length - 1 && <button type="button" className="nm-btn cd-next" onClick={() => go(pages[index + 1][0])}><span><small>Next</small><b>{pages[index + 1][1]}</b></span><ChevronRightIcon aria-hidden="true" /></button>}
+            </nav>
           </div>
         </Blank.Provider>
       </main>

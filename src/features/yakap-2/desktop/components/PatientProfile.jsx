@@ -4,6 +4,7 @@ import { ClipboardDocumentIcon, EllipsisVerticalIcon, ChevronDownIcon, Magnifyin
 import { PencilIcon, XMarkIcon, PlusIcon, PencilSquareIcon } from '@heroicons/react/20/solid'
 import MDNotes, { DEMO_NOTES } from './MDNotes'
 import BillingLedger, { DEMO_LEDGER } from './BillingLedger'
+import { MiscDocuments } from './PatientUploads'
 import './PatientProfile.css'
 
 const TABS = ['Personal Information', 'Admissions', 'Insurance & Eligibility', 'Billing Ledger', 'Medical History']
@@ -139,7 +140,7 @@ export default function PatientProfile({ patient: p, Avatar }) {
       </div>
 
       <section className="pf-panel">
-        {tab === 'Billing Ledger' ? <BillingLedger entries={p.details ? DEMO_LEDGER : []} /> : tab === 'MD Notes' ? <MDNotes notes={p.details ? DEMO_NOTES : []} patient={p} /> : tab !== TABS[0] ? <p className="pf-empty">{tab} has no records yet.</p> : (
+        {tab === 'Billing Ledger' ? <BillingLedger entries={p.details ? DEMO_LEDGER : []} /> : tab === 'MD Notes' ? <MDNotes notes={p.details ? DEMO_NOTES : []} patient={p} /> : tab === 'Misc. Documents' ? <MiscDocuments patient={p} /> : tab !== TABS[0] ? <p className="pf-empty">{tab} has no records yet.</p> : (
           <>
             <div className="pf-bar"><button type="button" onClick={() => setEditing(!editing)}><PencilSquareIcon />{editing ? 'Done' : 'Edit'}</button></div>
             <div className="pf-scroll"><Form p={p} d={d} editing={editing} Avatar={Avatar} /></div>

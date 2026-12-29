@@ -40,3 +40,18 @@
 .ad-zoom::backdrop { background: rgb(15 23 42 / .65); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .ad-guide .ad-zoom img { display: block; width: auto; max-width: 92vw; height: 85vh; max-height: none; margin: 0; object-fit: contain; border-radius: 12px; background: var(--white); transform-origin: top left; }
 
+/* maliit ang guide habang wala pang fields */
+.ad-guide .ad-thumb img { width: auto; max-width: 100%; max-height: 340px; margin-inline: auto; transition: max-height .35s ease; }
+.ad-part:has(> .ad-smr[hidden]) .ad-thumb img { max-height: 120px; }
+
+/* animation paglabas ng SMR fields */
+.ad-smr:not([hidden]) { animation: ad-in .35s ease both; }
+@keyframes ad-in { from { opacity: 0; translate: 0 -8px; } to { opacity: 1; translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-smr:not([hidden]) { animation: none; }
+  .ad-guide .ad-thumb img { transition: none; }
+}
+@media (min-width: 1441px) {
+  .ad-smr .or-three.ad-scales:not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

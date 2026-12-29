@@ -81,3 +81,30 @@
 .toolbar .legend { flex: 1 1 360px; }
 
 @media (max-width: 640px) { .toolbar .date { flex-basis: 100%; max-width: none; } }
+
+/* mas maluwag */
+:global(.yk .nm.am) .dt :global(.nm-group) { gap: 24px; padding: 28px; }
+:global(.yk .nm.am) .dt .grid { gap: 28px 24px; }
+:global(.yk .nm.am) .dt .grid :global(.nm-field) > span { display: block; margin-bottom: 10px; }
+:global(.yk .nm.am) .dt h4 { margin: 20px 0 4px; }
+.entry { gap: 24px; padding-bottom: 28px; }
+.chart { gap: 24px; }
+.scroll { padding: 16px 20px 24px; }
+.row { gap: 8px; }
+.lower { margin-top: 24px; padding-top: 24px; }
+
+/* punuin ang tabi ng date */
+.toolbar { gap: 20px 16px; }
+.toolbar .legend { gap: 12px; }
+:global(.yk .nm.am) .dt .toolbar .legend button { flex: 1 1 auto; justify-content: center; height: 44px; }
+
+/* cyan na pamagat */
+:global(.yk .nm.am) .dt .set summary { min-height: 52px; padding-inline: 20px; font-weight: 600; color: var(--cyan-800); }
+
+/* text at icon lang: cyan = add, rose = remove */
+.cyan, .cyan svg { color: var(--cyan-700) !important; }
+.rose, .rose svg { color: #e11d48 !important; }
+
+@media (max-width: 640px) { :global(.yk .nm.am) .dt :global(.nm-group) { padding: 16px; } }/* nasa kanan at hindi full width: add service date, add/remove teeth */
+.add { justify-self: end !important; align-self: flex-end !important; width: auto !important; }
+.chart > button { align-self: flex-end !important; width: auto !important; }

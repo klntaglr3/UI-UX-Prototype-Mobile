@@ -63,4 +63,25 @@
 .yk .nm.am .dr-test .nm-inline,
 .yk .nm.am .dr-test .dr-grid > .dr-full:first-child .nm-inline { column-gap: 16px; row-gap: 16px; }
 .yk .nm.am .dr-test .dr-unit { gap: 8px; }
-.yk .nm.am .dr-test .dr-unit .nm-inline { gap: 8px; }   
+.yk .nm.am .dr-test .dr-unit .nm-inline { gap: 8px; }
+
+/* heading sa loob ng results */
+.yk .nm.am .dr-test .dr-head { grid-column: 1 / -1; margin: 8px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--slate-200); font-size: 15px; line-height: 22px; font-weight: 600; color: var(--slate-700); }
+
+/* search sa Laboratory at Imaging */
+.yk .nm.am .dr-list > .nm-group.dr-card[hidden] { display: none; }
+.yk .nm.am .af-card .or > h3:has(+ .dd) { margin: 8px 0 0; }
+
+/* maluwag na spacing sa loob ng dropdown */
+.yk .nm.am .dr-test .dr-body { align-items: start; gap: 28px 24px; padding-block: 28px; }
+.yk .nm.am .dr-test .dr-head { margin-top: 20px; padding-bottom: 10px; }
+.dr-half, .dr-three, .dr-trio { min-width: 0; }
+.dr-three, .dr-trio { grid-column: 1 / -1; }
+.dr-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+
+@media (min-width: 1281px) {
+  .dr-half { grid-column: span 2; }
+  .dr-three { grid-column: span 3; }
+}
+@media (max-width: 1280px) { .dr-trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .dr-trio { grid-template-columns: minmax(0, 1fr); } }

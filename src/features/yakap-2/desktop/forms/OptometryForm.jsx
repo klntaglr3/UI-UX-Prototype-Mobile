@@ -93,9 +93,10 @@ export default function OptometryForm({ dental }) {
       <div className="or-two">
         <Choice label="Reason for Referral" name={`${p}referral-reason`} options={[dental ? 'Oral Health Services' : 'Optometric Services', 'Others']} placeholder="Provide a Reason for Referral here..." />
         {!dental && <Choice label="Vision Screening Result" name="vision-result" options={['Normal', 'Abnormal', 'Others']} placeholder="Provide a summary of the patient’s Visual Screening Result..." />}
+        {dental && <Signatory title="Referred By" name={`${p}referrer`} />}
       </div>
 
-      {dental && <Signatory title="Referred By" name={`${p}referrer`} />}
+
 
       <div className="nm-group">
         <h3>{dental ? 'Feedback' : 'Service Details'}</h3>

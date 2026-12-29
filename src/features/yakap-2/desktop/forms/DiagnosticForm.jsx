@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { TrashIcon } from '@heroicons/react/24/outline'
 import Dropdown from '../components/Dropdown'
-import { Condition, Radios, Text } from '../components/NoteFields'
+import { Condition, Radios, Text, useForSex } from '../components/NoteFields'
 import './OptometryForm.css'
 import './DiagnosticForm.css'
 
@@ -55,9 +55,10 @@ function Service({ title, options }) {
 }
 
 export default function DiagnosticForm() {
+  const { only } = useForSex()
   return (
     <div className="or">
-      <Service title="Laboratory" options={LAB} />
+      <Service title="Laboratory" options={only(LAB)} />
       <Service title="Imaging" options={IMAGING} />
     </div>
   )

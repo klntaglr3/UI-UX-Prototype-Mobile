@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ExclamationTriangleIcon } from '@heroicons/react/20/solid'
 import { Condition, Radios } from '../components/NoteFields'
 import './OptometryForm.css'
@@ -67,6 +67,21 @@ export function Immunization({ prefix = 'pediatric' }) {
 export default function PediatricForm() {
   const [age, setAge] = useState(VISITS[0][0])
   const [signs, setSigns] = useState({})
+  const ages = useRef(null)
+
+  // sinusukat ang napiling edad para doon dumulas ang highlight
+  useLayoutEffect(() => {
+    const box = ages.current
+    const place = () => {
+      const b = box.querySelector('[aria-pressed=true]')
+      const at = { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }
+      Object.entries(at).forEach(([k, v]) => box.style.setProperty(`--${k}`, `${v}px`))
+    }
+    place()
+    const watch = new ResizeObserver(place)
+    watch.observe(box)
+    return () => watch.disconnect()
+  })
 
   const flagged = (visit) => Object.entries(signs).filter(([key, on]) => on && key.startsWith(`${visit}|`)).length
   const total = VISITS.reduce((n, [visit]) => n + flagged(visit), 0)
@@ -82,7 +97,7 @@ export default function PediatricForm() {
       <div className="nm-group">
         <h3>Developmental Milestones (Danger Signs) for Ages 0 to 5 years old</h3>
         <p className="nm-hint">Fill previous milestones from the previous age too (e.g. a 15-month old: 4 to 15 months).</p>
-        <div className="or-toggle pe-ages">
+        <div className="or-toggle pe-ages" ref={ages}>
           {VISITS.map(([visit]) => (
             <button type="button" key={visit} aria-pressed={visit === age} onClick={() => setAge(visit)}>
               {visit}{flagged(visit) > 0 && <b>{flagged(visit)}</b>}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { PlusIcon } from '@heroicons/react/20/solid'
 import Dropdown from '../components/Dropdown'
+import { useForSex } from '../components/NoteFields'
 import HeadsssForm from './HeadsssForm'
 import DiagnosisForm from './DiagnosisForm'
 import FormToast from '../components/FormToast'
@@ -56,6 +57,7 @@ function AddedForm({ name, active, onOpen }) {
 }
 
 export default function AdditionalForms() {
+  const { only } = useForSex()
   const [picked, setPicked] = useState([])
   const [toast, setToast] = useState(null)
   const [stuck, setStuck] = useState(false)
@@ -101,7 +103,7 @@ export default function AdditionalForms() {
       <div ref={mark} style={{ height: 1, marginBottom: -1 }} />
       <div className={`af-search ${stuck ? 'is-stuck' : ''}`}>
         <Dropdown searchable label="Search forms" placeholder="Search forms..."
-          options={FORMS.filter((f) => !picked.includes(f)).sort((a, b) => a.localeCompare(b))} onChange={add} />
+          options={only(FORMS).filter((f) => !picked.includes(f)).sort((a, b) => a.localeCompare(b))} onChange={add} />
         {picked.length > 0 && (
           <div className="af-tabs" role="tablist" aria-label="Added forms">
             {shown.map(tab)}

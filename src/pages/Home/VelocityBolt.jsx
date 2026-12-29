@@ -48,7 +48,7 @@ function lightning([x1, y1], [x2, y2], rough = 12, iters = 4) {
 }
 const toPath = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')
 
-export default function VelocityBolt({ firstStrike = 600 }) {
+export default function VelocityBolt({ firstStrike = 600, calm = false }) {
   const root = useRef(null)
   const uid = useId().replace(/:/g, '')
 
@@ -178,7 +178,7 @@ export default function VelocityBolt({ firstStrike = 600 }) {
         gsap.set(s, { svgOrigin: `${x} ${y}`, scale: reduce ? 1 : 0, opacity: reduce ? 0.8 : 0 })
       })
 
-      gsap.from(q('.vb__bolt'), {
+      if (!calm) gsap.from(q('.vb__bolt'), {
         opacity: 0,
         scale: 0.6,
         y: -8,
@@ -206,7 +206,7 @@ export default function VelocityBolt({ firstStrike = 600 }) {
       })
     }, el)
 
-    if (!reduce) {
+    if (!reduce && !calm) {
       later(strike, firstStrike)
       const bigLoop = () => {
         if (!alive) return

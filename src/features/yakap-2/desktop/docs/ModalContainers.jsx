@@ -24,30 +24,11 @@ const timing = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? {
 // the Redesign uses the glass soft containers, the Original keeps the original ones
 const GLASS = VARIANTS.find(([key, label]) => /glass/i.test(`${key} ${label}`) && /soft/i.test(`${key} ${label}`))?.[0] ?? 'original'
 
-// [component, original, redesign]
-const CHANGES = {
-  Assessment: [
-    ['Containers', 'Original', 'Glass soft'],
-    ['Layout', 'Default modal layout', '380px left column, content and footer on the right'],
-    ['Patient info', 'Name, birth date and sex list', 'Patient card replaces the list'],
-    ['Encounter Details', 'Regular fields', 'Collapsible card'],
-    ['Section nav', 'Default list', 'Numbered cards, check mark when complete'],
-    ['Content', 'All sections in one scroll', 'One section at a time, short fade'],
-  ],
-  Note: [
-    ['Containers', 'Original', 'Glass soft'],
-    ['Layout', 'Header on top, nav and content below', '380px left column, content and footer on the right'],
-    ['Patient card', 'In the header', 'In the left column, 60px photo'],
-    ['Actions', 'Row of icons', 'Three-dot menu, or the Icons option'],
-    ['Section nav', 'Default list', 'Numbered cards, check mark when complete'],
-    ['Content', 'All sections in one scroll', 'One section at a time, short fade'],
-  ],
-}
 export const MODAL_SPECS = [['Modal', 'dialog.am'], ['Title bar', '.nm-title'], ['Patient card', '.nm-pcard'], ['Nav', '.nm-nav'], ['Nav item', '.nm-nav button[aria-current]'], ['Container', '.nm-group'], ['Footer', '.nm-foot']]
 
 export default function ModalContainers({ target }) {
   const [which, setWhich] = useState('Assessment')
-  const [layout, setLayout] = useState('redesign')
+  const layout = 'redesign' // only the redesign is being proposed
   const [content, setContent] = useState('With content')
   const [body, setBody] = useState(null)
   const [size, setSize] = useState({ width: 864, height: 540 })
@@ -124,7 +105,7 @@ export default function ModalContainers({ target }) {
       {options.map(([key, text]) => <button type="button" key={key} aria-pressed={key === value} onClick={() => onPick(key)}>{text}</button>)}
     </div>
   )
-  const preview = { layout, variant: layout === 'redesign' ? GLASS : 'original', onLayout: setLayout, empty: content === 'Empty' }
+  const preview = { layout, variant: GLASS, onLayout: none, empty: content === 'Empty' }
 
   return (
     <>
@@ -132,7 +113,6 @@ export default function ModalContainers({ target }) {
       <div ref={shell} className={full ? 'cd-shell cd-full' : 'cd-shell'}>
       <div className="cd-row">
         {toggle('Modal', [['Assessment', 'Assessment'], ['Note', 'Note']], which, setWhich)}
-        {toggle('Layout', [['original', 'Original'], ['redesign', 'Redesign']], layout, setLayout)}
         {toggle('Content', [['With content', 'With content'], ['Empty', 'Empty']], content, setContent)}
         <button type="button" className="cd-expand" onClick={full ? collapse : expand}>{full ? <ArrowsPointingInIcon aria-hidden="true" /> : <ArrowsPointingOutIcon aria-hidden="true" />}{full ? 'Exit full screen (Esc)' : 'Full screen'}</button>
       </div>
@@ -147,12 +127,6 @@ export default function ModalContainers({ target }) {
             ? <AssessModal key={content} patient={PATIENT} preview={preview} onClose={full ? collapse : none} />
             : <NoteModal key={content} note={NOTE} date="Nov 3, 2026" patient={PATIENT} preview={preview} onClose={full ? collapse : none} />}
         </div>, body)}
-      <div className="cd-changes">
-        <table>
-          <thead><tr><th>Component</th><th>Original</th><th>Redesign (proposal)</th></tr></thead>
-          <tbody>{CHANGES[which].map(([name, before, after]) => <tr key={name}><th scope="row">{name}</th><td>{before}</td><td>{after}</td></tr>)}</tbody>
-        </table>
-      </div>
     </>
   )
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Dropdown from '../components/Dropdown'
-import { Condition, Radios, Text } from '../components/NoteFields'
+import { Condition, Radios, Text, useForSex } from '../components/NoteFields'
 import './OptometryForm.css'
 import './PlanForm.css'
 
@@ -77,6 +77,8 @@ function Ask({ label, link, form, onOpen }) {
 }
 
 export default function PlanForm({ onOpen }) {
+  const { male, only } = useForSex()
+  const adults = male ? Object.fromEntries(Object.entries(ADULTS).filter(([title]) => !title.includes('(female)'))) : ADULTS
   const [vaccine, setVaccine] = useState('')
   const [picked, setPicked] = useState({})
   const [cancer, setCancer] = useState('')
@@ -98,7 +100,7 @@ export default function PlanForm({ onOpen }) {
 
       <div className="nm-group">
         <h3>B. Routine Screening Plan for Adults *</h3>
-        <Groups prefix="plan-adult" groups={ADULTS} />
+        <Groups prefix="plan-adult" groups={adults} />
       </div>
 
       <div className="nm-group">
@@ -106,7 +108,7 @@ export default function PlanForm({ onOpen }) {
         <Groups prefix="plan-pedia" groups={PEDIATRIC} />
       </div>
 
-      <div className="nm-group">
+      {!male && <div className="nm-group">
         <h3>D. Prenatal/Antenatal Screening Services *</h3>
         <div onChange={(e) => setPicked({ ...picked, [e.target.value]: e.target.checked })}>
           <Checks group="plan-trimester" items={Object.keys(TRIMESTERS)} />
@@ -117,13 +119,13 @@ export default function PlanForm({ onOpen }) {
             <Checks group={`plan ${title}`} items={items} />
           </div>
         ))}
-      </div>
+      </div>}
 
       <div className="nm-group">
         <h3>E. Cancer Screening Tests *</h3>
         <YesNo label="For cancer screening?" name="plan-cancer" onValue={setCancer} />
         {/* hidden, not removed, so answers stay */}
-        <div hidden={cancer !== 'Yes'}><Checks group="plan-cancer-test" items={CANCER} /></div>
+        <div hidden={cancer !== 'Yes'}><Checks group="plan-cancer-test" items={only(CANCER)} /></div>
       </div>
 
       <div className="or-two">

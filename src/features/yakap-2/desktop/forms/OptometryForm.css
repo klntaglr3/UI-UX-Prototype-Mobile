@@ -27,4 +27,18 @@
   .or-row { grid-template-columns: minmax(0, 1fr) 44px; }
   .or-row > .nm-field:first-child { grid-column: 1 / -1; }
 }
-.yk .nm.am .nm-field > span.dd { margin-bottom: 0; }
+.yk .nm.am .nm-field > span.dd { margin-bottom: 0; }/* sliding pill */
+.or-toggle:not(.pe-ages) { --n: 2; --i: 0; position: relative; }
+.or-toggle:not(.pe-ages):has(> button:nth-child(5)) { --n: 5; }
+.or-toggle:not(.pe-ages)::before { content: ''; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px - (var(--n) - 1) * 4px) / var(--n)); border-radius: 7px; background: var(--white); box-shadow: 0 2px 8px rgb(15 23 42 / .16); opacity: 0; translate: calc(var(--i) * (100% + 4px)) 0; transition: translate .3s cubic-bezier(.3,.8,.3,1), opacity .2s ease; }
+.or-toggle:not(.pe-ages):has(> [aria-pressed=true])::before { opacity: 1; }
+.or-toggle:not(.pe-ages):has(> :nth-child(2)[aria-pressed=true]) { --i: 1; }
+.or-toggle:not(.pe-ages):has(> :nth-child(3)[aria-pressed=true]) { --i: 2; }
+.or-toggle:not(.pe-ages):has(> :nth-child(4)[aria-pressed=true]) { --i: 3; }
+.or-toggle:not(.pe-ages):has(> :nth-child(5)[aria-pressed=true]) { --i: 4; }
+.yk .nm .or-toggle button { position: relative; z-index: 1; transition: color .25s ease, background-color .25s ease; }
+.yk .nm .or-toggle:not(.pe-ages) button[aria-pressed=true] { background: transparent; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .or-toggle::before, .yk .nm .or-toggle button { transition: none; }
+}

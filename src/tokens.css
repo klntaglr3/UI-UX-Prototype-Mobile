@@ -92,3 +92,10 @@
     --pink-100: #FCE7F3; --pink-700: #BE185D;
     --blue-100: #DBEAFE; --blue-700: #1D4ED8;
   }
+
+  :root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / .04), 0 8px 24px -10px rgb(15 23 42 / .12);
+  --shadow-modal: 0 32px 80px -16px rgb(15 23 42 / .35);
+}
+@keyframes page-in { from { opacity: 0; translate: 0 8px; } }

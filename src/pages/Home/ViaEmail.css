@@ -1,0 +1,4 @@
+.via-email { display: flex; align-items: center; gap: 6px; width: fit-content; margin-top: 8px; padding: 3px 10px; border: 1px solid var(--slate-200); border-radius: 8px; background: var(--white); color: var(--slate-700); font-size: 12px; font-weight: 500; line-height: 18px; }
+.vh-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.vh-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--cyan-700); }
+.vh-check svg { flex: none; }

@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import CodeView from './CodeView'
+import { toNext } from './exportNext'
 import './SpecPanel.css'
 
 const canvas = document.createElement('canvas')
@@ -20,16 +22,17 @@ let tokens
 function tokenMap() {
   if (tokens) return tokens
   tokens = new Map()
+  // only palette names from token.css, on any selector, so aliases like --fs-display are never picked
+  const palette = /^--(white|(gray|red|yellow|emerald|slate|cyan|sky|orange|lime|purple|pink|blue)-\d+)$/
   const walk = (rules) => [...rules].forEach((rule) => {
     if (rule.styleSheet) return walk(rule.styleSheet.cssRules)
-    if (!rule.selectorText?.split(',').some((part) => part.trim() === ':root')) return rule.cssRules && !rule.media && walk(rule.cssRules)
-    for (const name of rule.style) {
+    for (const name of rule.style || []) {
       const color = rule.style.getPropertyValue(name).trim()
-      if (!name.startsWith('--') || color.startsWith('var(') || !CSS.supports('color', color)) continue
+      if (!palette.test(name) || color.startsWith('var(') || !CSS.supports('color', color)) continue
       const code = hex(color)
-      // scale tokens (--cyan-50) win over aliases that share the same color
-      if (code && (!tokens.has(code) || (/-\d+$/.test(name) && !/-\d+$/.test(tokens.get(code))))) tokens.set(code, name)
+      if (code && !tokens.has(code)) tokens.set(code, name)
     }
+    if (rule.cssRules && !rule.media) walk(rule.cssRules)
   })
   for (const sheet of document.styleSheets) {
     try { walk(sheet.cssRules) } catch { /* cross-origin sheet */ }
@@ -81,12 +84,6 @@ function read(el) {
 
 const className = (label) => label.toLowerCase().replace(/\W+(\w)/g, (_, c) => c.toUpperCase())
 const toCss = (label, rows) => `.${className(label)} {\n${rows.filter((r) => r[2]).map((r) => `  ${r[2]}: ${r[3]};`).join('\n')}\n}`
-const toTailwind = (rows) => rows.filter((r) => r[2]).map(([, , prop, value]) => {
-  if (prop === 'display') return value
-  if (prop === 'flex-direction') return value === 'column' ? 'flex-col' : 'flex-row'
-  return `[${prop}:${value.replace(/, /g, ',').replace(/ /g, '_')}]`
-}).join(' ')
-
 // SVG markup of each tooth shape, taken from the rendered chart
 function toothShapes(stage) {
   return [['Incisor', 11], ['Canine', 13], ['Premolar', 14], ['Molar', 16]].flatMap(([name, n]) => {
@@ -108,25 +105,65 @@ const CssCode = ({ code }) => code.split('\n').map((line, i) => {
   return <div key={i}>{line.endsWith('{') ? <><T c="selector">{line.slice(0, -2)}</T> {'{'}</> : line}</div>
 })
 
-const TailwindCode = ({ code }) => (
-  <>
-    <div><T c="punct">&lt;</T><T c="tag">div</T></div>
-    <div>{'  '}<T c="prop">className</T>=<T c="str">"</T></div>
-    {code.split(' ').map((name, i) => <div key={i}>{'    '}<T c="str">{name}</T></div>)}
-    <div>{'  '}<T c="str">"</T></div>
-    <div><T c="punct">/&gt;</T></div>
-  </>
-)
+const NEXT = 'Next.js + Tailwind'
+const TABS = ['Specs', 'CSS Module', NEXT]
 
-const TABS = ['Specs', 'CSS Module', 'Tailwind']
+// token variable with a hex fallback, so pasted code also works without token.css
+const withFallback = (text) => text.replace(/rgba?\(([^)]*)\)/g, (match, args) => {
+  const [r, g, b, a = 1] = args.split(/[\s,/]+/).filter(Boolean).map(Number)
+  const code = '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase()
+  const name = tokenMap().get(code)
+  return a === 1 && name ? `var(${name},${code})` : match
+})
 
-export default function SpecPanel({ stage, specs, behavior = [], tick }) {
+// exports the component without the page's sliding highlight and transitions
+function exportStage(el, id) {
+  const pills = [...el.querySelectorAll('[data-pill]')]
+  el.classList.add('sp-export')
+  pills.forEach((p) => p.removeAttribute('data-pill'))
+  const code = `// yakap-component: ${id}\n${toNext(el, withFallback)}`
+  pills.forEach((p) => { p.dataset.pill = '' })
+  el.classList.remove('sp-export')
+  return code
+}
+
+export default function SpecPanel({ id, specsOnly, stage, specs, behavior = [], tick }) {
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState(TABS[0])
   const [pick, setPick] = useState(0)
   const [data, setData] = useState([])
   const [shapes, setShapes] = useState([])
   const [copied, setCopied] = useState('')
+  const [next, setNext] = useState('')
+  const [part, setPart] = useState(-1) // -1 = whole component
+  useEffect(() => {
+    if (!open || tab !== NEXT) return
+    const t = setTimeout(() => {
+      const selector = specs.find(([name]) => name === data[part]?.[0])?.[1]
+      const el = selector ? stage.current.querySelector(selector) : stage.current
+      if (el) setNext(exportStage(el, id))
+    }, 350)
+    return () => clearTimeout(t)
+  }, [open, tab, tick, part, data])
+  const root = useRef(null)
+
+  // sliding highlight: the panel measures its own tabs, also when it goes from hidden to shown
+  useEffect(() => {
+    const groups = [...root.current.querySelectorAll('.sp-tabs, .sp-parts')]
+    const place = () => groups.forEach((group) => {
+      const on = group.querySelector('[aria-pressed=true]')
+      if (!on?.offsetWidth) return
+      group.style.setProperty('--x', `${on.offsetLeft}px`)
+      group.style.setProperty('--y', `${on.offsetTop}px`)
+      group.style.setProperty('--w', `${on.offsetWidth}px`)
+      group.style.setProperty('--h', `${on.offsetHeight}px`)
+      group.dataset.pill = ''
+    })
+    const size = new ResizeObserver(place)
+    groups.forEach((group) => size.observe(group))
+    place()
+    return () => size.disconnect()
+  }, [open, tab, pick, part, data])
 
   useEffect(() => {
     if (!open) return
@@ -142,7 +179,7 @@ export default function SpecPanel({ stage, specs, behavior = [], tick }) {
   }, [open, tick])
 
   const [label, rows] = data[pick] || data[0] || ['', []]
-  const code = tab === 'Tailwind' ? toTailwind(rows) : toCss(label, rows)
+  const code = tab === NEXT ? next : toCss(label, rows)
   const copy = (text) => navigator.clipboard?.writeText(text).then(() => {
     setCopied(text)
     setTimeout(() => setCopied((current) => (current === text ? '' : current)), 2000)
@@ -152,11 +189,12 @@ export default function SpecPanel({ stage, specs, behavior = [], tick }) {
   )
 
   return (
-    <details className="sp" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details ref={root} className="sp" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>Specs and code</summary>
       <div className="sp-body">
-        {buttons(TABS.map((t) => [t, t]), tab, setTab, 'sp-tabs')}
-        {data.length > 1 && buttons(data.map(([name], i) => [i, name]), pick, setPick, 'sp-parts')}
+        {!specsOnly && buttons(TABS.map((t) => [t, t]), tab, setTab, 'sp-tabs')}
+        {tab !== NEXT && data.length > 1 && buttons(data.map(([name], i) => [i, name]), pick, setPick, 'sp-parts')}
+        {tab === NEXT && data.length > 0 && <div key="next-parts" className="sp-next">{buttons([[-1, 'Whole component'], ...data.map(([name], i) => [i, name])], part, setPart, 'sp-parts')}</div>}
         {tab === 'Specs' ? (
           <div className="sp-groups">
             {['Layout', 'Style', 'Type'].map((group) => {
@@ -177,8 +215,8 @@ export default function SpecPanel({ stage, specs, behavior = [], tick }) {
         ) : (
           <div className="sp-code">
             <button type="button" className={copied === code ? 'is-copied' : undefined} onClick={() => copy(code)}>{copied === code ? '✓ Copied' : 'Copy'}</button>
-            <span className="sp-file">{tab === 'Tailwind' ? 'Component.jsx' : 'Component.module.css'}</span>
-            <pre>{tab === 'Tailwind' ? <TailwindCode code={code} /> : <CssCode code={code} />}</pre>
+            <span className="sp-file">{tab === NEXT ? 'Component.jsx' : 'Component.module.css'}</span>
+            <pre>{tab === NEXT ? <div className="cv"><CodeView code={code} /></div> : <CssCode code={code} />}</pre>
           </div>
         )}
         {shapes.length > 0 && (

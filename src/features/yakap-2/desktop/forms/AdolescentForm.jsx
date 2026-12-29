@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { ExclamationTriangleIcon } from '@heroicons/react/20/solid'
-import { Condition, Radios, Text } from '../components/NoteFields'
+import { Condition, PatientSex, Radios, Text, useForSex } from '../components/NoteFields'
 import { Immunization } from './PediatricForm'
 import './OptometryForm.css'
 import './PediatricForm.css'
@@ -50,6 +50,8 @@ function Stage({ label, name, stages }) {
 }
 
 export default function AdolescentForm({ onOpen }) {
+  const { male } = useForSex()
+  const female = useContext(PatientSex) === 'Female'
   const [rating, setRating] = useState('')
   const [living, setLiving] = useState('')
   const [answers, setAnswers] = useState({})
@@ -76,8 +78,8 @@ const track = ({ target: { type, name, value: picked, checked } }) => {
         <fieldset className="ad-smr" hidden={!assessed} disabled={!assessed}>
           <div className="or-three ad-scales">
             <Stage label="Pubic Hair" name="smr-pubic" stages={PUBIC} />
-            <Stage label="Breasts (female)" name="smr-breast" stages={BREAST} />
-            <Stage label="Genital (male)" name="smr-genital" stages={GENITAL} />
+            {!male && <Stage label="Breasts (female)" name="smr-breast" stages={BREAST} />}
+            {!female && <Stage label="Genital (male)" name="smr-genital" stages={GENITAL} />}
           </div>
           <Radios label="Assessment" name="smr-assessment" options={['At par with age', 'Delayed puberty (>12 years old)', 'Early puberty']} />
         </fieldset>
